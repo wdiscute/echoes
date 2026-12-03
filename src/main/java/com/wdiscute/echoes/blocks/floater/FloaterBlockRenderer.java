@@ -1,7 +1,13 @@
 package com.wdiscute.echoes.blocks.floater;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.registry.ECBlocks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -36,13 +42,40 @@ public class FloaterBlockRenderer implements BlockEntityRenderer<FloaterBlockEnt
     }
 
     @Override
+    public AABB getRenderBoundingBox(FloaterBlockEntity blockEntity)
+    {
+        return AABB.INFINITE;
+    }
+
+    @Override
     public void render(FloaterBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
     {
         Level level = blockEntity.getLevel();
 
+        //outlines only show when holding a floater or close to it
+        Player player = Minecraft.getInstance().player;
+        boolean holdingFloater = player.getMainHandItem().is(ECBlocks.FLOATER.asItem()) || player.getOffhandItem().is(ECBlocks.FLOATER.asItem());
+        boolean close = player.distanceToSqr(blockEntity.getBlockPos().getCenter()) < 15 * 15;
+
+        if (!level.dimension().equals(Echoes.TIMELESS) && (holdingFloater || close))
+        {
+            //floater outline
+            LevelRenderer.renderLineBox(poseStack, bufferSource.getBuffer(FloaterRenderType.THICK_LINES),
+                    0, 0, 0, 1, 1, 1,
+                    1f, 1f, 1f, 1f);
+
+            //area outline
+            BlockPos min = blockEntity.getAreaMin();
+            BlockPos max = blockEntity.getAreaMax();
+            LevelRenderer.renderLineBox(poseStack, bufferSource.getBuffer(FloaterRenderType.THICK_LINES),
+                    min.getX(), min.getY(), min.getZ(),
+                    max.getX() + 1, max.getY() + 1, max.getZ() + 1,
+                    0.4f, 0.8f, 1f, 1f);
+        }
+
         poseStack.pushPose();
 
-        double sin = Math.sin((level.getGameTime() + blockEntity.offset + partialTick) / 100d);
+        double sin = Math.sin((Minecraft.getInstance().player.tickCount + blockEntity.offset + partialTick) / 100d);
         poseStack.translate(0, (sin+1) * 2, 0);
 
         for (var entry : blockEntity.blocks)

@@ -29,6 +29,7 @@ public interface ECCreativeModeTabs
 
                         .add(ECBlocks.PORTAL)
                         .add(ECBlocks.TIMELESS_MARKER)
+                        .add(ECBlocks.FLOATER)
                         .add(ECBlocks.DISPLAY)
                         .add(ECBlocks.UPGRADER)
                         .add(ECItems.SOUL_HEART_CONTAINER)

@@ -1,23 +1,16 @@
 package com.wdiscute.echoes.registry;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestion;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessManager;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,11 +20,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 public interface ECCommands
 {
@@ -71,6 +61,18 @@ public interface ECCommands
                         )
                 )
 
+                //timeless save_structures
+                .then(Commands.literal("save_structures")
+                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 256))
+                                .executes(c ->
+                                        saveStructures(
+                                                c.getSource().getPlayerOrException(),
+                                                IntegerArgumentType.getInteger(c, "size")
+                                        )
+                                )
+                        )
+                )
+
                 //timeless playtest
                 .then(Commands.literal("playtest")
                         .then(Commands.argument("level_id", ResourceLocationArgument.id())
@@ -83,6 +85,41 @@ public interface ECCommands
                         )
                 )
         );
+    }
+
+    private static int saveStructures(ServerPlayer player, int size) throws CommandSyntaxException
+    {
+        ServerLevel sl = player.serverLevel();
+        BlockPos center = player.blockPosition();
+        List<String> saved = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
+
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-size, -size, -size), center.offset(size, size, size)))
+        {
+            if (!(sl.getBlockEntity(pos) instanceof StructureBlockEntity sbe)) continue;
+
+            if (sbe.getMode() != StructureMode.SAVE) continue;
+
+            if (sbe.saveStructure())
+                saved.add(sbe.getStructureName());
+            else
+                failed.add(sbe.getStructureName() + " at " + pos.toShortString());
+        }
+
+        //saved
+        player.sendSystemMessage(Component.literal("Saved " + saved.size() + " structures:"));
+        for (String name : saved)
+            player.sendSystemMessage(Component.literal(" - " + name));
+
+        //failed
+        if (!failed.isEmpty())
+        {
+            player.sendSystemMessage(Component.literal(failed.size() + " failed:"));
+            for (String name : failed)
+                player.sendSystemMessage(Component.literal(" - " + name));
+        }
+
+        return saved.size();
     }
 
     private static int playtest(ServerPlayer player, ResourceLocation id) throws CommandSyntaxException

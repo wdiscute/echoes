@@ -71,6 +71,7 @@ public class Echoes
         ECItems.register(modEventBus);
         ECBlocks.register(modEventBus);
         ECBlockEntities.register(modEventBus);
+        ECMenus.register(modEventBus);
         ECEntities.register(modEventBus);
         ECArmorMaterials.register(modEventBus);
         ECAOEs.register(modEventBus);

@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.blocks.floater.FloaterBlockItem;
 import com.wdiscute.echoes.item.*;
 import com.wdiscute.utils.item.BasicEquipableItem;
 import com.wdiscute.utils.item.BasicItem;
@@ -18,8 +19,7 @@ public interface ECItems
 
     DeferredItem<Item> SOUL_HEART_CONTAINER = ITEMS.registerItem("soul_heart_container", SoulHeartContainer::new);
     DeferredItem<Item> SOUL = ITEMS.registerItem("soul", BasicItem::new);
-
-    DeferredItem<Item> MAGICAL_STICK_OF_GOODNESS = ITEMS.registerItem("magical_stick_of_goodness", MagicalStick::new);
+    DeferredItem<Item> FLOATER = ITEMS.registerItem("floater", (p) -> new FloaterBlockItem(ECBlocks.FLOATER.get(), p));
 
 
     //

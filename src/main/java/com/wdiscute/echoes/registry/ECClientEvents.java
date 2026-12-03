@@ -153,6 +153,13 @@ public class ECClientEvents
     }
 
     @SubscribeEvent
+    public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event)
+    {
+        event.register(ECMenus.FLOATER.get(), com.wdiscute.echoes.blocks.floater.FloaterScreen::new);
+        event.register(ECMenus.TIMELESS_MARKER.get(), com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen::new);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
     {
         event.registerBlockEntityRenderer(ECBlockEntities.FLOATER.get(), FloaterBlockRenderer::new);

@@ -21,7 +21,8 @@ public interface ECBlocks
     DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Echoes.MOD_ID);
 
     //timeless
-    DeferredBlock<FloaterBlock> FLOATER = register("floater", FloaterBlock::new);
+    //item registered in ECItems as FloaterBlockItem
+    DeferredBlock<FloaterBlock> FLOATER = BLOCKS.registerBlock("floater", FloaterBlock::new);
     DeferredBlock<PortalBlock> PORTAL = register("portal", PortalBlock::new);
     DeferredBlock<TimelessMarkerBlock> TIMELESS_MARKER = register("timeless_marker", TimelessMarkerBlock::new);
     DeferredBlock<DisplayBlock> DISPLAY = register("display", DisplayBlock::new);
