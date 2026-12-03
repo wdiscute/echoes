@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.aoe.growingcircle;
+package com.wdiscute.echoes.aoe.frontcircle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -6,18 +6,20 @@ import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.compat.IrisCompat;
 import com.wdiscute.utils.Utils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class GrowingCircleAOERenderer extends AOERenderer<GrowingCircleAOE>
+public class FrontCircleAOERenderer extends AOERenderer<FrontCircleAOE>
 {
     @Override
-    public void render(GrowingCircleAOE aoe, PoseStack ps, MultiBufferSource bufferSource, Vec3 entityPos, float partial, int packedLight)
+    public void render(FrontCircleAOE aoe, PoseStack ps, MultiBufferSource bufferSource, Vec3 entityPos, float partial, int packedLight)
     {
         ps.pushPose();
         //move 0.1f up to avoid z fighting
@@ -30,6 +32,14 @@ public class GrowingCircleAOERenderer extends AOERenderer<GrowingCircleAOE>
         int b = Utils.intToBlue(aoe.color);
 
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.translucent());
+
+        Entity attached = Minecraft.getInstance().level.getEntity(aoe.linkedEntityId);
+        if (attached == null)
+        {
+            ps.popPose();
+            return;
+        }
+
 
         //render full circle
         if (progress < 1)

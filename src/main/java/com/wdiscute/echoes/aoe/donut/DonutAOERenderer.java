@@ -23,7 +23,7 @@ public class DonutAOERenderer extends AOERenderer<DonutAOE>
         ps.translate(0, 0.01f, 0);
         PoseStack.Pose pose = ps.last();
 
-        Entity attached = Minecraft.getInstance().level.getEntity(aoe.entityID);
+        Entity attached = Minecraft.getInstance().level.getEntity(aoe.linkedEntityId);
         if (attached != null)
         {
             Vec3 target = attached.getPosition(partial);

@@ -117,9 +117,9 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
                 level.playLocalSound(center.x, center.y, center.z,
                         SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 1, 1f, false);
 
-            if (level.getRandom().nextFloat() > 0.8f && state.getOptionalValue(PortalBlock.STATE).orElse(PortalBlock.State.CLOSED).equals(PortalBlock.State.OPEN))
-                level.playLocalSound(center.x, center.y, center.z,
-                        SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1f, 0.3f, false);
+            //if (level.getRandom().nextFloat() > 0.8f && state.getOptionalValue(PortalBlock.STATE).orElse(PortalBlock.State.CLOSED).equals(PortalBlock.State.OPEN))
+            //    level.playLocalSound(center.x, center.y, center.z,
+                //            SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1f, 0.3f, false);
 
         }
     }

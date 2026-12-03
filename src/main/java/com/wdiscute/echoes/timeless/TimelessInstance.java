@@ -507,8 +507,6 @@ public class TimelessInstance
 
     public void removePlayer(ServerPlayer player, List<MaybeStack> timelessLoot)
     {
-        TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-
         ServerLevel sl = player.serverLevel();
 
         //set to survival

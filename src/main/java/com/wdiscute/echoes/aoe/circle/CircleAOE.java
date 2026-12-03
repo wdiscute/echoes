@@ -1,10 +1,11 @@
-package com.wdiscute.echoes.aoe.growingcircle;
+package com.wdiscute.echoes.aoe.circle;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
+import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -12,30 +13,28 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 
-public class GrowingCircleAOE extends AbstractAOE<GrowingCircleAOE>
+public class CircleAOE extends AbstractAOE<CircleAOE>
 {
     //synced to client
     int color;
     float size;
     int segments;
-    int duration;
 
     //not synced
     List<Utils.Duo<Float, Float>> fullCircle;
 
-    public static final Codec<GrowingCircleAOE> CODEC = RecordCodecBuilder.create(instance ->
+    public static final Codec<CircleAOE> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    Codec.INT.fieldOf("entity").forGetter(o -> o.entityID),
+                    Codec.INT.fieldOf("entity").forGetter(o -> o.linkedEntityId),
+                    Codec.INT.fieldOf("duration").forGetter(o -> o.duration),
                     Codec.INT.fieldOf("color").forGetter(o -> o.color),
                     Codec.INT.fieldOf("segments").forGetter(o -> o.segments),
-                    Codec.FLOAT.fieldOf("size").forGetter(o -> o.size),
-                    Codec.INT.fieldOf("duration").forGetter(o -> o.duration)
-            ).apply(instance, GrowingCircleAOE::new)
+                    Codec.FLOAT.fieldOf("size").forGetter(o -> o.size)
+            ).apply(instance, CircleAOE::new)
     );
 
-    public GrowingCircleAOE(int entityId, int color, int segments, float size, int duration)
+    public CircleAOE(int entityId, int duration, int color, int segments, float size)
     {
         super(entityId, duration);
         this.color = color;
@@ -46,22 +45,27 @@ public class GrowingCircleAOE extends AbstractAOE<GrowingCircleAOE>
     }
 
     @Override
-    public void tick(Entity aoeEntity)
+    public void tick(AOEEntity aoeEntity)
     {
         super.tick(aoeEntity);
 
-        if (aoeEntity.tickCount >= duration + 3)
-            removed = true;
+        Entity linked = aoeEntity.level().getEntity(linkedEntityId);
+        if(linked != null)
+            aoeEntity.moveTo(linked.position());
 
         if (!triggered && aoeEntity.tickCount > duration)
         {
             triggered = true;
-            onTrigger.accept(getEntitiesInAOE(aoeEntity));
+            if (!aoeEntity.level().isClientSide)
+                onTrigger.accept(aoeEntity, getEntitiesInAOE(aoeEntity));
         }
+
+        if (aoeEntity.tickCount >= duration + 3)
+            removed = true;
     }
 
     @Override
-    public List<Entity> getEntitiesInAOE(Entity aoe)
+    public List<Entity> getEntitiesInAOE(AOEEntity aoe)
     {
         AABB box = aoe.getBoundingBox().inflate(size, 2, size);
         List<Entity> entitiesInside = new ArrayList<>();
@@ -80,7 +84,7 @@ public class GrowingCircleAOE extends AbstractAOE<GrowingCircleAOE>
     }
 
     @Override
-    public void onRemoved(Entity entity)
+    public void onRemoved(AOEEntity entity)
     {
         super.onRemoved(entity);
         onRemoved.accept(entity, this);
@@ -95,12 +99,12 @@ public class GrowingCircleAOE extends AbstractAOE<GrowingCircleAOE>
     }
 
     @Override
-    public Codec<GrowingCircleAOE> getCodec()
+    public Codec<CircleAOE> getCodec()
     {
         return CODEC;
     }
 
-    public static final AOERenderer RENDERER = new GrowingCircleAOERenderer();
+    public static final AOERenderer RENDERER = new CircleAOERenderer();
     @Override
     public AOERenderer getRenderer()
     {

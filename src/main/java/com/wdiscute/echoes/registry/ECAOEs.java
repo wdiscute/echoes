@@ -3,7 +3,8 @@ package com.wdiscute.echoes.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.aoe.donut.DonutAOE;
-import com.wdiscute.echoes.aoe.growingcircle.GrowingCircleAOE;
+import com.wdiscute.echoes.aoe.circle.CircleAOE;
+import com.wdiscute.echoes.aoe.frontcircle.FrontCircleAOE;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
@@ -22,6 +23,7 @@ public interface ECAOEs
     static void register(IEventBus eventBus)
     {
         MAP.put(DonutAOE.ID, DonutAOE.CODEC);
-        MAP.put(GrowingCircleAOE.ID, GrowingCircleAOE.CODEC);
+        MAP.put(CircleAOE.ID, CircleAOE.CODEC);
+        MAP.put(FrontCircleAOE.ID, FrontCircleAOE.CODEC);
     }
 }

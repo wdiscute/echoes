@@ -180,6 +180,4 @@ public record TimelessData(long timeToExit,
         TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
         player.setData(ECDataAttachments.TIMELESS_DATA, data.withStageCount(data.levelsCompleted.add(stage)));
     }
-
-    //inventory
 }
