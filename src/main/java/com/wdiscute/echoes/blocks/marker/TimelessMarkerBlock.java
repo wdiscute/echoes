@@ -7,6 +7,9 @@ import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -95,8 +98,10 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
-        level.setBlockAndUpdate(pos, state.setValue(TYPE, state.getValue(TYPE).next()));
-        return InteractionResult.SUCCESS;
+        if (!level.isClientSide && player instanceof ServerPlayer sp)
+            sp.openMenu(new SimpleMenuProvider((id, inv, o) -> new TimelessMarkerMenu(id, pos), Component.literal("Timeless Marker")), pos);
+
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

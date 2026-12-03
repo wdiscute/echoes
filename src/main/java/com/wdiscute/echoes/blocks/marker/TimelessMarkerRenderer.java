@@ -29,7 +29,7 @@ public class TimelessMarkerRenderer implements BlockEntityRenderer<TimelessMarke
                         .orElse(TimelessMarkerBlock.Type.SPAWN_POINT).getSerializedName());
 
         poseStack.pushPose();
-        poseStack.translate(0.5D, 1.0D, 0.5D);
+        poseStack.translate(0.5D, -1.0D, 0.5D);
 
         renderNameTag(
                 Minecraft.getInstance().player,
@@ -56,7 +56,7 @@ public class TimelessMarkerRenderer implements BlockEntityRenderer<TimelessMarke
             Vec3 vec3 = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(partialTick));
             if (vec3 != null)
             {
-                boolean flag = !entity.isDiscrete();
+                boolean flag = true;
                 int i = "deadmau5".equals(displayName.getString()) ? -10 : 0;
                 poseStack.pushPose();
                 poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
@@ -70,10 +70,7 @@ public class TimelessMarkerRenderer implements BlockEntityRenderer<TimelessMarke
                 font.drawInBatch(
                         displayName, f1, (float) i, 553648127, false, matrix4f, bufferSource, flag ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight
                 );
-                if (flag)
-                {
-                    font.drawInBatch(displayName, f1, (float) i, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, packedLight);
-                }
+                font.drawInBatch(displayName, f1, (float) i, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, packedLight);
 
                 poseStack.popPose();
             }
