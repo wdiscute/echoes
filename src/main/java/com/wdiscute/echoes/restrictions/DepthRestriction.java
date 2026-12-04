@@ -5,7 +5,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +34,7 @@ public class DepthRestriction extends Restriction
     }
 
     @Override
-    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         if (instance == null) return IMPOSSIBLE;
 
@@ -40,6 +42,24 @@ public class DepthRestriction extends Restriction
         if (instance.depth < min || instance.depth > max) return IMPOSSIBLE;
 
         return 0;
+    }
+
+    @Override
+    public Component getDefaultJeiText()
+    {
+        boolean hasMin = min != Integer.MIN_VALUE;
+        boolean hasMax = max != Integer.MAX_VALUE;
+
+        if (hasMin && hasMax)
+            return Component.translatable("echoes.restriction.depth.range", min, max);
+
+        if (hasMin)
+            return Component.translatable("echoes.restriction.depth.min", min);
+
+        if (hasMax)
+            return Component.translatable("echoes.restriction.depth.max", max);
+
+        return Component.empty();
     }
 
     @Override

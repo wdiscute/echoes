@@ -144,5 +144,22 @@
   "echoes.rarity.uncommon.simple" : "Uncommon",
   "echoes.rarity.rare.simple" : "Rare",
   "echoes.rarity.epic.simple" : "Epic",
-  "echoes.rarity.legendary.simple" : "Legendary"
+  "echoes.rarity.legendary.simple" : "Legendary",
+
+  "echoes.restriction.depth.range" : "Depth %s to %s",
+  "echoes.restriction.depth.min" : "Depth %s or deeper",
+  "echoes.restriction.depth.max" : "Depth %s or shallower",
+  "echoes.restriction.depth_bias" : "Best at depth %s (±%s), +%s weight",
+  "echoes.restriction.advancement" : "Requires advancement %s",
+  "echoes.restriction.has_item" : "Requires %sx %s",
+  "echoes.restriction.killed_entity" : "Dropped by %s",
+
+  "echoes.jei.timeless_loot" : "Timeless Loot",
+  "echoes.jei.chest_loot" : "Timeless Chest Loot",
+  "echoes.jei.weight" : "Weight: %s",
+  "echoes.jei.no_restrictions" : "No restrictions",
+  "echoes.jei.restrictions" : "Restrictions:",
+  "echoes.jei.more" : "+%s more...",
+  "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
+  "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards."
 }

@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,14 +38,19 @@ public class HasItemRestriction extends Restriction
     }
 
     @Override
-    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
-        //only players have an inventory to check
-        if (!(entity instanceof Player player)) return IMPOSSIBLE;
+        if (player == null) return IMPOSSIBLE;
 
         if (player.getInventory().countItem(item) < count) return IMPOSSIBLE;
 
         return 0;
+    }
+
+    @Override
+    public Component getDefaultJeiText()
+    {
+        return Component.translatable("echoes.restriction.has_item", count, item.getDescription());
     }
 
     @Override

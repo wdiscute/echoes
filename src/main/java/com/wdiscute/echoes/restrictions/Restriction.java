@@ -1,15 +1,20 @@
 package com.wdiscute.echoes.restrictions;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 public abstract class Restriction implements Comparable<Restriction>
 {
@@ -26,10 +31,47 @@ public abstract class Restriction implements Comparable<Restriction>
                             Echoes.LOGGER.error("Restriction {} is not registered! " +
                                                 "Make sure it's not dependent on another mod, and that you spelt the name correctly. " +
                                                 "Using empty restriction instead.", loc);
-                            return EmptyRestriction.CODEC;
+                            return withJeiTextField(EmptyRestriction.CODEC);
                         }
-                        return r.getCodecOrThrow();
+                        return withJeiTextField(r.getCodecOrThrow());
                     });
+
+    //text shown in jei, null falls back to getDefaultJeiText()
+    @Nullable
+    protected Component jeiText;
+
+    //adds the optional "jei_text" field on top of every restriction's own codec
+    @SuppressWarnings("unchecked")
+    private static MapCodec<Restriction> withJeiTextField(MapCodec<? extends Restriction> codec)
+    {
+        MapCodec<Restriction> base = (MapCodec<Restriction>) codec;
+
+        return Codec.mapPair(base, ComponentSerialization.CODEC.optionalFieldOf("jei_text")).xmap(
+                o ->
+                {
+                    o.getSecond().ifPresent(text -> o.getFirst().jeiText = text);
+                    return o.getFirst();
+                },
+                o -> Pair.of(o, Optional.ofNullable(o.jeiText)));
+    }
+
+    public Restriction withJeiText(Component jeiText)
+    {
+        this.jeiText = jeiText;
+        return this;
+    }
+
+    public Component getJeiText()
+    {
+        if (jeiText != null) return jeiText;
+        return getDefaultJeiText();
+    }
+
+    //description used in jei when no jei_text was given, empty to hide
+    public Component getDefaultJeiText()
+    {
+        return Component.empty();
+    }
 
     public abstract MapCodec<? extends Restriction> codec();
 
@@ -48,7 +90,7 @@ public abstract class Restriction implements Comparable<Restriction>
         return codec();
     }
 
-    public static int resolveWeight(int baseWeight, List<Restriction> restrictions, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public static int resolveWeight(int baseWeight, List<Restriction> restrictions, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         int weight = baseWeight;
 
@@ -57,7 +99,7 @@ public abstract class Restriction implements Comparable<Restriction>
             if (!restriction.isEnabled())
                 continue;
 
-            int toAdd = restriction.adjustWeight(weight, instance, entity);
+            int toAdd = restriction.adjustWeight(weight, instance, player, killedEntity);
 
             //impossible, skip the remaining restrictions
             if (toAdd == IMPOSSIBLE)
@@ -70,7 +112,8 @@ public abstract class Restriction implements Comparable<Restriction>
     }
 
     //returns the value to add to the current weight, or IMPOSSIBLE
-    public abstract int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity);
+    //player is who opened the chest or killed the mob, killedEntity is only set for mob drops
+    public abstract int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity);
 
     public boolean isEnabled()
     {

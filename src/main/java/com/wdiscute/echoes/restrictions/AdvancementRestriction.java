@@ -7,7 +7,9 @@ import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,10 +33,10 @@ public class AdvancementRestriction extends Restriction
     }
 
     @Override
-    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         //advancements only exist on server players
-        if (!(entity instanceof ServerPlayer sp)) return IMPOSSIBLE;
+        if (!(player instanceof ServerPlayer sp)) return IMPOSSIBLE;
 
         AdvancementHolder holder = sp.server.getAdvancements().get(advancement);
         if (holder == null) return IMPOSSIBLE;
@@ -42,6 +44,12 @@ public class AdvancementRestriction extends Restriction
         if (!sp.getAdvancements().getOrStartProgress(holder).isDone()) return IMPOSSIBLE;
 
         return 0;
+    }
+
+    @Override
+    public Component getDefaultJeiText()
+    {
+        return Component.translatable("echoes.restriction.advancement", advancement.toString());
     }
 
     @Override
