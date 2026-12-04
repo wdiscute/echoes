@@ -126,7 +126,7 @@ public interface ECCommands
     {
         TimelessInstance instance = TimelessManager.getOrCreate(player.level().getServer(), UUID.randomUUID());
 
-        instance.timelessLevel = new TimelessLevelEntry(id, 0, 0, 0, 0);
+        instance.timelessLevel = new TimelessLevelEntry(id, 0, 0, List.of());
 
         instance.addPlayer(player, player.blockPosition(), player.level().dimension().location());
 

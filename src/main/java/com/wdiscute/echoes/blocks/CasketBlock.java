@@ -67,7 +67,7 @@ public class CasketBlock extends Block
 
             //get loot
             float baseSoulsToSpawn = 0;
-            List<ItemStack> stacks = TimelessLootEntry.resolveStacks(level.getRandom(), closest == null ? 0 : closest.depth, rolls, true);
+            List<ItemStack> stacks = TimelessLootEntry.resolveStacks(level.getRandom(), closest, player, rolls, true);
             for (ItemStack stack : stacks)
             {
                 if (stack.is(ECItems.SOUL))

@@ -8,6 +8,7 @@ import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.timeless.TimelessEnemyEntry;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessLootEntry;
+import com.wdiscute.echoes.restrictions.DepthRestriction;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
@@ -38,15 +39,15 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.TIMELESS_LEVELS,
                         List.of(
                                 //starter
-                                new TimelessLevelEntry(Echoes.rl("timeless/starter"), -1, 10, 0, Integer.MAX_VALUE),
+                                new TimelessLevelEntry(Echoes.rl("timeless/starter"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(-1, -1))),
 
                                 //arenas
-                                new TimelessLevelEntry(Echoes.rl("timeless/first"), 0, 10, 0, Integer.MAX_VALUE),
-                                new TimelessLevelEntry(Echoes.rl("timeless/second"), 0, 10, 0, Integer.MAX_VALUE),
-                                new TimelessLevelEntry(Echoes.rl("timeless/third"), 0, 10, 0, Integer.MAX_VALUE),
-                                new TimelessLevelEntry(Echoes.rl("timeless/forth"), 0, 10, 0, Integer.MAX_VALUE),
-                                new TimelessLevelEntry(Echoes.rl("timeless/fifth"), 0, 10, 0, Integer.MAX_VALUE),
-                                new TimelessLevelEntry(Echoes.rl("timeless/sixth"), 0, 10, 0, Integer.MAX_VALUE)
+                                new TimelessLevelEntry(Echoes.rl("timeless/first"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/second"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/third"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/forth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/fifth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/sixth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE)))
                         )
                 )
         );
@@ -64,7 +65,7 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.GROUND_MELEE_ENEMIES,
                         List.of(
                                 new TimelessEnemyEntry(ECEntities.SCULKED.getId(),
-                                        0, 10, 0, 1.3f, 0.5f, 1)
+                                        10, 1.3f, 0.5f, 1, List.of())
 
 
                         )
@@ -75,7 +76,7 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.GROUND_RANGED_ENEMIES,
                         List.of(
                                 new TimelessEnemyEntry(ECEntities.HOLLOWED.getId(),
-                                        0, 10, 0, 1.3f, 0.5f, 1)
+                                        10, 1.3f, 0.5f, 1, List.of())
 
 
                         )
@@ -85,15 +86,15 @@ public class ECDGDataEntriesProvider
         gen.addProvider(true,
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.TIMELESS_LOOT,
                         List.of(
-                                new TimelessLootEntry(new MaybeStack(Items.DIAMOND), Rarity.LEGENDARY, 0, 2, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.EMERALD), Rarity.EPIC, 0, 2, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.ECHO_SHARD), Rarity.EPIC, 0, 2, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.GOLD_INGOT), Rarity.RARE, 0, 10, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.IRON_INGOT), Rarity.UNCOMMON, 0, 10, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.COPPER_INGOT), Rarity.UNCOMMON, 0, 10, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.LAPIS_LAZULI), Rarity.COMMON, 0, 15, 0),
-                                new TimelessLootEntry(new MaybeStack(Items.REDSTONE, 3), Rarity.COMMON, 0, 15, 0),
-                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), Rarity.COMMON, 0, 20, 0)
+                                new TimelessLootEntry(new MaybeStack(Items.DIAMOND), Rarity.LEGENDARY, 2),
+                                new TimelessLootEntry(new MaybeStack(Items.EMERALD), Rarity.EPIC, 2),
+                                new TimelessLootEntry(new MaybeStack(Items.ECHO_SHARD), Rarity.EPIC, 2),
+                                new TimelessLootEntry(new MaybeStack(Items.GOLD_INGOT), Rarity.RARE, 10),
+                                new TimelessLootEntry(new MaybeStack(Items.IRON_INGOT), Rarity.UNCOMMON, 10),
+                                new TimelessLootEntry(new MaybeStack(Items.COPPER_INGOT), Rarity.UNCOMMON, 10),
+                                new TimelessLootEntry(new MaybeStack(Items.LAPIS_LAZULI), Rarity.COMMON, 15),
+                                new TimelessLootEntry(new MaybeStack(Items.REDSTONE, 3), Rarity.COMMON, 15),
+                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), Rarity.COMMON, 20)
                         )
                 )
         );

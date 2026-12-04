@@ -4,29 +4,35 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECDataEntries;
+import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.utils.Counter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public record TimelessLevelEntry(ResourceLocation id, int preferredLevel, int weight, int levelRange, int maxUses)
+public record TimelessLevelEntry(ResourceLocation id, int weight, int maxUses, List<Restriction> restrictions)
 {
-    public static final TimelessLevelEntry HUB = new TimelessLevelEntry(Echoes.rl("timeless/hub"), 0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE);
-    public static final TimelessLevelEntry TUTORIAL = new TimelessLevelEntry(Echoes.rl("timeless/starter"), 0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE);
+    public static final TimelessLevelEntry HUB = new TimelessLevelEntry(Echoes.rl("timeless/hub"), 0, Integer.MAX_VALUE, List.of());
+    public static final TimelessLevelEntry TUTORIAL = new TimelessLevelEntry(Echoes.rl("timeless/starter"), 0, Integer.MAX_VALUE, List.of());
 
     public static final Codec<TimelessLevelEntry> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     ResourceLocation.CODEC.fieldOf("id").forGetter(TimelessLevelEntry::id),
-                    Codec.INT.optionalFieldOf("preferred_level", 0).forGetter(TimelessLevelEntry::preferredLevel),
                     Codec.INT.fieldOf("weight").forGetter(TimelessLevelEntry::weight),
-                    Codec.INT.optionalFieldOf("level_range", 0).forGetter(TimelessLevelEntry::levelRange),
-                    Codec.INT.optionalFieldOf("max_uses_per_player", Integer.MAX_VALUE).forGetter(TimelessLevelEntry::maxUses)
+                    Codec.INT.optionalFieldOf("max_uses_per_player", Integer.MAX_VALUE).forGetter(TimelessLevelEntry::maxUses),
+                    Restriction.CODEC.listOf().optionalFieldOf("restrictions", List.of()).forGetter(TimelessLevelEntry::restrictions)
             ).apply(instance, TimelessLevelEntry::new)
     );
 
-    public static @Nullable TimelessLevelEntry getRandomLevel(ServerLevel sl, Counter<ResourceLocation> levelsCompleted, int level)
+    public int getWeight(@Nullable TimelessInstance instance, @Nullable Entity entity)
+    {
+        return Restriction.resolveWeight(weight, restrictions, instance, entity);
+    }
+
+    public static @Nullable TimelessLevelEntry getRandomLevel(ServerLevel sl, Counter<ResourceLocation> levelsCompleted, @Nullable TimelessInstance instance, @Nullable Entity entity)
     {
         List<TimelessLevelEntry> entries = ECDataEntries.TIMELESS_LEVELS.get()
                 .stream()
@@ -36,51 +42,28 @@ public record TimelessLevelEntry(ResourceLocation id, int preferredLevel, int we
         if (entries.isEmpty())
             return null;
 
-        float totalWeight = 0.0f;
+        int[] weights = new int[entries.size()];
+        int totalWeight = 0;
 
-        for (TimelessLevelEntry entry : entries)
+        for (int i = 0; i < entries.size(); i++)
         {
-            //if current level is entry's preferred level and has no range
-            if (entry.preferredLevel == level && entry.levelRange == 0)
-                return entry;
-
-            totalWeight += getWeight(entry, level);
+            weights[i] = entries.get(i).getWeight(instance, entity);
+            totalWeight += weights[i];
         }
 
-        if (totalWeight <= 0.0f)
+        if (totalWeight <= 0)
             return null;
 
-        float random = sl.getRandom().nextFloat() * totalWeight;
+        int random = sl.getRandom().nextInt(totalWeight);
 
-        for (TimelessLevelEntry enemy : entries)
+        for (int i = 0; i < entries.size(); i++)
         {
-            random -= getWeight(enemy, level);
+            random -= weights[i];
 
-            if (random <= 0.0f)
-                return enemy;
+            if (random < 0)
+                return entries.get(i);
         }
 
-        return entries.getLast();
-    }
-
-    private static float getWeight(TimelessLevelEntry entry, int level)
-    {
-        int preferredLevel = entry.preferredLevel();
-        int range = entry.levelRange();
-
-        //if no preferred level, return 1
-        if (preferredLevel == 0)
-            return 1.0f;
-
-        //if no range but does have a preferred level, return 1 if matching level
-        if (range <= 0)
-            return level == preferredLevel ? 1.0f : 0.0f;
-
-        float distance = Math.abs(level - preferredLevel);
-
-        if (distance >= range)
-            return 0.0f;
-
-        return 1.0f - (distance / range);
+        return null;
     }
 }

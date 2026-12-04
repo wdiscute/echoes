@@ -1,0 +1,56 @@
+package com.wdiscute.echoes.restrictions;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.echoes.registry.ECRestrictions;
+import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
+
+public class DepthRestriction extends Restriction
+{
+    public static final MapCodec<DepthRestriction> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    Codec.INT.optionalFieldOf("min", Integer.MIN_VALUE).forGetter(o -> o.min),
+                    Codec.INT.optionalFieldOf("max", Integer.MAX_VALUE).forGetter(o -> o.max)
+            ).apply(instance, DepthRestriction::new));
+
+    private final int min;
+    private final int max;
+
+    public DepthRestriction()
+    {
+        this(Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    public DepthRestriction(int min, int max)
+    {
+        this.min = min;
+        this.max = max;
+    }
+
+    @Override
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    {
+        if (instance == null) return IMPOSSIBLE;
+
+        //outside the allowed depth range
+        if (instance.depth < min || instance.depth > max) return IMPOSSIBLE;
+
+        return 0;
+    }
+
+    @Override
+    public MapCodec<? extends Restriction> codec()
+    {
+        return CODEC;
+    }
+
+    @Override
+    public DeferredHolder<Restriction, Restriction> getRegistryHolder()
+    {
+        return ECRestrictions.DEPTH;
+    }
+}

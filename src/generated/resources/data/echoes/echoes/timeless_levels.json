@@ -2,31 +2,73 @@
   "add": [
     {
       "id": "echoes:timeless/starter",
-      "preferred_level": -1,
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "max": -1,
+          "min": -1
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/first",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/second",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/third",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/forth",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/fifth",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     },
     {
       "id": "echoes:timeless/sixth",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 0
+        }
+      ],
       "weight": 10
     }
   ]

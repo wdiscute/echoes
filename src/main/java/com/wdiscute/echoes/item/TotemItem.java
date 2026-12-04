@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.item;
 
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
+import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.timeless.TimelessData;
@@ -31,7 +32,7 @@ public class TotemItem extends Item
         for (PerkInstance instance : perks)
         {
             //if player has enough souls to spawn totem
-            if (TimelessData.consumeSouls(player, instance.amplifiers().get(0)))
+            if (TimelessData.consumeSouls(player, instance.amplifiers().get(Perk.VALUE)))
             {
                 TotemEntity totemEntity = ECEntities.TOTEM.get().create(level);
 

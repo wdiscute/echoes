@@ -3,6 +3,7 @@ package com.wdiscute.echoes;
 import com.mojang.logging.LogUtils;
 import com.wdiscute.echoes.anomaly.Anomaly;
 import com.wdiscute.echoes.registry.*;
+import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.swappers.Swapper;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessProcessor;
@@ -41,6 +42,9 @@ public class Echoes
     public static final ResourceKey<Registry<Swapper>> SWAPPER =
             ResourceKey.createRegistryKey(Echoes.rl("swapper"));
 
+    public static final ResourceKey<Registry<Restriction>> RESTRICTION =
+            ResourceKey.createRegistryKey(Echoes.rl("restriction"));
+
     //registry
     public static final Registry<Perk> PERK_REGISTRY = new RegistryBuilder<>(PERK)
             .sync(true)
@@ -53,6 +57,11 @@ public class Echoes
             .create();
 
     public static final Registry<Anomaly> ANOMALY_REGISTRY = new RegistryBuilder<>(ANOMALY)
+            .sync(true)
+            .defaultKey(Echoes.rl("empty"))
+            .create();
+
+    public static final Registry<Restriction> RESTRICTION_REGISTRY = new RegistryBuilder<>(RESTRICTION)
             .sync(true)
             .defaultKey(Echoes.rl("empty"))
             .create();
@@ -83,6 +92,7 @@ public class Echoes
         ECCreativeModeTabs.register(modEventBus);
         ECParticles.register(modEventBus);
         ECInventorySwappers.register(modEventBus);
+        ECRestrictions.register(modEventBus);
 
         TimelessInstance.RingCache.init(128);
         TimelessInstance.SphereCache.init(30);

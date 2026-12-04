@@ -169,7 +169,7 @@ public class TimelessInstance
 
         for (int i = 0; i < lootCount; i++)
         {
-            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), depth, false);
+            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), this, entity, false);
 
             if (randomLoot != null)
             {
@@ -749,7 +749,7 @@ public class TimelessInstance
             TimelessLevelEntry randomLevel = TimelessLevelEntry.HUB;
             if (!isHub())
             {
-                randomLevel = TimelessLevelEntry.getRandomLevel(sl, levelsCompleted, depth);
+                randomLevel = TimelessLevelEntry.getRandomLevel(sl, levelsCompleted, this, null);
 
                 if (randomLevel == null)
                     return null;

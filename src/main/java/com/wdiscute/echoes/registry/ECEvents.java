@@ -305,5 +305,6 @@ public class ECEvents
         event.register(Echoes.PERK_REGISTRY);
         event.register(Echoes.ANOMALY_REGISTRY);
         event.register(Echoes.SWAPPER_REGISTRY);
+        event.register(Echoes.RESTRICTION_REGISTRY);
     }
 }

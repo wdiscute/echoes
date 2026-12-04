@@ -4,53 +4,52 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Rarity;
 import com.wdiscute.echoes.registry.ECDataEntries;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
+import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.utils.MaybeStack;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int preferredLevel, int weight, int levelRange)
+public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, List<Restriction> restrictions)
 {
-    public TimelessLootEntry(MaybeStack stack, Rarity rarity, int preferredLevel, int weight)
-    {
-        this(stack, rarity, preferredLevel, weight, 0);
-    }
-
     public TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight)
     {
-        this(stack, rarity, 0, weight, 0);
+        this(stack, rarity, weight, List.of());
     }
 
     public static final Codec<TimelessLootEntry> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     MaybeStack.CODEC.fieldOf("stack").forGetter(TimelessLootEntry::stack),
                     Rarity.CODEC.fieldOf("rarity").forGetter(TimelessLootEntry::rarity),
-                    Codec.INT.optionalFieldOf("preferred_level", 0).forGetter(TimelessLootEntry::preferredLevel),
                     Codec.INT.fieldOf("weight").forGetter(TimelessLootEntry::weight),
-                    Codec.INT.optionalFieldOf("level_range", 0).forGetter(TimelessLootEntry::levelRange)
+                    Restriction.CODEC.listOf().optionalFieldOf("restrictions", List.of()).forGetter(TimelessLootEntry::restrictions)
             ).apply(instance, TimelessLootEntry::new)
     );
 
-    public static List<ItemStack> resolveStacks(RandomSource randomSource, int level, float rolls, boolean isChest)
+    public int getWeight(@Nullable TimelessInstance instance, @Nullable Entity entity)
+    {
+        return Restriction.resolveWeight(weight, restrictions, instance, entity);
+    }
+
+    public static List<ItemStack> resolveStacks(RandomSource randomSource, @Nullable TimelessInstance instance, @Nullable Entity entity, float rolls, boolean isChest)
     {
         List<ItemStack> loot = new ArrayList<>();
 
         //add +1 based on extra float as a chance
-        if(randomSource.nextFloat() < rolls % 1)
+        if (randomSource.nextFloat() < rolls % 1)
             rolls++;
 
         for (int i = 0; i < rolls; i++)
         {
-            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(randomSource, level, isChest);
-            if(randomLoot != null)
+            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(randomSource, instance, entity, isChest);
+            if (randomLoot != null)
             {
                 ItemStack stack = randomLoot.stack().toStack();
-                if(!stack.isEmpty())
+                if (!stack.isEmpty())
                     loot.add(stack);
             }
         }
@@ -58,63 +57,35 @@ public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int preferredLe
         return loot;
     }
 
-    public static @Nullable TimelessLootEntry getRandomLoot(RandomSource randomSource, int level, boolean isChest)
+    public static @Nullable TimelessLootEntry getRandomLoot(RandomSource randomSource, @Nullable TimelessInstance instance, @Nullable Entity entity, boolean isChest)
     {
         List<TimelessLootEntry> entries = isChest ? ECDataEntries.CHEST_LOOT.get() : ECDataEntries.TIMELESS_LOOT.get();
 
         if (entries.isEmpty())
             return null;
 
-        float totalWeight = 0.0f;
+        int[] weights = new int[entries.size()];
+        int totalWeight = 0;
 
-        for (TimelessLootEntry entry : entries)
+        for (int i = 0; i < entries.size(); i++)
         {
-            //if current level is entry's preferred level and has no range
-            if (entry.preferredLevel == level && entry.levelRange == 0 && entry.canUse(level))
-                return entry;
-
-            totalWeight += getWeight(entry, level);
+            weights[i] = entries.get(i).getWeight(instance, entity);
+            totalWeight += weights[i];
         }
 
-        if (totalWeight <= 0.0f)
+        if (totalWeight <= 0)
             return null;
 
-        float random = randomSource.nextFloat() * totalWeight;
+        int random = randomSource.nextInt(totalWeight);
 
-        for (TimelessLootEntry entry : entries)
+        for (int i = 0; i < entries.size(); i++)
         {
-            random -= getWeight(entry, level);
+            random -= weights[i];
 
-            if (random <= 0.0f)
-                return entry;
+            if (random < 0)
+                return entries.get(i);
         }
 
-        return entries.getLast();
-    }
-
-    private boolean canUse(int level)
-    {
-        return (level % 5 != 0);
-    }
-
-    private static float getWeight(TimelessLootEntry entry, int level)
-    {
-        int preferredLevel = entry.preferredLevel();
-        int range = entry.levelRange();
-
-        //if no preferred level, return 1
-        if (preferredLevel == 0)
-            return entry.weight;
-
-        //if no range but does have a preferred level, return 1 if matching level
-        if (range <= 0)
-            return level == preferredLevel ? entry.weight : 0.0f;
-
-        float distance = Math.abs(level - preferredLevel);
-
-        if (distance >= range)
-            return 0.0f;
-
-        return entry.weight - (distance / range);
+        return null;
     }
 }

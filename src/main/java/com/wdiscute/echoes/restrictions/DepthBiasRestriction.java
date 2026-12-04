@@ -1,0 +1,64 @@
+package com.wdiscute.echoes.restrictions;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.echoes.registry.ECRestrictions;
+import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
+
+public class DepthBiasRestriction extends Restriction
+{
+    public static final MapCodec<DepthBiasRestriction> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    Codec.INT.fieldOf("best_at").forGetter(o -> o.bestAt),
+                    Codec.INT.fieldOf("range").forGetter(o -> o.range),
+                    Codec.INT.fieldOf("weight").forGetter(o -> o.weight)
+            ).apply(instance, DepthBiasRestriction::new));
+
+    private final int bestAt;
+    private final int range;
+    private final int weight;
+
+    public DepthBiasRestriction()
+    {
+        this(0, 0, 0);
+    }
+
+    public DepthBiasRestriction(int bestAt, int range, int weight)
+    {
+        this.bestAt = bestAt;
+        this.range = range;
+        this.weight = weight;
+    }
+
+    @Override
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    {
+        if (instance == null) return IMPOSSIBLE;
+
+        int distance = Math.abs(instance.depth - bestAt);
+
+        //outside the range
+        if (distance > range) return IMPOSSIBLE;
+
+        //full weight at best_at, falling off linearly to 0 at the edge of the range
+        if (range == 0) return weight;
+        float falloff = 1f - (float) distance / (range + 1);
+        return Math.round(weight * falloff);
+    }
+
+    @Override
+    public MapCodec<? extends Restriction> codec()
+    {
+        return CODEC;
+    }
+
+    @Override
+    public DeferredHolder<Restriction, Restriction> getRegistryHolder()
+    {
+        return ECRestrictions.DEPTH_BIAS;
+    }
+}
