@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.registry.ECDataEntries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -22,6 +23,9 @@ import org.joml.Vector3f;
 
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 //wd note: i wrote 100% of this code and comments
@@ -29,14 +33,18 @@ import java.util.Arrays;
 //im the master mather, the one who maths
 
 /**
- * Renders the timeless portal as a solid slab whose front outline comes from an image ({@link #SHAPE_IMAGE}).
+ * Renders the timeless portal as a solid slab whose front outline comes from an image.
  *
- * Shape: the image is read when the renderer is created (game start and every resource reload, so F3+T picks up
- * edits and resource packs can override it). Each pixel is one {@link #CELL}-block cell: dark opaque pixels are
+ * Shape images: the list comes from the {@link ECDataEntries#PORTAL_SHAPES} data entry (full texture paths including
+ * .png, data/<any>/echoes/portal_shapes.json, add/remove so datapacks and modpacks can add their own). It's synced to
+ * clients; each portal picks one by its UUID (same for everyone, new pick each time it opens). Images are read lazily
+ * on first use and cached per renderer (the renderer is rebuilt on resource reload, so F3+T picks up image edits).
+ * Each pixel is one {@link #CELL}-block cell: dark opaque pixels are
  * filled, light or transparent ones empty. The top row of the image is the top of the portal, the bottom row sits
  * right above the portal block, and it's centred horizontally on the block. The slab is {@link #DEPTH} blocks deep
- * (a single cell in z). The window always sits on the entity's centre plane (z 0) and the slab extends away from
- * whichever side the camera is on, so the window never jumps when walking around it. From the grid ({@link Shape}), once per load:
+ * (a single cell in z). Fixed orientation: the front face sits on the entity's plane (z 0, facing +z = the portal
+ * block's facing) and the slab extends behind it to -z. The front face is the parallax window from both sides
+ * (seen through the slab from behind); the back face is never drawn. From the grid ({@link Shape}), once per load:
  * - faces: surface faces merged into big rectangles (greedy rectangles for the front/back, vertical runs for
  *   left/right sides, horizontal runs for top/bottom sides), so fine cells stay cheap.
  * - edges: runs of grid lines where the surface bends. Looking at the 4 cells around a grid line segment:
@@ -61,12 +69,10 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 {
     // ---------------------------------------------------------------- shape
 
-    /** Black and white image of the portal's front outline, one pixel per cell. Keep the bottom middle filled (teleport trigger). */
-    public static final ResourceLocation SHAPE_IMAGE = tex("portal_shape");
     /** Size of one shape pixel in blocks. */
     public static final float CELL = 0.1f;
     /** Thickness of the portal in blocks. */
-    public static final float DEPTH = 2f;
+    public static final float DEPTH = 1;
 
     // ---------------------------------------------------------------- look
 
@@ -145,10 +151,10 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         final int[] edges;
         final int edgeCount;
 
-        /** Reads {@link #SHAPE_IMAGE}; falls back to a plain 1x2 block slab if it's missing or unreadable. */
-        static Shape load(ResourceManager resources)
+        /** Reads a black and white shape image (full path with .png); falls back to {@link #slab()} if it's missing or unreadable. */
+        static Shape load(ResourceManager resources, ResourceLocation imageRl)
         {
-            try (InputStream in = resources.open(SHAPE_IMAGE); NativeImage image = NativeImage.read(in))
+            try (InputStream in = resources.open(imageRl); NativeImage image = NativeImage.read(in))
             {
                 int w = image.getWidth(), h = image.getHeight();
                 boolean[] filled = new boolean[w * h];
@@ -168,12 +174,18 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
             }
             catch (Exception e)
             {
-                Echoes.LOGGER.error("Failed to load timeless portal shape {}, using a plain slab", SHAPE_IMAGE, e);
-                int w = 10, h = 20;
-                boolean[] filled = new boolean[w * h];
-                Arrays.fill(filled, true);
-                return new Shape(filled, w, h);
+                Echoes.LOGGER.error("Failed to load timeless portal shape {}, using a plain slab", imageRl, e);
+                return slab();
             }
+        }
+
+        /** Plain 1x2 block slab, used when no shape is configured or an image fails to load. */
+        static Shape slab()
+        {
+            int w = 10, h = 20;
+            boolean[] filled = new boolean[w * h];
+            Arrays.fill(filled, true);
+            return new Shape(filled, w, h);
         }
 
         Shape(boolean[] filled, int w, int h)
@@ -352,14 +364,20 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         float plane, towardCam, dist, u0, v0, u1, v1;
     }
 
-    private final Shape shape;
+    private final ResourceManager resources;
+    private final Map<ResourceLocation, Shape> shapeCache = new HashMap<>();
+    private Shape fallbackShape;
 
     //scratch, render thread only
-    private final Face[] windows;
-    private final Face[] sides;
+    private Shape shape;                             //shape of the portal being rendered
+    private Face[] windows = new Face[0];
+    private Face[] sides = new Face[0];
     private int windowCount, sideCount;
-    private float originZ;                           //grid z that maps to portal z 0 (the window), see render
-    private final float[] scale = new float[3];      //open animation per axis
+    //open animation grows the whole portal out of this point (portal space: 1 block above the entity's feet, on the window plane)
+    private static final float[] GROW_PIVOT = {0, 1, 0};
+    private static final float OPEN_TICKS = 20;
+    private static final float ORIGIN_Z = 1;         //grid z that maps to portal z 0: the front face is the window, the slab extends to -z
+    private final float[] scale = new float[3];      //open animation per axis, around GROW_PIVOT
     private final float[] cam = new float[3];
     private final float[] p = new float[3];
     private final float[] a0 = new float[3];
@@ -371,21 +389,42 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     public TimelessPortalRenderer(EntityRendererProvider.Context context)
     {
         super(context);
-        shape = Shape.load(context.getResourceManager());
-        windows = new Face[shape.faceCount];
-        sides = new Face[shape.faceCount];
-        for (int i = 0; i < shape.faceCount; i++)
+        resources = context.getResourceManager();
+    }
+
+    /** Picks this portal's shape from the synced list by UUID and makes sure the face pools fit it. */
+    private void selectShape(TimelessPortalEntity entity)
+    {
+        List<ResourceLocation> list = ECDataEntries.PORTAL_SHAPES.get();
+        if (list == null || list.isEmpty())
         {
-            windows[i] = new Face();
-            sides[i] = new Face();
+            if (fallbackShape == null) fallbackShape = Shape.slab();
+            shape = fallbackShape;
+        }
+        else
+        {
+            ResourceLocation rl = list.get(Math.floorMod(entity.getUUID().hashCode(), list.size()));
+            shape = shapeCache.computeIfAbsent(rl, o -> Shape.load(resources, o));
+        }
+
+        if (windows.length < shape.faceCount)
+        {
+            int old = windows.length;
+            windows = Arrays.copyOf(windows, shape.faceCount);
+            sides = Arrays.copyOf(sides, shape.faceCount);
+            for (int i = old; i < shape.faceCount; i++)
+            {
+                windows[i] = new Face();
+                sides[i] = new Face();
+            }
         }
     }
 
     /** Grid coordinate on an axis to portal space. */
     private float pos(int axis, float g)
     {
-        float o = axis == 2 ? originZ : shape.origin[axis];
-        return (g - o) * CELL_SIZE[axis] * scale[axis];
+        float o = axis == 2 ? ORIGIN_Z : shape.origin[axis];
+        return GROW_PIVOT[axis] + ((g - o) * CELL_SIZE[axis] - GROW_PIVOT[axis]) * scale[axis];
     }
 
     @Override
@@ -394,16 +433,17 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         //hidden while dropping loot
         if (entity.isLooting()) return;
 
+        selectShape(entity);
+
         float ticks = entity.tickCount + partialTick;
         float time = ticks / 20f;
 
-        //open animation: width and depth pop out first, then height stretches
-        float openW = easeOutCubic(Math.min(1, ticks / 10f));
-        float openH = easeOutCubic(Math.min(1, ticks / 22f));
-        if (openW < 0.01f) return;
-        scale[0] = openW;
-        scale[1] = 0.1f + 0.9f * openH;
-        scale[2] = openW;
+        //open animation: grows from nothing at GROW_PIVOT to full size
+        float open = easeOutCubic(Math.min(1, ticks / OPEN_TICKS));
+        if (open < 0.01f) return;
+        scale[0] = open;
+        scale[1] = open;
+        scale[2] = open;
 
         float yaw = entity.getYRot();
 
@@ -424,9 +464,6 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         cam[1] = (float) dy;
         cam[2] = (float) (dz * cos - dx * sin);
 
-        //window stays fixed at z 0, the slab extends away from the camera: grid z 1 (front) at 0 when the camera
-        //is on +z, grid z 0 at 0 when it's on -z
-        originZ = cam[2] >= 0 ? 1 : 0;
 
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(-yaw));
@@ -461,7 +498,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 
     // ---------------------------------------------------------------- faces
 
-    /** Keeps only camera-facing faces: z faces become parallax windows, x / y faces gradient sides. */
+    /** Front z faces become parallax windows (from either side), all x / y faces gradient sides (both sides visible); back z faces are skipped. */
     private void gatherFaces()
     {
         windowCount = 0;
@@ -473,8 +510,19 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
             int o = f * 7;
             int axis = faces[o], sign = faces[o + 1];
             float plane = pos(axis, faces[o + 2]);
-            float dist = (cam[axis] - plane) * sign;
-            if (dist <= 0) continue;
+            float dist;
+            if (axis == 2)
+            {
+                //the back face never renders; the front face is the window from both sides
+                if (sign < 0) continue;
+                sign = cam[2] >= plane ? 1 : -1;
+                dist = Math.abs(cam[2] - plane);
+            }
+            else
+            {
+                //sides draw both ways (no-cull render type): their inner faces show through the see-through back
+                dist = (cam[axis] - plane) * sign;
+            }
 
             int ua = U_AXIS[axis], va = V_AXIS[axis];
             Face face = axis == 2 ? windows[windowCount++] : sides[sideCount++];
@@ -528,7 +576,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         vertex(vc, pose, p[0], p[1], p[2], 0, 1, gradientColor(p[2]));
     }
 
-    /** 0 at the window plane (z 0), 1 at the far plane (on either side, the slab is always away from the camera). */
+    /** 0 at the front plane (z 0), 1 at the back plane. */
     private float depthT(float z)
     {
         return Mth.clamp(Math.abs(z) / (DEPTH * scale[2]), 0, 1);

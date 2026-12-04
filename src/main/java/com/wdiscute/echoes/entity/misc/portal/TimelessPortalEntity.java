@@ -3,6 +3,7 @@ package com.wdiscute.echoes.entity.misc.portal;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
+import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.registry.ECParticles;
@@ -147,7 +148,7 @@ public class TimelessPortalEntity extends Entity
     //the block pos this portal acts as, the block below the entity (where a portal block would be)
     public BlockPos getPortalPos()
     {
-        return BlockPos.containing(getX(), getY() - Y_OFFSET, getZ());
+        return BlockPos.containing(getX(), Math.round(getY() - Y_OFFSET), getZ());
     }
 
     //3 wide along the portal plane, 3 tall, 1 deep through it
@@ -220,6 +221,14 @@ public class TimelessPortalEntity extends Entity
         {
             entityData.set(LOOTING, false);
             sl.playSound(null, bp, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
+
+            //close the portal block under
+            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity)
+            {
+                sl.setBlockAndUpdate(bp, sl.getBlockState(bp).setValue(PortalBlock.STATE, PortalBlock.State.CLOSED));
+                TimelessManager.remove(sl.getServer(), instanceUUID);
+                discard();
+            }
             return;
         }
 

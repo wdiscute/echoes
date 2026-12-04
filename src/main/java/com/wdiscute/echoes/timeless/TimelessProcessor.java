@@ -140,6 +140,7 @@ public class TimelessProcessor
                             .value().spawn(sl, bp, MobSpawnType.SPAWNER);
                     if (entity instanceof Mob mob)
                     {
+                        randomEnemy.applyNbt(mob);
                         mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
                         mob.setPersistenceRequired();
                         addToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
@@ -160,6 +161,7 @@ public class TimelessProcessor
 
                     if (entity instanceof Mob mob)
                     {
+                        randomEnemy.applyNbt(mob);
                         mob.setPersistenceRequired();
                         mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
                         addToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
@@ -207,15 +209,8 @@ public class TimelessProcessor
             {
                 sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
 
-                float yRot = 0;
-                if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.WEST))
-                    yRot = 90;
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.SOUTH))
-                    yRot = 180;
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.EAST))
-                    yRot = 270;
-
-                TimelessPortalEntity.spawn(sl, bp, yRot);
+                //same convention as portal blocks, portal faces the marker's direction
+                TimelessPortalEntity.spawn(sl, bp.below(), state.getValue(TimelessMarkerBlock.FACING).toYRot());
             }
 
             //spawn portal

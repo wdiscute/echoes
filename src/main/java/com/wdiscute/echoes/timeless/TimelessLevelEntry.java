@@ -8,7 +8,7 @@ import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.utils.Counter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -27,12 +27,12 @@ public record TimelessLevelEntry(ResourceLocation id, int weight, int maxUses, L
             ).apply(instance, TimelessLevelEntry::new)
     );
 
-    public int getWeight(@Nullable TimelessInstance instance, @Nullable Entity entity)
+    public int getWeight(@Nullable TimelessInstance instance, @Nullable Player player)
     {
-        return Restriction.resolveWeight(weight, restrictions, instance, entity);
+        return Restriction.resolveWeight(weight, restrictions, instance, player, null);
     }
 
-    public static @Nullable TimelessLevelEntry getRandomLevel(ServerLevel sl, Counter<ResourceLocation> levelsCompleted, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public static @Nullable TimelessLevelEntry getRandomLevel(ServerLevel sl, Counter<ResourceLocation> levelsCompleted, @Nullable TimelessInstance instance, @Nullable Player player)
     {
         List<TimelessLevelEntry> entries = ECDataEntries.TIMELESS_LEVELS.get()
                 .stream()
@@ -47,7 +47,7 @@ public record TimelessLevelEntry(ResourceLocation id, int weight, int maxUses, L
 
         for (int i = 0; i < entries.size(); i++)
         {
-            weights[i] = entries.get(i).getWeight(instance, entity);
+            weights[i] = entries.get(i).getWeight(instance, player);
             totalWeight += weights[i];
         }
 

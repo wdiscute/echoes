@@ -53,6 +53,22 @@ public class ECDGDataEntriesProvider
         );
 
         gen.addProvider(true,
+                new DataEntryProvider.MultiEntry<>(output, ECDataEntries.PORTAL_SHAPES,
+                        List.of(
+                                Echoes.rl("textures/entity/portal/shapes/default.png")//,
+                                //Echoes.rl("textures/entity/portal/shapes/variant_1.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_2.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_3.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_4.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_5.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_6.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_7.png"),
+                                //Echoes.rl("textures/entity/portal/shapes/variant_8.png")
+                        )
+                )
+        );
+
+        gen.addProvider(true,
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.SOULS,
                         List.of(
                                 new Utils.Duo<>(Utils.rl("echoes", "hollowed"), 0.8f),

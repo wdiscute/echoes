@@ -3,6 +3,7 @@ package com.wdiscute.echoes.blocks.portal;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
+import com.wdiscute.utils.TickableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -63,7 +66,7 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection()).setValue(STATE, State.OPEN);
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(STATE, State.OPEN);
     }
 
     @Override
@@ -115,6 +118,13 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
         //spawn the portal entity when opened, it discards itself once this block is gone or closed
         if (TimelessPortalEntity.getAt(sl, pos) == null)
             TimelessPortalEntity.spawnForBlock(sl, pos, state.getValue(FACING).toYRot());
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> type)
+    {
+        if (level.isClientSide()) return null;
+        return TickableBlockEntity.getTicketHelper(level);
     }
 
     @Override

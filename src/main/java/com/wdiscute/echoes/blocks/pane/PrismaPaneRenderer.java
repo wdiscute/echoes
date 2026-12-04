@@ -16,6 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.LinkedHashMap;
 import java.util.SequencedMap;
@@ -137,20 +139,33 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
 
     private static void submitFace(double offset, RenderType renderType, PoseStack poseStack, MultiBufferSource bufferSource,
                                    Vec3 blockCenter, int color1, int color2,
-                                   float uBase, float vBase, PrismaPaneBlock.Facing facing, int light)
+                                   float uBase, float vBase, PrismaPaneBlock.Facing facing, int light, boolean back)
     {
         double worldX = blockCenter.x - 0.5;
         double worldY = blockCenter.y - 0.5;
         double worldZ = blockCenter.z - 0.5;
-        float z = (float) (0.5F + offset);
 
         VertexConsumer buffer = bufferSource.getBuffer(renderType);
         PoseStack.Pose pose = poseStack.last();
 
-        addVertex(pose, buffer, 0.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-        addVertex(pose, buffer, 1.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-        addVertex(pose, buffer, 1.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-        addVertex(pose, buffer, 0.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+        if (back)
+        {
+            //back face
+            float z = (float) (0.1F - offset);
+            addVertex(pose, buffer, 0.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 0.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 1.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 1.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+        }
+        else
+        {
+            //front face
+            float z = (float) (0.5F + offset);
+            addVertex(pose, buffer, 0.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 1.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 1.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            addVertex(pose, buffer, 0.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+        }
     }
 
     private static void addVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z,
@@ -257,25 +272,27 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         boolean shaders = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
         int light = shaders ? 0xF000D8 : packedLight;
 
-        //iris already batches by render type, and drawing outside its pipeline breaks shaders, so only batch ourselves without shaders
         MultiBufferSource buffers = shaders ? bufferSource : PANE_BUFFERS;
 
         Vec3 center = blockPos.getCenter();
 
+        Vector3f camera = new Matrix4f(poseStack.last().pose()).invert().transformPosition(new Vector3f());
+        boolean back = camera.z < 0.3F;
+
         submitFace(0, BASE, poseStack, buffers,
-                center, color1, color2, uBaseBase, vBaseBase, facing, light);
+                center, color1, color2, uBaseBase, vBaseBase, facing, light, back);
 
         submitFace(0.002d, LAYER_1, poseStack, buffers,
-                center, color21, color22, uBaseLayer1, vBaseLayer1, facing, light);
+                center, color21, color22, uBaseLayer1, vBaseLayer1, facing, light, back);
 
         submitFace(0.004d, LAYER_2, poseStack, buffers,
-                center, color21, color22, uBaseLayer2, vBaseLayer2, facing, light);
+                center, color21, color22, uBaseLayer2, vBaseLayer2, facing, light, back);
 
         submitFace(0.004d, LAYER_3, poseStack, buffers,
-                center, color21, color22, uBaseLayer3, vBaseLayer3, facing, light);
+                center, color21, color22, uBaseLayer3, vBaseLayer3, facing, light, back);
 
         submitFace(0.004d, LAYER_4, poseStack, buffers,
-                center, color21, color22, uBaseLayer4, vBaseLayer4, facing, light);
+                center, color21, color22, uBaseLayer4, vBaseLayer4, facing, light, back);
 
         poseStack.popPose();
     }

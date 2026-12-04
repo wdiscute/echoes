@@ -7,6 +7,7 @@ import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +37,7 @@ public class DepthBiasRestriction extends Restriction
     }
 
     @Override
-    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Entity entity)
+    public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         if (instance == null) return IMPOSSIBLE;
 

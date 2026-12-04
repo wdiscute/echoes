@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.registry;
 
+import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
@@ -92,7 +93,8 @@ public class ECEvents
                 TeleportTransition trans = new TeleportTransition(respawnInfo.newLevel(), respawnInfo.pos(), Vec3.ZERO,
                         respawnInfo.xRot(), respawnInfo.yRot(), (d) -> {});
 
-                sp.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(sp);
+                if (ECConfig.INVENTORY_SWAP.get())
+                    sp.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(sp);
                 trans.teleport(sp);
             }
             else
@@ -188,7 +190,7 @@ public class ECEvents
         {
             TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), entityKilled.blockPosition());
             if (closest != null)
-                closest.addLoot(sl, entityKilled);
+                closest.addLoot(sl, killer instanceof Player killerPlayer ? killerPlayer : null, entityKilled);
         }
 
         Player player = sl.getNearestPlayer(entityKilled, 1000);

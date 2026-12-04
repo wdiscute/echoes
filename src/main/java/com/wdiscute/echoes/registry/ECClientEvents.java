@@ -18,6 +18,7 @@ import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseModelSlim;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseRenderer;
 import com.wdiscute.echoes.entity.enemy.hollowed.HollowedRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedRenderer;
+import com.wdiscute.echoes.entity.misc.heart.HeartCoreModel;
 import com.wdiscute.echoes.entity.misc.heart.HeartModel;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartRenderer;
 import com.wdiscute.echoes.entity.misc.lantern.LanternModel;
@@ -32,6 +33,7 @@ import com.wdiscute.echoes.entity.npc.trader.SoulTraderRenderer;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulModel;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
 import com.wdiscute.echoes.particles.SculkParticle;
+import com.wdiscute.echoes.particles.SculkPullParticle;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.ScreenUtils;
@@ -150,6 +152,7 @@ public class ECClientEvents
         event.registerLayerDefinition(TimelessCorpseModel.LAYER_LOCATION, TimelessCorpseModel::createBodyLayer);
         event.registerLayerDefinition(TimelessCorpseModelSlim.LAYER_LOCATION, TimelessCorpseModelSlim::createBodyLayer);
         event.registerLayerDefinition(HeartModel.LAYER_LOCATION, HeartModel::createBodyLayer);
+        event.registerLayerDefinition(HeartCoreModel.LAYER_LOCATION, HeartCoreModel::createBodyLayer);
         event.registerLayerDefinition(LanternModel.LAYER_LOCATION, LanternModel::createBodyLayer);
         event.registerLayerDefinition(SoulModel.LAYER_LOCATION, SoulModel::createBodyLayer);
     }
@@ -172,9 +175,18 @@ public class ECClientEvents
     }
 
     @SubscribeEvent
+    public static void onRenderLevelStage(RenderLevelStageEvent event)
+    {
+        //draw all prisma panes batched together
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
+            PrismaPaneRenderer.flush();
+    }
+
+    @SubscribeEvent
     public static void registerParticleFactories(RegisterParticleProvidersEvent event)
     {
         event.registerSpriteSet(ECParticles.SCULK.get(), SculkParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.SCULK_PULL.get(), SculkPullParticle.Provider::new);
     }
 
     public static final int[] RAINBOW = {0xaaFFAA00, 0xaaFF55FF, 0xaaFF55FF, 0xaa55cdff};

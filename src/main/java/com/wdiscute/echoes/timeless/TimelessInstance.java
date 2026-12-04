@@ -17,6 +17,7 @@ import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -35,6 +36,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +56,7 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 public class TimelessInstance
@@ -154,10 +157,10 @@ public class TimelessInstance
         return depth == 0;
     }
 
-    public void addLoot(ServerLevel sl, Entity entity)
+    public void addLoot(ServerLevel sl, @Nullable Player killer, Entity killedEntity)
     {
-        Level level = entity.level();
-        float lootCount = (float) (entity.getData(ECDataAttachments.LOOT_COUNT) * ECConfig.GLOBAL_EXTRA_TIMELESS_LOOT_DROPS.getAsDouble());
+        Level level = killedEntity.level();
+        float lootCount = (float) (killedEntity.getData(ECDataAttachments.LOOT_COUNT) * ECConfig.GLOBAL_EXTRA_TIMELESS_LOOT_DROPS.getAsDouble());
 
         //if luck allows for the extra .X% to give an extra drop
         //example 5.3f will give 5 rolls + 30% chance of extra
@@ -167,7 +170,7 @@ public class TimelessInstance
 
         for (int i = 0; i < lootCount; i++)
         {
-            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), this, entity, false);
+            TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), this, killer, killedEntity, false);
 
             if (randomLoot != null)
             {
@@ -175,7 +178,7 @@ public class TimelessInstance
                 for (int j = 0; j < itemstack.getCount(); j++)
                 {
                     itemstack.set(ECDataComponents.TIMELESS, UUID.randomUUID());
-                    ItemEntity itementity = new ItemEntity(level, entity.getX(), entity.getY(), entity.getZ(), itemstack.copyWithCount(1));
+                    ItemEntity itementity = new ItemEntity(level, killedEntity.getX(), killedEntity.getY(), killedEntity.getZ(), itemstack.copyWithCount(1));
                     itementity.setDefaultPickUpDelay();
                     level.addFreshEntity(itementity);
                 }
@@ -214,6 +217,8 @@ public class TimelessInstance
     //non saved
     public int closingSequence = -1;
     public float heartAuraBoost = 0;
+    public static final int CLOSING_PORTAL_TICK = 130;
+
     public int grace = 2000;
 
     List<Pair<Vec3, Float>> auras = new ArrayList<>();
@@ -337,6 +342,9 @@ public class TimelessInstance
             SculkHeartEntity heart = getHeart(sl);
             if (heart != null)
             {
+                //sync closing progress for the core spin
+                heart.getEntityData().set(SculkHeartEntity.CLOSING, closingSequence);
+
                 if (closingSequence == 1)
                     PacketDistributor.sendToPlayersNear(
                             sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
@@ -389,16 +397,17 @@ public class TimelessInstance
                             new ECCBPlaySoundPayload("beacon_activate", 1, 1f));
                 }
 
-                if (closingSequence > 115)
+                if (closingSequence > CLOSING_PORTAL_TICK - 15)
                     heartAuraBoost--;
 
-                if (closingSequence == 130)
+                if (closingSequence == CLOSING_PORTAL_TICK)
                 {
                     //spawn portal where the heart was
-                    TimelessPortalEntity.spawn(sl, heart.blockPosition(), heart.getYRot());
+                    float portalYRot = Direction.fromYRot(180 - heart.getYRot()).toYRot();
+                    TimelessPortalEntity.spawn(sl, heart.blockPosition().below(), portalYRot);
                 }
 
-                if (closingSequence == 140)
+                if (closingSequence == CLOSING_PORTAL_TICK + 3)
                 {
                     //sets phase to finishing (not closed, so it doest get removed)
                     phase = Phase.FINISHED;
@@ -414,7 +423,7 @@ public class TimelessInstance
                 }
             }
 
-            if (closingSequence > 160)
+            if (closingSequence > CLOSING_PORTAL_TICK + 30)
                 closingSequence = -1;
         }
     }
@@ -520,12 +529,13 @@ public class TimelessInstance
             {
                 stack.remove(ECDataComponents.TIMELESS);
                 timelessLoot.add(new MaybeStack(stack));
-                stack = ItemStack.EMPTY;
+                player.getInventory().setItem(i, ItemStack.EMPTY);
+                continue;
             }
 
             //if item should be removed, set item to empty
             if (stack.is(ECTags.REMOVED_ON_TIMELESS_EXIT))
-                stack = ItemStack.EMPTY;
+                player.getInventory().setItem(i, ItemStack.EMPTY);
         }
 
         //make transition or use respawn point if no pos/dim is set
@@ -537,7 +547,8 @@ public class TimelessInstance
         level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(portalPos), 6, portalPos);
 
         //swap inventory on exit
-        player.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(player);
+        if (ECConfig.INVENTORY_SWAP.get())
+            player.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(player);
 
         //set time to exit so it doesn't render on gui
         TimelessData.setTimeToExit(player, Long.MAX_VALUE);
@@ -565,7 +576,7 @@ public class TimelessInstance
         attemptLoad(player, sl, portalPos, portalDimension);
 
         //if player is not on timeless (hub/previous level), swap inventory
-        if (!player.level().dimension().equals(Echoes.TIMELESS))
+        if (!player.level().dimension().equals(Echoes.TIMELESS) && ECConfig.INVENTORY_SWAP.get())
             player.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(player);
 
         //trigger perks
@@ -686,6 +697,10 @@ public class TimelessInstance
         {
             Vec3 pos = o.getFirst();
             float size = o.getSecond() / 3;
+
+            //a count of 0 makes sendParticles spawn a single particle, so skip tiny or negative auras
+            if ((int) size <= 0)
+                return;
 
             sl.sendParticles(ECParticles.SCULK.get(),
                     pos.x, pos.y, pos.z, (int) size,
