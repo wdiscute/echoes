@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.blocks.pane;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -16,10 +17,38 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
+
 public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEntity>
 {
     public PrismaPaneRenderer(BlockEntityRendererProvider.Context context)
     {
+    }
+
+    public static final RenderType BASE = RenderType.entityCutout(Echoes.rl("textures/pane_base.png"));
+    public static final RenderType LAYER_1 = RenderType.entityCutout(Echoes.rl("textures/pane_layer_1.png"));
+    public static final RenderType LAYER_2 = RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_2.png"));
+    public static final RenderType LAYER_3 = RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_3.png"));
+    public static final RenderType LAYER_4 = RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_4.png"));
+
+    //every pane writes into this, then it gets drawn once per frame in flush() so all panes are 5 draw calls total
+    public static final MultiBufferSource.BufferSource PANE_BUFFERS = createBuffers();
+
+    private static MultiBufferSource.BufferSource createBuffers()
+    {
+        SequencedMap<RenderType, ByteBufferBuilder> buffers = new LinkedHashMap<>();
+        buffers.put(BASE, new ByteBufferBuilder(BASE.bufferSize()));
+        buffers.put(LAYER_1, new ByteBufferBuilder(LAYER_1.bufferSize()));
+        buffers.put(LAYER_2, new ByteBufferBuilder(LAYER_2.bufferSize()));
+        buffers.put(LAYER_3, new ByteBufferBuilder(LAYER_3.bufferSize()));
+        buffers.put(LAYER_4, new ByteBufferBuilder(LAYER_4.bufferSize()));
+        return MultiBufferSource.immediateWithBuffers(buffers, new ByteBufferBuilder(256));
+    }
+
+    public static void flush()
+    {
+        PANE_BUFFERS.endBatch();
     }
 
     private static float[] rotateAroundBlockCenter(float x, float z, PrismaPaneBlock.Facing facing)
@@ -225,22 +254,28 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         float vBaseLayer4 = vBaseBase + drift(LAYER4_V_SPEED, LAYER4_V_DIR);
 
         //if iris, use lower light so it doesn't look as bright, otherwise use block light
-        int light = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse() ? 0xF000D8 : packedLight;
+        boolean shaders = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+        int light = shaders ? 0xF000D8 : packedLight;
 
-        submitFace(0, RenderType.entityCutout(Echoes.rl("textures/pane_base.png")), poseStack, bufferSource,
-                blockPos.getCenter(), color1, color2, uBaseBase, vBaseBase, facing, light);
+        //iris already batches by render type, and drawing outside its pipeline breaks shaders, so only batch ourselves without shaders
+        MultiBufferSource buffers = shaders ? bufferSource : PANE_BUFFERS;
 
-        submitFace(0.002d, RenderType.entityCutout(Echoes.rl("textures/pane_layer_1.png")), poseStack, bufferSource,
-                blockPos.getCenter(), color21, color22, uBaseLayer1, vBaseLayer1, facing, light);
+        Vec3 center = blockPos.getCenter();
 
-        submitFace(0.004d, RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_2.png")), poseStack, bufferSource,
-                blockPos.getCenter(), color21, color22, uBaseLayer2, vBaseLayer2, facing, light);
+        submitFace(0, BASE, poseStack, buffers,
+                center, color1, color2, uBaseBase, vBaseBase, facing, light);
 
-        submitFace(0.004d, RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_3.png")), poseStack, bufferSource,
-                blockPos.getCenter(), color21, color22, uBaseLayer3, vBaseLayer3, facing, light);
+        submitFace(0.002d, LAYER_1, poseStack, buffers,
+                center, color21, color22, uBaseLayer1, vBaseLayer1, facing, light);
 
-        submitFace(0.004d, RenderType.entityTranslucent(Echoes.rl("textures/pane_layer_4.png")), poseStack, bufferSource,
-                blockPos.getCenter(), color21, color22, uBaseLayer4, vBaseLayer4, facing, light);
+        submitFace(0.004d, LAYER_2, poseStack, buffers,
+                center, color21, color22, uBaseLayer2, vBaseLayer2, facing, light);
+
+        submitFace(0.004d, LAYER_3, poseStack, buffers,
+                center, color21, color22, uBaseLayer3, vBaseLayer3, facing, light);
+
+        submitFace(0.004d, LAYER_4, poseStack, buffers,
+                center, color21, color22, uBaseLayer4, vBaseLayer4, facing, light);
 
         poseStack.popPose();
     }
