@@ -7,9 +7,8 @@ import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
-import com.wdiscute.echoes.blocks.portal.PortalBlock;
-import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
 import com.wdiscute.echoes.registry.*;
@@ -146,8 +145,7 @@ public class TimelessInstance
         if (levelToReturn != null)
         {
             levelToReturn.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(portalPos), 6, portalPos);
-            if (levelToReturn.getBlockEntity(portalPos) instanceof PortalBlockEntity pbe)
-                pbe.setLooting(timelessLoot);
+            TimelessPortalEntity.giveLoot(levelToReturn, portalPos, timelessLoot);
         }
     }
 
@@ -250,11 +248,9 @@ public class TimelessInstance
         {
             //set outside portal link to the new isHub
             ServerLevel overworld = sl.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, portalDimension));
-            if (overworld.getBlockEntity(portalPos) instanceof PortalBlockEntity pbe)
-            {
-                pbe.instanceUUID = uuid;
-                pbe.setChanged();
-            }
+            TimelessPortalEntity portal = TimelessPortalEntity.getAt(overworld, portalPos);
+            if (portal != null)
+                portal.instanceUUID = uuid;
 
             setTime(sl, Long.MAX_VALUE);
             phase = Phase.FINISHED;
@@ -398,10 +394,8 @@ public class TimelessInstance
 
                 if (closingSequence == 130)
                 {
-                    //place portal
-                    BlockState blockState = ECBlocks.PORTAL.get().defaultBlockState();
-                    blockState = blockState.trySetValue(PortalBlock.STATE, PortalBlock.State.OPEN);
-                    sl.setBlockAndUpdate(heart.blockPosition(), blockState);
+                    //spawn portal where the heart was
+                    TimelessPortalEntity.spawn(sl, heart.blockPosition(), heart.getYRot());
                 }
 
                 if (closingSequence == 140)

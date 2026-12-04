@@ -1,7 +1,6 @@
 package com.wdiscute.echoes;
 
-import com.wdiscute.echoes.blocks.portal.PortalBlock;
-import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class ECPostProcessing implements LayeredDraw.Layer
@@ -44,13 +44,13 @@ public class ECPostProcessing implements LayeredDraw.Layer
             return;
         }
 
-        if(PortalBlockEntity.portals.isEmpty())
+        if(TimelessPortalEntity.portals.isEmpty())
         {
             reset();
             return;
         }
 
-        BlockPos closest = PortalBlockEntity.getClosestOpenPortal(player.blockPosition());
+        BlockPos closest = TimelessPortalEntity.getClosestOpenPortal(player.blockPosition());
 
         //skip if there's no portal
         if(closest.equals(BlockPos.ZERO))
@@ -59,10 +59,10 @@ public class ECPostProcessing implements LayeredDraw.Layer
             return;
         }
 
-        //if portal is no longer open, remove it from pool
-        if(level.getBlockState(closest).getOptionalValue(PortalBlock.STATE).orElse(PortalBlock.State.CLOSED).equals(PortalBlock.State.CLOSED))
+        //if portal entity is gone or looting, remove it from pool
+        if(level.getEntitiesOfClass(TimelessPortalEntity.class, new AABB(closest.above()), o -> o.getPortalPos().equals(closest) && !o.isLooting()).isEmpty())
         {
-            PortalBlockEntity.portals.remove(closest);
+            TimelessPortalEntity.portals.remove(closest);
             return;
         }
 

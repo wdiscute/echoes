@@ -39,6 +39,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.Slot;
@@ -113,6 +114,7 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
         EntityRenderers.register(ECEntities.AOE.get(), AOEEntityRenderer::new);
+        EntityRenderers.register(ECEntities.TIMELESS_PORTAL.get(), TimelessPortalRenderer::new);
 
         //npc
         EntityRenderers.register(ECEntities.SOUL_TRADER.get(), SoulTraderRenderer::new);

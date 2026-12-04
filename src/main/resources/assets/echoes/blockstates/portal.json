@@ -25,20 +25,6 @@
     },
     "state=closed,facing=west": {
       "model": "echoes:block/portal"
-    },
-
-
-    "state=looting,facing=north": {
-      "model": "echoes:block/portal"
-    },
-    "state=looting,facing=south": {
-      "model": "echoes:block/portal"
-    },
-    "state=looting,facing=east": {
-      "model": "echoes:block/portal"
-    },
-    "state=looting,facing=west": {
-      "model": "echoes:block/portal"
     }
   }
 }

@@ -9,6 +9,7 @@ import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
@@ -205,9 +206,16 @@ public class TimelessProcessor
             if (type.equals(TimelessMarkerBlock.Type.PORTAL))
             {
                 sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
-                BlockState blockState = ECBlocks.PORTAL.get().defaultBlockState();
-                blockState = blockState.trySetValue(PortalBlock.STATE, PortalBlock.State.OPEN);
-                sl.setBlockAndUpdate(bp, blockState);
+
+                float yRot = 0;
+                if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.WEST))
+                    yRot = 90;
+                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.SOUTH))
+                    yRot = 180;
+                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.EAST))
+                    yRot = 270;
+
+                TimelessPortalEntity.spawn(sl, bp, yRot);
             }
 
             //spawn portal

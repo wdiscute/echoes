@@ -1,9 +1,10 @@
 package com.wdiscute.echoes.blocks.portal;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.utils.TickableBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -20,13 +21,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -46,8 +44,7 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     public enum State implements StringRepresentable
     {
         CLOSED("closed"),
-        OPEN("open"),
-        LOOTING("looting");
+        OPEN("open");
 
         final String key;
 
@@ -108,23 +105,22 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> type)
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston)
     {
-        return TickableBlockEntity.getTicketHelper(level);
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+
+        if (!(level instanceof ServerLevel sl)) return;
+        if (!state.getValue(STATE).equals(State.OPEN)) return;
+
+        //spawn the portal entity when opened, it discards itself once this block is gone or closed
+        if (TimelessPortalEntity.getAt(sl, pos) == null)
+            TimelessPortalEntity.spawnForBlock(sl, pos, state.getValue(FACING).toYRot());
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos worldPosition, BlockState blockState)
     {
         return ECBlockEntities.PORTAL.get().create(worldPosition, blockState);
-    }
-
-    @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid)
-    {
-        if(level.getBlockEntity(pos) instanceof PortalBlockEntity pbe)
-            pbe.preRemoveSideEffects(pos, state);
-        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
     }
 
     @Override

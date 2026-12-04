@@ -8,6 +8,7 @@ import com.wdiscute.echoes.entity.enemy.hollowed.HollowedEntity;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.entity.misc.soul.SoulEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
@@ -63,6 +64,10 @@ public interface ECEntities
     DeferredHolder<EntityType<?>, EntityType<TotemEntity>> TOTEM =
             register("totem", TotemEntity::new, MobCategory.MISC,
                     b -> b.sized(0.5f, 0.5f).noSummon());
+
+    DeferredHolder<EntityType<?>, EntityType<TimelessPortalEntity>> TIMELESS_PORTAL =
+            register("timeless_portal", TimelessPortalEntity::new, MobCategory.MISC,
+                    b -> b.sized(TimelessPortalEntity.WIDTH, TimelessPortalEntity.HEIGHT).noSummon().clientTrackingRange(10));
 
 
     //
