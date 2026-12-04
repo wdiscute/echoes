@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
@@ -48,6 +49,12 @@ public class DepthBiasRestriction extends Restriction
         if (range == 0) return weight;
         float falloff = 1f - (float) distance / (range + 1);
         return Math.round(weight * falloff);
+    }
+
+    @Override
+    public Component getDefaultJeiText()
+    {
+        return Component.translatable("echoes.restriction.depth_bias", bestAt, range, weight);
     }
 
     @Override

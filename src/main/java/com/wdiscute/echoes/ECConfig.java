@@ -31,5 +31,10 @@ public class ECConfig
             .translation("echoes.configuration.base_chest_rolls")
             .defineInRange("base_chest_rolls", 5, 0, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.BooleanValue INVENTORY_SWAP = BUILDER_SERVER
+            .comment("If true, players swap to a separate inventory inside the Timeless. If false, they keep the same inventory inside and outside.")
+            .translation("echoes.configuration.inventory_swap")
+            .define("inventory_swap", true);
+
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }
