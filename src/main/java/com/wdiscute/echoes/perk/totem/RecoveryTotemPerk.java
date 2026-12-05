@@ -6,6 +6,7 @@ import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.timeless.TimelessData;
 import net.minecraft.ChatFormatting;
+import com.wdiscute.echoes.registry.ECParticles;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -21,12 +22,9 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
     @Override
     public void onTick(TotemEntity entity, PerkInstance instance)
     {
-        //owner pays cost every tick, the totem breaks once they can't (or are gone after a reload)
+        //owner pays cost every tick, skip healing if they can't
         if (entity.player == null || !TimelessData.consumeSouls(entity.player, instance.getCost()))
-        {
-            entity.discard();
             return;
-        }
 
         if(entity.cooldown > 0)
         {
@@ -53,7 +51,7 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
     @Override
     public ParticleOptions getAreaParticle()
     {
-        return ParticleTypes.HAPPY_VILLAGER;
+        return ECParticles.SCULK_STAR.get();
     }
 
     @Override

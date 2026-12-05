@@ -2,10 +2,7 @@ package com.wdiscute.echoes.entity.boss.sculkedtrader;
 
 import com.wdiscute.echoes.aoe.donut.DonutAOE;
 import com.wdiscute.echoes.aoe.circle.CircleAOE;
-import com.wdiscute.echoes.aoe.frontcircle.FrontCircleAOE;
 import com.wdiscute.echoes.entity.boss.AttackHandler;
-import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
-import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,8 +22,6 @@ public class SculkedTraderEntity extends Mob implements Enemy
                     (mob) ->
                     {
                         Level level = mob.level();
-                        AOEEntity aoe = ECEntities.AOE.get().create(level);
-                        aoe.moveTo(mob.position());
                         DonutAOE donut = new DonutAOE(mob.getId(), 48, 0xffcc4444, 80, 2, 5, 20);
                         donut.onTrigger = (aoe2, list) ->
                         {
@@ -42,8 +37,7 @@ public class SculkedTraderEntity extends Mob implements Enemy
                                 if (!(entity instanceof SculkedTraderEntity))
                                     entity.hurt(entity.damageSources().mobAttack(mob), 6);
                         };
-                        aoe.aoe = donut;
-                        level.addFreshEntity(aoe);
+                        donut.spawn(level);
 
                     }, Utils::nothing, (e) -> false);
 
@@ -51,9 +45,8 @@ public class SculkedTraderEntity extends Mob implements Enemy
             (mob) ->
             {
                 Level level = mob.level();
-                AOEEntity aoe = ECEntities.AOE.get().create(level);
-                FrontCircleAOE donut = new FrontCircleAOE(mob.getId(), 48, 0xffcc4444, 8, 4, 3);
-                donut.onTrigger = (aoe2, list) ->
+                CircleAOE circle = new CircleAOE(mob.getId(), 48, 0xffcc4444, 8, 4, 3);
+                circle.onTrigger = (aoe2, list) ->
                 {
                     Vec3 position = aoe2.position();
 
@@ -68,8 +61,7 @@ public class SculkedTraderEntity extends Mob implements Enemy
                         if (!(entity instanceof SculkedTraderEntity))
                             entity.hurt(entity.damageSources().mobAttack(mob), 6);
                 };
-                aoe.aoe = donut;
-                level.addFreshEntity(aoe);
+                circle.spawn(level);
 
             }, Utils::nothing, (e) -> true);
 

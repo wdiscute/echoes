@@ -20,6 +20,9 @@ public interface ECParticles
     Supplier<SimpleParticleType> SCULK_PULL =
             PARTICLE_TYPES.register("sculk_pull", () -> new SimpleParticleType(true));
 
+    Supplier<SimpleParticleType> SCULK_STAR =
+            PARTICLE_TYPES.register("sculk_star", () -> new SimpleParticleType(true));
+
      static void register(IEventBus eventBus)
     {
         PARTICLE_TYPES.register(eventBus);

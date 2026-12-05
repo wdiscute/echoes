@@ -44,6 +44,10 @@ public class TotemItem extends Item
                 {
                     totemEntity.setPerk(instance);
                     totemEntity.player = player;
+                    //lines around the area depend on the totem's rarity
+                    var tradeInfo = stack.get(ECDataComponents.TRADE_INFO);
+                    if (tradeInfo != null)
+                        totemEntity.rarity = tradeInfo.first();
                     totemEntity.setPos(player.position());
                     level.addFreshEntity(totemEntity);
                 }

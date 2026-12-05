@@ -130,6 +130,10 @@ public record TimelessData(long timeToExit,
     //returns if souls were consumed. souls are only consumed if player has enough
     public static boolean consumeSouls(Player player, float souls)
     {
+        //creative has infinite souls
+        if (player.hasInfiniteMaterials())
+            return true;
+
         TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
 
         List<PerkInstance> activePerks = Perk.getActivePerks(player, player.getMainHandItem());

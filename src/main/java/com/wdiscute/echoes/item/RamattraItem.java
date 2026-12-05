@@ -84,7 +84,7 @@ public class RamattraItem extends Item
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected)
     {
         if (entity instanceof Player player)
-            stack.set(ECDataComponents.RAMATTRA_CAN_USE.get(), TimelessData.get(player).souls() >= 1);
+            stack.set(ECDataComponents.RAMATTRA_CAN_USE.get(), player.hasInfiniteMaterials() || TimelessData.get(player).souls() >= 1);
         super.inventoryTick(stack, level, entity, slotId, isSelected);
     }
 

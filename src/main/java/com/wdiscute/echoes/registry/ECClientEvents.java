@@ -34,6 +34,7 @@ import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulModel;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
 import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
+import com.wdiscute.echoes.particles.SculkStarParticle;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.ScreenUtils;
@@ -218,6 +219,7 @@ public class ECClientEvents
     {
         event.registerSpriteSet(ECParticles.SCULK.get(), SculkParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_PULL.get(), SculkPullParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.SCULK_STAR.get(), SculkStarParticle.Provider::new);
     }
 
     public static final int[] RAINBOW = {0xaaFFAA00, 0xaaFF55FF, 0xaaFF55FF, 0xaa55cdff};

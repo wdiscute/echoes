@@ -57,7 +57,7 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RarityValues(Perk.COST, 0.25f, 0.5F, 1, 1.5f, 2),
                         new RarityValues(Perk.HEAL, 20, 20, 20, 20, 20),
                         new RarityValues(Perk.COOLDOWN, 4F, 4.5F, 5F, 5.5F, 6F),
-                        new RarityValues(Perk.RANGE, 2, 2, 2, 2, 2)
+                        new RarityValues(Perk.RANGE, 4, 4, 4, 4, 4)
                 )
 
         );
