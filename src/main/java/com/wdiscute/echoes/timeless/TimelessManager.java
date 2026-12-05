@@ -17,33 +17,45 @@ import java.util.*;
 public class TimelessManager extends SavedData
 {
     public static final Codec<TimelessManager> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            TimelessInstance.CODEC.listOf().fieldOf("instances").forGetter(sd -> sd.instances.stream().toList())
+            TimelessInstance.CODEC.listOf().fieldOf("instances").forGetter(sd -> sd.instances.stream().toList()),
+            Codec.INT.optionalFieldOf("next_slot", 0).forGetter(sd -> sd.nextSlot)
     ).apply(instance, TimelessManager::new));
 
     public static final String NAME = "timeless_instances";
+
+    //distance between each instance origin, must stay above 2000 because of the 1000 block radius checks around origin
+    public static final int SLOT_SPACING = 4096;
 
     @Override
     public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider registries)
     {
         ValueHelper.store("instances", TimelessInstance.CODEC.listOf(), instances.stream().toList(), compoundTag);
+        ValueHelper.store("next_slot", Codec.INT, nextSlot, compoundTag);
         return compoundTag;
     }
 
     public static TimelessManager load(CompoundTag compoundTag, HolderLookup.Provider registries)
     {
-        return new TimelessManager(ValueHelper.read("instances", TimelessInstance.CODEC.listOf(), compoundTag).orElse(List.of()));
+        return new TimelessManager(
+                ValueHelper.read("instances", TimelessInstance.CODEC.listOf(), compoundTag).orElse(List.of()),
+                ValueHelper.read("next_slot", Codec.INT, compoundTag).orElse(0));
     }
 
     public final Set<TimelessInstance> instances;
 
+    //index of the next spiral slot, only ever goes up so slots are never reused
+    public int nextSlot;
+
     public TimelessManager()
     {
         instances = new HashSet<>();
+        nextSlot = 0;
     }
 
-    public TimelessManager(List<TimelessInstance> instances)
+    public TimelessManager(List<TimelessInstance> instances, int nextSlot)
     {
         this.instances = new HashSet<>(instances);
+        this.nextSlot = nextSlot;
     }
 
     public static Factory<TimelessManager> factory()
@@ -118,9 +130,52 @@ public class TimelessManager extends SavedData
                 return instance;
         }
 
-        TimelessInstance timelessInstance = TimelessInstance.create(instanceUUID);
+        TimelessInstance timelessInstance = TimelessInstance.create(instanceUUID, getSlotOrigin(nextSlot));
+        nextSlot++;
         instances.add(timelessInstance);
+        setDirty();
         return timelessInstance;
+    }
+
+    //square spiral around 0 0, slot 0 is the center, then each ring k goes around it with 8k slots
+    public static BlockPos getSlotOrigin(int slot)
+    {
+        if (slot <= 0)
+            return new BlockPos(0, -50, 0);
+
+        int ring = (int) Math.ceil((Math.sqrt(slot + 1) - 1) / 2);
+        int side = 2 * ring;
+        int last = (side + 1) * (side + 1) - 1;
+
+        int x;
+        int z;
+
+        if (slot >= last - side)
+        {
+            //bottom edge
+            x = ring - (last - slot);
+            z = -ring;
+        }
+        else if (slot >= last - side * 2)
+        {
+            //left edge
+            x = -ring;
+            z = -ring + (last - side - slot);
+        }
+        else if (slot >= last - side * 3)
+        {
+            //top edge
+            x = -ring + (last - side * 2 - slot);
+            z = ring;
+        }
+        else
+        {
+            //right edge
+            x = ring;
+            z = ring - (last - side * 3 - slot);
+        }
+
+        return new BlockPos(x * SLOT_SPACING, -50, z * SLOT_SPACING);
     }
 
     public void tick(ServerLevel sl)

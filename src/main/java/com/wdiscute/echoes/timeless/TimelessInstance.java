@@ -937,9 +937,8 @@ public class TimelessInstance
         this.timelessLevel = structure;
     }
 
-    public static TimelessInstance create(UUID uuid)
+    public static TimelessInstance create(UUID uuid, BlockPos origin)
     {
-        BlockPos origin = new BlockPos(Utils.r.nextInt(50000000 / 2), -50, Utils.r.nextInt(50000000 / 2));
         return new TimelessInstance(
                 uuid,
                 origin,
