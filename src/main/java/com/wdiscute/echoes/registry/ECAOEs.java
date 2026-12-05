@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.aoe.donut.DonutAOE;
 import com.wdiscute.echoes.aoe.circle.CircleAOE;
-import com.wdiscute.echoes.aoe.frontcircle.FrontCircleAOE;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
@@ -24,6 +23,5 @@ public interface ECAOEs
     {
         MAP.put(DonutAOE.ID, DonutAOE.CODEC);
         MAP.put(CircleAOE.ID, CircleAOE.CODEC);
-        MAP.put(FrontCircleAOE.ID, FrontCircleAOE.CODEC);
     }
 }

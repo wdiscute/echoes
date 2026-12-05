@@ -9,20 +9,20 @@ import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CircleAOE extends AbstractAOE<CircleAOE>
 {
     //synced to client
-    int color;
-    float size;
-    int segments;
+    final int segments;
+    final float size;
+    //how far in front of where linked is facing, 0 is centered on it
+    final float distance;
 
     //not synced
-    List<Utils.Duo<Float, Float>> fullCircle;
+    final List<Utils.Duo<Float, Float>> ring;
 
     public static final Codec<CircleAOE> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
@@ -30,64 +30,38 @@ public class CircleAOE extends AbstractAOE<CircleAOE>
                     Codec.INT.fieldOf("duration").forGetter(o -> o.duration),
                     Codec.INT.fieldOf("color").forGetter(o -> o.color),
                     Codec.INT.fieldOf("segments").forGetter(o -> o.segments),
-                    Codec.FLOAT.fieldOf("size").forGetter(o -> o.size)
+                    Codec.FLOAT.fieldOf("size").forGetter(o -> o.size),
+                    Codec.FLOAT.fieldOf("distance").forGetter(o -> o.distance)
             ).apply(instance, CircleAOE::new)
     );
 
     public CircleAOE(int entityId, int duration, int color, int segments, float size)
     {
-        super(entityId, duration);
-        this.color = color;
-        this.segments = segments;
-        this.size = size;
-
-        this.fullCircle = makeCircle(size, segments);
+        this(entityId, duration, color, segments, size, 0);
     }
 
-    @Override
-    public void tick(AOEEntity aoeEntity)
+    public CircleAOE(int entityId, int duration, int color, int segments, float size, float distance)
     {
-        super.tick(aoeEntity);
+        super(entityId, duration, color);
+        this.segments = segments;
+        this.size = size;
+        this.distance = distance;
 
-        Entity linked = aoeEntity.level().getEntity(linkedEntityId);
-        if(linked != null)
-            aoeEntity.moveTo(linked.position());
+        this.ring = makeCircle(size, segments);
+    }
 
-        if (!triggered && aoeEntity.tickCount > duration)
-        {
-            triggered = true;
-            if (!aoeEntity.level().isClientSide)
-                onTrigger.accept(aoeEntity, getEntitiesInAOE(aoeEntity));
-        }
-
-        if (aoeEntity.tickCount >= duration + 3)
-            removed = true;
+    //only horizontal facing so looking up or down doesnt move it
+    @Override
+    public Vec3 getCenter(Entity linked, float partial)
+    {
+        Vec3 facing = Vec3.directionFromRotation(0, linked.getViewYRot(partial));
+        return linked.getPosition(partial).add(facing.scale(distance));
     }
 
     @Override
     public List<Entity> getEntitiesInAOE(AOEEntity aoe)
     {
-        AABB box = aoe.getBoundingBox().inflate(size, 2, size);
-        List<Entity> entitiesInside = new ArrayList<>();
-
-        for (Entity entity : aoe.level().getEntities(aoe, box))
-        {
-            double dx = entity.getX() - aoe.getX();
-            double dz = entity.getZ() - aoe.getZ();
-            double distSq = dx * dx + dz * dz;
-
-            if (distSq <= size)
-                entitiesInside.add(entity);
-        }
-
-        return entitiesInside;
-    }
-
-    @Override
-    public void onRemoved(AOEEntity entity)
-    {
-        super.onRemoved(entity);
-        onRemoved.accept(entity, this);
+        return getEntitiesInRing(aoe, 0, size);
     }
 
     public static final ResourceLocation ID = Echoes.rl("circle");
@@ -104,23 +78,11 @@ public class CircleAOE extends AbstractAOE<CircleAOE>
         return CODEC;
     }
 
-    public static final AOERenderer RENDERER = new CircleAOERenderer();
+    public static final AOERenderer<CircleAOE> RENDERER = new CircleAOERenderer();
+
     @Override
-    public AOERenderer getRenderer()
+    public AOERenderer<CircleAOE> getRenderer()
     {
         return RENDERER;
-    }
-
-    public static List<Utils.Duo<Float, Float>> makeCircle(float radius, int segments)
-    {
-        List<Utils.Duo<Float, Float>> points = new ArrayList<>(segments);
-        for (int i = 0; i < segments; i++)
-        {
-            double angle = -2.0 * Math.PI * i / segments;
-            points.add(new Utils.Duo<>(
-                    (float) Math.cos(angle) * radius,
-                    (float) Math.sin(angle) * radius));
-        }
-        return points;
     }
 }

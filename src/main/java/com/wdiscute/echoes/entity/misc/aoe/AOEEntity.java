@@ -1,20 +1,20 @@
 package com.wdiscute.echoes.entity.misc.aoe;
 
+import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.registry.ECAOEs;
+import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
-public class AOEEntity extends Entity implements IEntityWithComplexSpawn
+public class AOEEntity extends Entity implements SyncedSavedDataEntity
 {
     public AbstractAOE aoe;
 
@@ -27,8 +27,23 @@ public class AOEEntity extends Entity implements IEntityWithComplexSpawn
     public void tick()
     {
         super.tick();
-        if (aoe != null)
-            aoe.tick(this);
+
+        //server side aoe without a shape has nothing to do
+        if (aoe == null)
+        {
+            if (!level().isClientSide())
+                discard();
+            return;
+        }
+
+        aoe.tick(this);
+    }
+
+    //callbacks and linked entity ids dont survive a reload, so never write to disk
+    @Override
+    public boolean shouldBeSaved()
+    {
+        return false;
     }
 
     @Override
@@ -56,37 +71,27 @@ public class AOEEntity extends Entity implements IEntityWithComplexSpawn
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     protected void addAdditionalSaveData(CompoundTag compound)
     {
+        if (aoe == null) return;
 
+        ValueHelper.store("aoe_type", ResourceLocation.CODEC, aoe.getId(), compound);
+        ValueHelper.store("aoe", aoe.getCodec(), aoe, compound);
+        ValueHelper.store("aoe_tick", Codec.INT, aoe.tickCount, compound);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound)
     {
+        ResourceLocation id = ValueHelper.read("aoe_type", ResourceLocation.CODEC, compound).orElse(Echoes.MISSINGNO);
+        Codec<? extends AbstractAOE> codec = ECAOEs.get(id);
+        if (codec == null) return;
 
-    }
+        aoe = ValueHelper.read("aoe", codec, compound).orElse(null);
 
-    @Override
-    public void writeSpawnData(RegistryFriendlyByteBuf buffer)
-    {
-        CompoundTag tag = new CompoundTag();
+        //catch up for players that start tracking mid telegraph
         if (aoe != null)
-        {
-            ValueHelper.store("aoe_type", ResourceLocation.CODEC, aoe.getId(), tag);
-            ValueHelper.store("aoe", aoe.getCodec(), aoe, tag);
-            buffer.writeNbt(tag);
-        }
-    }
-
-    @Override
-    public void readSpawnData(RegistryFriendlyByteBuf additionalData)
-    {
-        CompoundTag tag = additionalData.readNbt();
-
-        ResourceLocation id = ValueHelper.read("aoe_type", ResourceLocation.CODEC, tag).orElse(Echoes.MISSINGNO);
-
-        if (ECAOEs.MAP.get(id) != null)
-            aoe = ValueHelper.read("aoe", ECAOEs.MAP.get(id), tag).orElse(null);
+            aoe.tickCount = ValueHelper.read("aoe_tick", Codec.INT, compound).orElse(0);
     }
 }

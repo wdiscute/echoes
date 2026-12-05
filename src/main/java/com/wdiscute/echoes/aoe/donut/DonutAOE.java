@@ -5,24 +5,20 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
-import com.wdiscute.echoes.aoe.circle.CircleAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class DonutAOE extends AbstractAOE<DonutAOE>
 {
     //synced to client
-    int color;
-    int segments;
-    float inner;
-    float size;
-    int linger;
+    final int segments;
+    final float inner;
+    final float size;
+    final int linger;
 
     //not synced
     final List<Utils.Duo<Float, Float>> innerRing;
@@ -40,60 +36,28 @@ public class DonutAOE extends AbstractAOE<DonutAOE>
             ).apply(instance, DonutAOE::new)
     );
 
-    public DonutAOE(int entityId,int duration,  int color, int segments, float inner, float size, int linger)
+    public DonutAOE(int entityId, int duration, int color, int segments, float inner, float size, int linger)
     {
-        super(entityId, duration);
-        this.color = color;
+        super(entityId, duration, color);
         this.segments = segments;
         this.inner = inner;
         this.size = size;
         this.linger = linger;
 
-        this.innerRing = CircleAOE.makeCircle(inner, segments);
-        this.outerRing = CircleAOE.makeCircle(inner + size, segments);
+        this.innerRing = makeCircle(inner, segments);
+        this.outerRing = makeCircle(inner + size, segments);
     }
 
     @Override
-    public void tick(AOEEntity aoeEntity)
+    public int getLinger()
     {
-        super.tick(aoeEntity);
-
-        Entity linked = aoeEntity.level().getEntity(linkedEntityId);
-        if(linked != null)
-            aoeEntity.moveTo(linked.position());
-
-        if (!triggered && aoeEntity.tickCount > duration)
-        {
-            triggered = true;
-            if (!aoeEntity.level().isClientSide)
-                onTrigger.accept(aoeEntity, getEntitiesInAOE(aoeEntity));
-        }
-
-        if (aoeEntity.tickCount >= duration + linger + 3)
-            removed = true;
+        return linger;
     }
 
     @Override
     public List<Entity> getEntitiesInAOE(AOEEntity aoe)
     {
-        float outer = inner + size;
-        double innerSq = inner * inner;
-        double outerSq = outer * outer;
-
-        AABB box = aoe.getBoundingBox().inflate(outer, 2, outer);
-        List<Entity> entitiesInside = new ArrayList<>();
-
-        for (Entity entity : aoe.level().getEntities(aoe, box))
-        {
-            double dx = entity.getX() - aoe.getX();
-            double dz = entity.getZ() - aoe.getZ();
-            double distSq = dx * dx + dz * dz;
-
-            if (distSq >= innerSq && distSq <= outerSq)
-                entitiesInside.add(entity);
-        }
-
-        return entitiesInside;
+        return getEntitiesInRing(aoe, inner, inner + size);
     }
 
     public static final ResourceLocation ID = Echoes.rl("donut");
@@ -110,10 +74,10 @@ public class DonutAOE extends AbstractAOE<DonutAOE>
         return CODEC;
     }
 
-    public static final AOERenderer RENDERER = new DonutAOERenderer();
+    public static final AOERenderer<DonutAOE> RENDERER = new DonutAOERenderer();
 
     @Override
-    public AOERenderer getRenderer()
+    public AOERenderer<DonutAOE> getRenderer()
     {
         return RENDERER;
     }
