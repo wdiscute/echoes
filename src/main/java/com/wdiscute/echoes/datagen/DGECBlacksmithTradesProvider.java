@@ -52,6 +52,7 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                 ),
 
                 new RaritifiedPerk(ECPerks.RECOVERY_TOTEM,
+                        new RarityValues(Perk.VALUE, 20, 20, 20, 20, 20),
                         new RarityValues(Perk.COST, 0.25f, 0.5F, 1, 1.5f, 2),
                         new RarityValues(Perk.HEAL, 20, 20, 20, 20, 20),
                         new RarityValues(Perk.COOLDOWN, 4F, 4.5F, 5F, 5.5F, 6F),
@@ -163,8 +164,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                 ),
 
                 new RaritifiedPerk(ECPerks.EXTRA_DAMAGE, new RarityValues(Perk.DAMAGE, 6, 8, 10, 15, 20)),
-                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE_CONSUMES_TIME,
-                        new RarityValues(Perk.COST, 20, 20, 20, 20, 20),
+                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE_CONSUMES_HEALTH,
+                        new RarityValues(Perk.COST, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f),
                         new RarityValues(Perk.DAMAGE, 1, 2, 3, 4, 5)
                 )
         );
@@ -215,8 +216,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE, new RarityValues(Perk.DAMAGE,3, 4, 5, 6, 7)),
-                new RaritifiedPerk(ECPerks.EXTRA_TICKS_PER_KILL, new RarityValues(Perk.VALUE,200, 300, 400, 500, 600))
+                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE, new RarityValues(Perk.DAMAGE,3, 4, 5, 6, 7))//,
+                //new RaritifiedPerk(ECPerks.EXTRA_TICKS_PER_KILL, new RarityValues(Perk.VALUE,200, 300, 400, 500, 600))
         );
 
         //
@@ -233,8 +234,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f))//,
+                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
         allRarities(context, ECItems.TIMELOST_CHESTPLATE.get(),
@@ -243,8 +244,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f))//,
+                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
         allRarities(context, ECItems.TIMELOST_LEGGINGS.get(),
@@ -253,8 +254,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f))//,
+                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
         allRarities(context, ECItems.TIMELOST_BOOTS.get(),
@@ -263,8 +264,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f))//,
+                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
     }
 

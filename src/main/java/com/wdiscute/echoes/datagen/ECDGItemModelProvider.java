@@ -143,6 +143,9 @@ public class ECDGItemModelProvider extends ItemModelProvider
         simpleItem(ECItems.TIMELOST_CHESTPLATE.get());
         simpleItem(ECItems.TIMELOST_LEGGINGS.get());
         simpleItem(ECItems.TIMELOST_BOOTS.get());
+
+        //totems
+        simpleItem(ECItems.RECOVERY_TOTEM_ITEM.get());
     }
 
     private ItemModelBuilder simpleItem(Item item)

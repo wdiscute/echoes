@@ -1,7 +1,6 @@
 package com.wdiscute.echoes.item;
 
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
-import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.timeless.TimelessData;
@@ -27,18 +26,24 @@ public class TotemItem extends Item
     {
         ItemStack stack = player.getItemInHand(usedHand);
 
+        //souls and entities are server side only
+        if (level.isClientSide())
+            return super.use(level, player, usedHand);
+
         List<PerkInstance> perks = stack.getOrDefault(ECDataComponents.PERKS, List.of());
 
         for (PerkInstance instance : perks)
         {
-            //if player has enough souls to spawn totem
-            if (TimelessData.consumeSouls(player, instance.amplifiers().get(Perk.VALUE)))
+            //if player has enough souls to summon the totem, value is the summon cost
+            if (TimelessData.consumeSouls(player, instance.getValue()))
             {
                 TotemEntity totemEntity = ECEntities.TOTEM.get().create(level);
 
                 if (totemEntity != null)
                 {
                     totemEntity.setPerk(instance);
+                    totemEntity.player = player;
+                    totemEntity.setPos(player.position());
                     level.addFreshEntity(totemEntity);
                 }
             }

@@ -156,10 +156,15 @@
 
   "echoes.jei.timeless_loot" : "Timeless Loot",
   "echoes.jei.chest_loot" : "Timeless Chest Loot",
+  "emi.category.echoes.timeless_loot" : "Timeless Loot",
+  "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
+  "echoes.jei.blacksmith_trade" : "Blacksmith Trades",
+  "echoes.jei.blacksmith_upgrade" : "Blacksmith Upgrades",
+  "emi.category.echoes.blacksmith_trade" : "Blacksmith Trades",
+  "emi.category.echoes.blacksmith_upgrade" : "Blacksmith Upgrades",
   "echoes.jei.weight" : "Weight: %s",
   "echoes.jei.no_restrictions" : "No restrictions",
   "echoes.jei.restrictions" : "Restrictions:",
-  "echoes.jei.more" : "+%s more...",
   "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
   "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards."
 }

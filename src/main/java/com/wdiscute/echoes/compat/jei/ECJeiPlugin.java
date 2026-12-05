@@ -1,6 +1,8 @@
 package com.wdiscute.echoes.compat.jei;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.compat.BlacksmithDisplay;
+import com.wdiscute.echoes.compat.BlacksmithLayout;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECDataEntries;
 import com.wdiscute.echoes.registry.ECItems;
@@ -32,6 +34,12 @@ public class ECJeiPlugin implements IModPlugin
     public static final RecipeType<TimelessLootDisplay> CHEST_LOOT =
             RecipeType.create(Echoes.MOD_ID, "chest_loot", TimelessLootDisplay.class);
 
+    public static final RecipeType<BlacksmithDisplay> BLACKSMITH_TRADE =
+            RecipeType.create(Echoes.MOD_ID, "blacksmith_trade", BlacksmithDisplay.class);
+
+    public static final RecipeType<BlacksmithDisplay> BLACKSMITH_UPGRADE =
+            RecipeType.create(Echoes.MOD_ID, "blacksmith_upgrade", BlacksmithDisplay.class);
+
     private static IJeiRuntime runtime;
 
     private static List<TimelessLootEntry> shownTimelessLootSource;
@@ -57,9 +65,15 @@ public class ECJeiPlugin implements IModPlugin
 
         registration.addRecipeCategories(
                 new TimelessLootCategory(TIMELESS_LOOT, Component.translatable("echoes.jei.timeless_loot"),
-                        guiHelper.createDrawableItemLike(ECBlocks.PORTAL)),
+                        guiHelper.createDrawableItemLike(ECBlocks.PORTAL), () -> shownTimelessLoot),
                 new TimelessLootCategory(CHEST_LOOT, Component.translatable("echoes.jei.chest_loot"),
-                        guiHelper.createDrawableItemLike(ECBlocks.CASKET.get()))
+                        guiHelper.createDrawableItemLike(ECBlocks.CASKET.get()), () -> shownChestLoot),
+                new BlacksmithCategory(BLACKSMITH_TRADE, Component.translatable("echoes.jei.blacksmith_trade"),
+                        guiHelper.createDrawableItemLike(ECBlocks.DISPLAY.get()),
+                        BlacksmithLayout.of(false, BlacksmithDisplay.getTrades())),
+                new BlacksmithCategory(BLACKSMITH_UPGRADE, Component.translatable("echoes.jei.blacksmith_upgrade"),
+                        guiHelper.createDrawableItemLike(ECBlocks.UPGRADER.get()),
+                        BlacksmithLayout.of(true, BlacksmithDisplay.getUpgrades()))
         );
     }
 
@@ -74,6 +88,10 @@ public class ECJeiPlugin implements IModPlugin
         registration.addRecipes(TIMELESS_LOOT, shownTimelessLoot);
         registration.addRecipes(CHEST_LOOT, shownChestLoot);
 
+        //trades are a synced registry, so they're already here when jei loads
+        registration.addRecipes(BLACKSMITH_TRADE, BlacksmithDisplay.getTrades());
+        registration.addRecipes(BLACKSMITH_UPGRADE, BlacksmithDisplay.getUpgrades());
+
         registration.addIngredientInfo(ECBlocks.PORTAL.get(),
                 Component.translatable("echoes.jei.portal_info.1"),
                 Component.translatable("echoes.jei.portal_info.2"));
@@ -84,6 +102,8 @@ public class ECJeiPlugin implements IModPlugin
     {
         //checking uses of the portal shows every loot entry
         registration.addRecipeCatalyst(ECBlocks.PORTAL.get(), TIMELESS_LOOT, CHEST_LOOT);
+        registration.addRecipeCatalyst(ECBlocks.DISPLAY.get(), BLACKSMITH_TRADE);
+        registration.addRecipeCatalyst(ECBlocks.UPGRADER.get(), BLACKSMITH_UPGRADE);
     }
 
     @Override

@@ -14,7 +14,8 @@
                 "cooldown": 4.0,
                 "cost": 0.25,
                 "heal": 20.0,
-                "range": 2.0
+                "range": 2.0,
+                "value": 20.0
               },
               "perk": "echoes:recovery_totem"
             }
@@ -44,7 +45,8 @@
                 "cooldown": 4.5,
                 "cost": 0.5,
                 "heal": 20.0,
-                "range": 2.0
+                "range": 2.0,
+                "value": 20.0
               },
               "perk": "echoes:recovery_totem"
             }
@@ -74,7 +76,8 @@
                 "cooldown": 5.0,
                 "cost": 1.0,
                 "heal": 20.0,
-                "range": 2.0
+                "range": 2.0,
+                "value": 20.0
               },
               "perk": "echoes:recovery_totem"
             }
@@ -104,7 +107,8 @@
                 "cooldown": 5.5,
                 "cost": 1.5,
                 "heal": 20.0,
-                "range": 2.0
+                "range": 2.0,
+                "value": 20.0
               },
               "perk": "echoes:recovery_totem"
             }
@@ -134,7 +138,8 @@
                 "cooldown": 6.0,
                 "cost": 2.0,
                 "heal": 20.0,
-                "range": 2.0
+                "range": 2.0,
+                "value": 20.0
               },
               "perk": "echoes:recovery_totem"
             }

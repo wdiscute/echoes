@@ -7,6 +7,7 @@ import com.wdiscute.echoes.registry.ECDataEntries;
 import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
@@ -46,6 +47,27 @@ public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, Lis
     public int getWeight(@Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         return Restriction.resolveWeight(weight, restrictions, instance, player, killedEntity);
+    }
+
+    //restriction texts shown in jei/emi, disabled and empty ones are skipped
+    public List<Component> getRestrictionTexts()
+    {
+        List<Component> lines = new ArrayList<>();
+
+        for (Restriction restriction : restrictions)
+        {
+            if (!restriction.isEnabled())
+                continue;
+
+            Component text = restriction.getJeiText();
+
+            if (text.getString().isEmpty())
+                continue;
+
+            lines.add(text);
+        }
+
+        return lines;
     }
 
     public static List<ItemStack> resolveStacks(RandomSource randomSource, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity, float rolls, boolean isChest)
