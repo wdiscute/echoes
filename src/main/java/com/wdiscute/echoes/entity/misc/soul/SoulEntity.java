@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -147,7 +149,12 @@ public class SoulEntity extends Entity
             positionToRender = positionToRender.add(velocity);
 
             if (positionToRender.distanceTo(player.getEyePosition().add(0, -0.7, 0)) < 0.5f)
+            {
+                //placeholder sound, random pitch like xp orbs
+                float pitch = 0.9f + random.nextFloat() * 0.4f;
+                level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.3f, pitch, false);
                 remove(RemovalReason.DISCARDED);
+            }
 
             return;
         }

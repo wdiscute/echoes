@@ -5,6 +5,7 @@ import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.perk.PerkInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +47,10 @@ public class TotemItem extends Item
                     totemEntity.setPos(player.position());
                     level.addFreshEntity(totemEntity);
                 }
+            }
+            else
+            {
+                player.displayClientMessage(Component.literal("Not enough souls to summon the totem..."), true);
             }
         }
 

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "echoes:cut_gleemslate"
+  },
+  "result": {
+    "count": 2,
+    "id": "echoes:gleemslate_bricks_slab"
+  }
+}

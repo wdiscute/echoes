@@ -27,45 +27,51 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
         dropSelf(ECBlocks.PORTAL.get());
         dropSelf(ECBlocks.DISPLAY.get());
 
-        dropSelf(ECBlocks.PRISMA_PANE.get());
+        //silk touch only, like glass panes
+        dropWhenSilkTouch(ECBlocks.PRISMA_PANE.get());
 
         dropSelf(ECBlocks.GLEEMSLATE_PILLAR.get());
         dropSelf(ECBlocks.TRIMMED_GLEEMSLATE.get());
         dropSelf(ECBlocks.CHISELED_GLEEMSLATE.get());
-        dropSelf(ECBlocks.GLEEMSLATE_GRASS.get());
+
+        //drops gleemslate without silk touch, like grass blocks drop dirt
+        add(ECBlocks.GLEEMSLATE_GRASS.get(), b -> createSingleItemTableWithSilkTouch(b, ECBlocks.GLEEMSLATE.get()));
 
         dropSelf(ECBlocks.GLEEMSLATE.get());
         dropSelf(ECBlocks.GLEEMSLATE_STAIRS.get());
-        dropSelf(ECBlocks.GLEEMSLATE_SLAB.get());
+        add(ECBlocks.GLEEMSLATE_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.GLEEMSLATE_WALL.get());
 
         dropSelf(ECBlocks.CUT_GLEEMSLATE.get());
         dropSelf(ECBlocks.CUT_GLEEMSLATE_STAIRS.get());
-        dropSelf(ECBlocks.CUT_GLEEMSLATE_SLAB.get());
+        add(ECBlocks.CUT_GLEEMSLATE_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.CUT_GLEEMSLATE_WALL.get());
 
         dropSelf(ECBlocks.GLEEMSLATE_TILES.get());
         dropSelf(ECBlocks.GLEEMSLATE_TILES_STAIRS.get());
-        dropSelf(ECBlocks.GLEEMSLATE_TILES_SLAB.get());
+        add(ECBlocks.GLEEMSLATE_TILES_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.GLEEMSLATE_TILES_WALL.get());
 
         dropSelf(ECBlocks.GLEEMSLATE_BRICKS.get());
         dropSelf(ECBlocks.GLEEMSLATE_BRICKS_STAIRS.get());
-        dropSelf(ECBlocks.GLEEMSLATE_BRICKS_SLAB.get());
+        add(ECBlocks.GLEEMSLATE_BRICKS_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.GLEEMSLATE_BRICKS_WALL.get());
 
         dropSelf(ECBlocks.SCULKED_DEEPSLATE.get());
         dropSelf(ECBlocks.SCULKED_DEEPSLATE_STAIRS.get());
-        dropSelf(ECBlocks.SCULKED_DEEPSLATE_SLAB.get());
+        add(ECBlocks.SCULKED_DEEPSLATE_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.SCULKED_DEEPSLATE_WALL.get());
 
         dropSelf(ECBlocks.SCULKED_DEEPSLATE_BRICKS.get());
         dropSelf(ECBlocks.SCULKED_DEEPSLATE_BRICKS_STAIRS.get());
-        dropSelf(ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB.get());
+        add(ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL.get());
 
-        dropSelf(ECBlocks.SCULK_SLAB.get());
+        add(ECBlocks.SCULK_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.SCULK_PILLAR.get());
+
+        //shears only, like vines
+        add(ECBlocks.SCULK_TENDRIL.get(), createShearsOnlyDrop(ECBlocks.SCULK_TENDRIL.get()));
     }
 
     @Override
@@ -116,6 +122,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(ECBlocks.SCULK_SLAB.get());
         list.add(ECBlocks.SCULK_PILLAR.get());
+        list.add(ECBlocks.SCULK_TENDRIL.get());
 
 
         return list::iterator;

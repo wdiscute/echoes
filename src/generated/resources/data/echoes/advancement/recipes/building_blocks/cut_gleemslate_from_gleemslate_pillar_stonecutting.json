@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gleemslate_pillar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:gleemslate_pillar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:cut_gleemslate_from_gleemslate_pillar_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gleemslate_pillar"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:cut_gleemslate_from_gleemslate_pillar_stonecutting"
+    ]
+  }
+}

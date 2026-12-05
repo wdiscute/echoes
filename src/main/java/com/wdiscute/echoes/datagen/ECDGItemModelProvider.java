@@ -33,6 +33,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
         //non family blocks
         simpleBlockItem(ECBlocks.GLEEMSLATE_GRASS.get());
         simpleBlockItem(ECBlocks.CHISELED_GLEEMSLATE.get());
+        simpleBlockItem(ECBlocks.FLOATER.get());
 
         simpleBlockItem(ECBlocks.GLEEMSLATE_PILLAR.get());
         simpleBlockItem(ECBlocks.TRIMMED_GLEEMSLATE.get());

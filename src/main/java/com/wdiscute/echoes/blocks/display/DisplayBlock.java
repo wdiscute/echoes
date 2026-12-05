@@ -28,6 +28,7 @@ public class DisplayBlock extends HorizontalDirectionalBlock implements EntityBl
         super(properties
                 .lightLevel(bs -> 10)
                 .noOcclusion()
+                .requiresCorrectToolForDrops()
                 .strength(1.5F, 6.0F)
         );
     }

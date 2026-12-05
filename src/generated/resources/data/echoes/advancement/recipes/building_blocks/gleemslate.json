@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_prisma_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:prisma_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:gleemslate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_prisma_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:gleemslate"
+    ]
+  }
+}

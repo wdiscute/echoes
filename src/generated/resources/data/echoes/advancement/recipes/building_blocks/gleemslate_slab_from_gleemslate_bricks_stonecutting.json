@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gleemslate_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:gleemslate_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:gleemslate_slab_from_gleemslate_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gleemslate_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:gleemslate_slab_from_gleemslate_bricks_stonecutting"
+    ]
+  }
+}

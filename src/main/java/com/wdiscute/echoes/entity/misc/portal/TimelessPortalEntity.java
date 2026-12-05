@@ -385,11 +385,6 @@ public class TimelessPortalEntity extends Entity
                     (double) pos.getY() + random.nextInt(3) - 1.5f + 1.3d + random.nextFloat() * 2,
                     (double) pos.getZ() + random.nextInt(8) - 4 + random.nextFloat(), 0, 0, 0);
 
-        if (random.nextFloat() > 0.9f)
-            level.addParticle(ParticleTypes.SCULK_SOUL,
-                    (double) pos.getX() + random.nextFloat(), (double) pos.getY() + 1.1d + random.nextFloat() / 10, (double) pos.getZ() + random.nextFloat(),
-                    0f, 0f, 0f);
-
         Vec3 center = pos.getCenter();
 
         //sounds

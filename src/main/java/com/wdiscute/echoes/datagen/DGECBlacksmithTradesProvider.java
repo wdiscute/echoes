@@ -53,6 +53,7 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
 
                 new RaritifiedPerk(ECPerks.RECOVERY_TOTEM,
                         new RarityValues(Perk.VALUE, 20, 20, 20, 20, 20),
+                        new RarityValues(Perk.DURATION, 300, 300, 300, 300, 300),
                         new RarityValues(Perk.COST, 0.25f, 0.5F, 1, 1.5f, 2),
                         new RarityValues(Perk.HEAL, 20, 20, 20, 20, 20),
                         new RarityValues(Perk.COOLDOWN, 4F, 4.5F, 5F, 5.5F, 6F),

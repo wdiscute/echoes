@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gleemslate_tiles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:gleemslate_tiles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:cut_gleemslate_stairs_from_gleemslate_tiles_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gleemslate_tiles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:cut_gleemslate_stairs_from_gleemslate_tiles_stonecutting"
+    ]
+  }
+}

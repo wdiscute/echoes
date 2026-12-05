@@ -41,6 +41,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -116,6 +117,7 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
         EntityRenderers.register(ECEntities.AOE.get(), AOEEntityRenderer::new);
+        EntityRenderers.register(ECEntities.TOTEM.get(), NoopRenderer::new);
         EntityRenderers.register(ECEntities.TIMELESS_PORTAL.get(), TimelessPortalRenderer::new);
 
         //npc
@@ -236,6 +238,16 @@ public class ECClientEvents
                         level != null && pos != null
                                 ? BiomeColors.getAverageGrassColor(level, pos)
                                 : GrassColor.get(0.5D, 1.0D),
+                ECBlocks.GLEEMSLATE_GRASS.get()
+        );
+    }
+
+    @SubscribeEvent
+    public static void registerItemColorHandlers(RegisterColorHandlersEvent.Item event)
+    {
+        //same default grass color vanilla uses for the grass block item
+        event.register(
+                (stack, tintIndex) -> GrassColor.get(0.5D, 1.0D),
                 ECBlocks.GLEEMSLATE_GRASS.get()
         );
     }

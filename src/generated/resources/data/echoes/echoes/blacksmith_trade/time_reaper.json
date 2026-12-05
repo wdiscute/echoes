@@ -24,10 +24,10 @@
             },
             {
               "amplifiers": {
-                "cost": 20.0,
+                "cost": 0.2,
                 "damage": 1.0
               },
-              "perk": "echoes:extra_damage_consumes_time"
+              "perk": "echoes:extra_damage_consumes_health"
             }
           ],
           "echoes:rarity": "common"
@@ -61,10 +61,10 @@
             },
             {
               "amplifiers": {
-                "cost": 20.0,
+                "cost": 0.2,
                 "damage": 2.0
               },
-              "perk": "echoes:extra_damage_consumes_time"
+              "perk": "echoes:extra_damage_consumes_health"
             }
           ],
           "echoes:rarity": "uncommon"
@@ -98,10 +98,10 @@
             },
             {
               "amplifiers": {
-                "cost": 20.0,
+                "cost": 0.2,
                 "damage": 3.0
               },
-              "perk": "echoes:extra_damage_consumes_time"
+              "perk": "echoes:extra_damage_consumes_health"
             }
           ],
           "echoes:rarity": "rare"
@@ -135,10 +135,10 @@
             },
             {
               "amplifiers": {
-                "cost": 20.0,
+                "cost": 0.2,
                 "damage": 4.0
               },
-              "perk": "echoes:extra_damage_consumes_time"
+              "perk": "echoes:extra_damage_consumes_health"
             }
           ],
           "echoes:rarity": "epic"
@@ -172,10 +172,10 @@
             },
             {
               "amplifiers": {
-                "cost": 20.0,
+                "cost": 0.2,
                 "damage": 5.0
               },
-              "perk": "echoes:extra_damage_consumes_time"
+              "perk": "echoes:extra_damage_consumes_health"
             }
           ],
           "echoes:rarity": "legendary"

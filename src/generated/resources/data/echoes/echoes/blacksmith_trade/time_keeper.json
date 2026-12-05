@@ -18,12 +18,6 @@
                 "damage": 3.0
               },
               "perk": "echoes:extra_damage"
-            },
-            {
-              "amplifiers": {
-                "value": 200.0
-              },
-              "perk": "echoes:extra_ticks_per_kill"
             }
           ],
           "echoes:rarity": "common"
@@ -51,12 +45,6 @@
                 "damage": 4.0
               },
               "perk": "echoes:extra_damage"
-            },
-            {
-              "amplifiers": {
-                "value": 300.0
-              },
-              "perk": "echoes:extra_ticks_per_kill"
             }
           ],
           "echoes:rarity": "uncommon"
@@ -84,12 +72,6 @@
                 "damage": 5.0
               },
               "perk": "echoes:extra_damage"
-            },
-            {
-              "amplifiers": {
-                "value": 400.0
-              },
-              "perk": "echoes:extra_ticks_per_kill"
             }
           ],
           "echoes:rarity": "rare"
@@ -117,12 +99,6 @@
                 "damage": 6.0
               },
               "perk": "echoes:extra_damage"
-            },
-            {
-              "amplifiers": {
-                "value": 500.0
-              },
-              "perk": "echoes:extra_ticks_per_kill"
             }
           ],
           "echoes:rarity": "epic"
@@ -150,12 +126,6 @@
                 "damage": 7.0
               },
               "perk": "echoes:extra_damage"
-            },
-            {
-              "amplifiers": {
-                "value": 600.0
-              },
-              "perk": "echoes:extra_ticks_per_kill"
             }
           ],
           "echoes:rarity": "legendary"
