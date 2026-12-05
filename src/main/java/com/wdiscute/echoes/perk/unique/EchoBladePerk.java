@@ -44,9 +44,9 @@ public class EchoBladePerk extends SimplePerk
         list.add(Component.literal("A Timeless Fight").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
 
         if(isPrisma)
-            list.add(Component.literal("[use] to transform into the Echo Blade"));
+            list.add(Component.literal("[Use] to become the Echo Blade"));
         else
-            list.add(Component.literal("[use] to transform into the Prisma Blade"));
+            list.add(Component.literal("[Use] to become the Prisma Blade"));
 
         return list;
     }

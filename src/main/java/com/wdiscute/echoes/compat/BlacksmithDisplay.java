@@ -2,8 +2,10 @@ package com.wdiscute.echoes.compat;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.Registry;
@@ -45,7 +47,8 @@ public final class BlacksmithDisplay
             if (base.item().isEmpty())
                 continue;
 
-            displays.add(new BlacksmithDisplay(registry.getKey(trade), base.rarity(), null, toStacks(base.cost()), base.item().toStack()));
+            ResourceLocation id = registry.getKey(trade);
+            displays.add(new BlacksmithDisplay(id, base.rarity(), null, toStacks(base.cost()), withTradeInfo(trade, base, id)));
         }
 
         return displays;
@@ -69,7 +72,8 @@ public final class BlacksmithDisplay
                 if (next == null || from.item().isEmpty() || next.item().isEmpty())
                     continue;
 
-                displays.add(new BlacksmithDisplay(registry.getKey(trade), next.rarity(), from.item().toStack(), toStacks(next.cost()), next.item().toStack()));
+                ResourceLocation id = registry.getKey(trade);
+                displays.add(new BlacksmithDisplay(id, next.rarity(), withTradeInfo(trade, from, id), toStacks(next.cost()), withTradeInfo(trade, next, id)));
             }
         }
 
@@ -82,6 +86,15 @@ public final class BlacksmithDisplay
         for (BlacksmithDisplay display : displays)
             max = Math.max(max, display.cost.size());
         return max;
+    }
+
+    //same as the creative tab, so the normal tooltip shows the rarity under the name
+    private static ItemStack withTradeInfo(BlacksmithTrade trade, BlacksmithTrade.Entry entry, ResourceLocation id)
+    {
+        ItemStack stack = entry.item().toStack();
+        if (trade.hasUpgrades())
+            stack.set(ECDataComponents.TRADE_INFO.get(), new Utils.Duo<>(entry.rarity(), id));
+        return stack;
     }
 
     private static List<ItemStack> toStacks(List<MaybeStack> maybeStacks)

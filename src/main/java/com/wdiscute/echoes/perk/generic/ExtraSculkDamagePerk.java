@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
@@ -29,6 +30,6 @@ public class ExtraSculkDamagePerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("+" + value.getDamage() + " sculk-aligned damage"));
+        return List.of(line("%s sculk-aligned damage", "+" + Echoes.FORMAT.format(value.getDamage())));
     }
 }

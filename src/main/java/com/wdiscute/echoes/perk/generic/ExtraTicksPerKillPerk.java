@@ -47,8 +47,7 @@ public class ExtraTicksPerKillPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Timeless Souls").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(Component.literal("Killing enemies extends"));
-        list.add(Component.literal("the rift's duration for " + format(amplifiers, Perk.VALUE) + " seconds"));
+        list.add(line("Kills add %s seconds to the rift", num(amplifiers, Perk.VALUE)));
 
         return list;
     }

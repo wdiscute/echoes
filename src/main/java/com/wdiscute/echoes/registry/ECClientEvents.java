@@ -43,6 +43,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.Slot;
@@ -74,36 +75,64 @@ public class ECClientEvents
     @SubscribeEvent
     public static void renderTooltip(ItemTooltipEvent event)
     {
-        List<MutableComponent> perkComps = new ArrayList<>();
-        for (var perk : event.getItemStack().getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()).reversed())
+        ItemStack stack = event.getItemStack();
+        List<Component> tooltip = event.getToolTip();
+        if (tooltip.isEmpty())
+            return;
+
+        List<Component> lines = new ArrayList<>();
+
+        //rarity and timeless share one line under the name
+        MutableComponent header = Component.empty();
+
+        var tradeInfo = stack.get(ECDataComponents.TRADE_INFO);
+        if (tradeInfo != null)
+            header.append(Tooltips.resolveTagsToComponentFromTranslationKey(tradeInfo.first().toTranslationKeySimple()).withStyle(ChatFormatting.DARK_GRAY));
+
+        if (stack.get(ECDataComponents.TIMELESS) != null)
         {
-            List<MutableComponent> shopExtendedTooltip = perk.perk().getShopExtendedTooltip(event.getItemStack(), perk);
+            if (tradeInfo != null)
+                header.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
 
-            if (shopExtendedTooltip.isEmpty())
-            {
-                perkComps.addAll(perk.perk().getItemTooltip(event.getItemStack(), perk));
-            }
-
-            List<MutableComponent> reversed = shopExtendedTooltip.reversed();
-            if (!reversed.isEmpty())
-            {
-                perkComps.addAll(reversed);
-                perkComps.add(Component.empty());
-            }
+            header.append(Tooltips.resolveTagsToComponentFromTranslationKey("echoes.timeless"));
         }
 
-        for (var perkComp : perkComps)
-            if (!event.getToolTip().isEmpty())
-                event.getToolTip().add(1, perkComp.withStyle(ChatFormatting.GRAY));
+        if (!header.getSiblings().isEmpty())
+            lines.add(header);
 
-        var tradeInfo = event.getItemStack().get(ECDataComponents.TRADE_INFO);
-        if (tradeInfo != null)
-            event.getToolTip().add(1, Tooltips.resolveTagsToComponentFromTranslationKey(tradeInfo.first().toTranslationKeySimple()).withStyle(ChatFormatting.DARK_GRAY));
+        //stats first, then abilities, ability descriptions only while holding shift
+        boolean shift = Screen.hasShiftDown();
+        List<Component> abilities = new ArrayList<>();
 
-        var timeless = event.getItemStack().get(ECDataComponents.TIMELESS);
-        if (timeless != null)
-            event.getToolTip().add(1, Tooltips.resolveTagsToComponentFromTranslationKey("echoes.timeless"));
+        for (PerkInstance perk : stack.getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()))
+        {
+            List<MutableComponent> extended = perk.perk().getShopExtendedTooltip(stack, perk);
 
+            if (extended.isEmpty())
+            {
+                List<MutableComponent> stats = perk.perk().getItemTooltip(stack, perk);
+                if (stats != null)
+                    for (MutableComponent stat : stats)
+                        lines.add(stat.withStyle(ChatFormatting.GRAY));
+
+                continue;
+            }
+
+            //first line is the ability name
+            MutableComponent name = extended.getFirst().copy().withStyle(s -> s.withBold(false));
+            abilities.add(Component.literal("◆ ").append(name).withStyle(ChatFormatting.DARK_PURPLE));
+
+            if (shift)
+                for (int i = 1; i < extended.size(); i++)
+                    abilities.add(Component.literal("  ").append(extended.get(i)).withStyle(ChatFormatting.GRAY));
+        }
+
+        lines.addAll(abilities);
+
+        if (!abilities.isEmpty() && !shift)
+            lines.add(Component.literal("Hold [Shift] for details").withStyle(ChatFormatting.DARK_GRAY));
+
+        tooltip.addAll(1, lines);
     }
 
     @SubscribeEvent

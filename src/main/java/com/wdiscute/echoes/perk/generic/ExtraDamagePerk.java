@@ -30,6 +30,6 @@ public class ExtraDamagePerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("+" + Echoes.FORMAT.format(value.getDamage()) + " damage"));
+        return List.of(line("%s damage", "+" + Echoes.FORMAT.format(value.getDamage())));
     }
 }

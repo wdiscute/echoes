@@ -28,6 +28,6 @@ public class ExtraFlatSoulsPerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance insance)
     {
-        return List.of(Component.literal(format(insance, Perk.VALUE) + " souls per kill"));
+        return List.of(line("%s souls per kill", "+" + num(insance, Perk.VALUE)));
     }
 }

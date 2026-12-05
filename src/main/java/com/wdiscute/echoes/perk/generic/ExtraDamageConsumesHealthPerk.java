@@ -48,7 +48,7 @@ public class ExtraDamageConsumesHealthPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("A price to pay").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(Component.literal("Consumes " + format(instance, Perk.COST) + " health to do " + format(instance, Perk.DAMAGE) + " damage"));
+        list.add(line("Spend %s health for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
 
         return list;
     }

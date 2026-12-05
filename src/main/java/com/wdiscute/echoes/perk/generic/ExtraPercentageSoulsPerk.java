@@ -36,8 +36,8 @@ public class ExtraPercentageSoulsPerk extends SimplePerk
             return null;
 
         if (value > 1)
-            return List.of(Component.literal("+" + Echoes.FORMAT.format((value - 1) * 100) + "% souls gathered"));
+            return List.of(line("%s souls gathered", "+" + Echoes.FORMAT.format((value - 1) * 100) + "%"));
         else
-            return List.of(Component.literal("-" + Echoes.FORMAT.format((1 - value) * 100) + "% souls gathered"));
+            return List.of(line("%s souls gathered", "-" + Echoes.FORMAT.format((1 - value) * 100) + "%"));
     }
 }

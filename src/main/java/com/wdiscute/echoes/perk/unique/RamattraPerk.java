@@ -26,8 +26,7 @@ public class RamattraPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Soul Unleash").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(Component.literal("[use] to unleash souls,"));
-        list.add(Component.literal("each damaging for " + Echoes.FORMAT.format(instance.getDamage())));
+        list.add(line("[Use] to unleash souls that deal %s damage", Echoes.FORMAT.format(instance.getDamage())));
 
         return list;
     }

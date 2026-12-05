@@ -28,6 +28,6 @@ public class FlatReduceDamageTakenPerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("-" + Echoes.FORMAT.format(value.getValue()) + " damage taken"));
+        return List.of(line("%s damage taken", "-" + Echoes.FORMAT.format(value.getValue())));
     }
 }

@@ -80,11 +80,9 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Recovery Aura").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(Component.literal("Costs " + format(instance, Perk.VALUE) + " souls to summon"));
-        list.add(Component.literal("and " + format(instance, Perk.COST) + " souls every tick it stays up"));
-        list.add(Component.literal("Lasts " + format(instance, Perk.DURATION) + " ticks"));
-        list.add(Component.literal("Recovers " + format(instance, Perk.HEAL) + " health every " + format(instance, Perk.COOLDOWN) + " ticks"));
-        list.add(Component.literal("to players within " + format(instance, Perk.RANGE) + " blocks"));
+        list.add(line("Summon for %s souls, then %s souls per tick", num(instance, Perk.VALUE), num(instance, Perk.COST)));
+        list.add(line("Heals %s every %s ticks within %s blocks", num(instance, Perk.HEAL), num(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)));
+        list.add(line("Lasts %s ticks", num(instance, Perk.DURATION)));
 
         return list;
     }

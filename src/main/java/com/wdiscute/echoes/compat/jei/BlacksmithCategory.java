@@ -8,7 +8,6 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 public class BlacksmithCategory extends AbstractRecipeCategory<BlacksmithDisplay>
@@ -38,9 +37,7 @@ public class BlacksmithCategory extends AbstractRecipeCategory<BlacksmithDisplay
 
         builder.addOutputSlot(layout.outputX + 1, layout.centerY + 1)
                 .setOutputSlotBackground()
-                .addItemStack(display.output)
-                .addRichTooltipCallback((view, tooltip) ->
-                        tooltip.add(Component.translatable(display.rarity.toTranslationKeySimple()).withStyle(ChatFormatting.GRAY)));
+                .addItemStack(display.output);
     }
 
     @Override

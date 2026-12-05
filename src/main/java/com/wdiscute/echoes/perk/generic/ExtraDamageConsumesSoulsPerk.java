@@ -46,7 +46,7 @@ public class ExtraDamageConsumesSoulsPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Soulrend").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(Component.literal("Consumes " + format(instance, Perk.COST) + " souls to do " + format(instance, Perk.DAMAGE) + " damage"));
+        list.add(line("Spend %s souls for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
 
         return list;
     }

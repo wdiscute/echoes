@@ -4,6 +4,8 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -51,6 +53,28 @@ public abstract class Perk
     public String format(PerkInstance instance, String id)
     {
         return "[" + Echoes.FORMAT.format(instance.get(id)) + "]";
+    }
+
+    public String num(PerkInstance instance, String id)
+    {
+        return Echoes.FORMAT.format(instance.get(id));
+    }
+
+    //tooltip line where every %s is replaced by a value in white, the rest keeps the color of wherever it's drawn
+    public MutableComponent line(String text, String... values)
+    {
+        MutableComponent line = Component.empty();
+        String[] parts = text.split("%s", -1);
+
+        for (int i = 0; i < parts.length; i++)
+        {
+            line.append(parts[i]);
+
+            if (i < values.length)
+                line.append(Component.literal(values[i]).withStyle(ChatFormatting.WHITE));
+        }
+
+        return line;
     }
 
     public void onEntityKilled(@NotNull Player killer, @NotNull ItemStack weapon, @NotNull Entity entityKilled, PerkInstance value)

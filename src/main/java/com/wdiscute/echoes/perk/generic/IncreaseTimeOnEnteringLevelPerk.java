@@ -29,6 +29,6 @@ public class IncreaseTimeOnEnteringLevelPerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("+" + Echoes.FORMAT.format(value.getValue() / 20) + " seconds"));
+        return List.of(line("%s seconds", "+" + Echoes.FORMAT.format(value.getValue() / 20)));
     }
 }
