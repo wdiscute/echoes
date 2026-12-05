@@ -15,7 +15,7 @@
                 "cost": 0.25,
                 "duration": 300.0,
                 "heal": 20.0,
-                "range": 2.0,
+                "range": 4.0,
                 "value": 20.0
               },
               "perk": "echoes:recovery_totem"
@@ -47,7 +47,7 @@
                 "cost": 0.5,
                 "duration": 300.0,
                 "heal": 20.0,
-                "range": 2.0,
+                "range": 4.0,
                 "value": 20.0
               },
               "perk": "echoes:recovery_totem"
@@ -79,7 +79,7 @@
                 "cost": 1.0,
                 "duration": 300.0,
                 "heal": 20.0,
-                "range": 2.0,
+                "range": 4.0,
                 "value": 20.0
               },
               "perk": "echoes:recovery_totem"
@@ -111,7 +111,7 @@
                 "cost": 1.5,
                 "duration": 300.0,
                 "heal": 20.0,
-                "range": 2.0,
+                "range": 4.0,
                 "value": 20.0
               },
               "perk": "echoes:recovery_totem"
@@ -143,7 +143,7 @@
                 "cost": 2.0,
                 "duration": 300.0,
                 "heal": 20.0,
-                "range": 2.0,
+                "range": 4.0,
                 "value": 20.0
               },
               "perk": "echoes:recovery_totem"
