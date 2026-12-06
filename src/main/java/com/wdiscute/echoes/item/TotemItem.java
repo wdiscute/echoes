@@ -48,6 +48,7 @@ public class TotemItem extends Item
                     var tradeInfo = stack.get(ECDataComponents.TRADE_INFO);
                     if (tradeInfo != null)
                         totemEntity.rarity = tradeInfo.first();
+                    totemEntity.item = stack.copyWithCount(1);
                     totemEntity.setPos(player.position());
                     level.addFreshEntity(totemEntity);
                 }

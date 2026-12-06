@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -35,6 +36,8 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
     //saved
     public int age;
     public Rarity rarity = Rarity.COMMON;
+    //item it was summoned from, rendered floating over the totem
+    public ItemStack item = ItemStack.EMPTY;
 
     public TotemEntity(EntityType<?> entityType, Level level)
     {
@@ -143,6 +146,7 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
         cooldown = ValueHelper.read("cooldown", Codec.INT, compoundTag).orElse(0);
         age = ValueHelper.read("age", Codec.INT, compoundTag).orElse(0);
         rarity = ValueHelper.read("rarity", Rarity.CODEC, compoundTag).orElse(Rarity.COMMON);
+        item = ItemStack.parseOptional(registryAccess(), compoundTag.getCompound("item"));
     }
 
     @Override
@@ -152,5 +156,7 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
         ValueHelper.store("cooldown", Codec.INT, cooldown, compoundTag);
         ValueHelper.store("age", Codec.INT, age, compoundTag);
         ValueHelper.store("rarity", Rarity.CODEC, rarity, compoundTag);
+        if (!item.isEmpty())
+            compoundTag.put("item", item.save(registryAccess()));
     }
 }

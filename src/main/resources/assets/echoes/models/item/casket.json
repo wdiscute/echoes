@@ -1,3 +1,6 @@
 {
-  "parent": "echoes:block/casket"
+  "parent": "minecraft:item/chest",
+  "textures": {
+    "particle": "echoes:block/sculked_deepslate"
+  }
 }

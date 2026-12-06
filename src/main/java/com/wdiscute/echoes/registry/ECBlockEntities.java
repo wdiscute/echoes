@@ -2,6 +2,7 @@ package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.PrismaPaneBlock;
+import com.wdiscute.echoes.blocks.casket.CasketBlockEntity;
 import com.wdiscute.echoes.blocks.display.DisplayBlockEntity;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
@@ -38,6 +39,9 @@ public interface ECBlockEntities
 
     Supplier<BlockEntityType<UpgraderBlockEntity>> UPGRADER = BLOCK_ENTITIES.register("upgrader",
             () -> BlockEntityType.Builder.of(UpgraderBlockEntity::new, ECBlocks.UPGRADER.get()).build(null));
+
+    Supplier<BlockEntityType<CasketBlockEntity>> CASKET = BLOCK_ENTITIES.register("casket",
+            () -> BlockEntityType.Builder.of(CasketBlockEntity::new, ECBlocks.CASKET.get()).build(null));
 
     static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

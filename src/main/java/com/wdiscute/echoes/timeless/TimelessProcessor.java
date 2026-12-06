@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.blocks.casket.CasketBlock;
 import com.wdiscute.echoes.blocks.display.DisplayBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
@@ -217,7 +218,8 @@ public class TimelessProcessor
             if (type.equals(TimelessMarkerBlock.Type.CHEST))
             {
                 sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
-                BlockState blockState = ECBlocks.CASKET.get().defaultBlockState();
+                BlockState blockState = ECBlocks.CASKET.get().defaultBlockState()
+                        .setValue(CasketBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(sl.getRandom()));
                 sl.setBlockAndUpdate(bp, blockState);
             }
 

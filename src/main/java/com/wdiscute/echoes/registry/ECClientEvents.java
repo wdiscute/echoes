@@ -2,6 +2,10 @@ package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.wdiscute.echoes.blocks.casket.CasketModel;
+import com.wdiscute.echoes.blocks.casket.CasketRenderer;
 import com.wdiscute.echoes.blocks.display.DisplayGuiLayer;
 import com.wdiscute.echoes.blocks.display.DisplayRenderer;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockRenderer;
@@ -25,6 +29,7 @@ import com.wdiscute.echoes.entity.misc.lantern.LanternModel;
 import com.wdiscute.echoes.entity.misc.lantern.LanternRenderer;
 import com.wdiscute.echoes.ECPostProcessing;
 import com.wdiscute.echoes.entity.misc.soul.SoulModel;
+import com.wdiscute.echoes.entity.misc.totem.TotemRenderer;
 import com.wdiscute.echoes.entity.misc.soul.SoulRenderer;
 import com.wdiscute.echoes.entity.misc.specter.SpecterModel;
 import com.wdiscute.echoes.entity.misc.specter.SpecterRenderer;
@@ -42,7 +47,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,6 +59,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -147,7 +153,7 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
         EntityRenderers.register(ECEntities.AOE.get(), AOEEntityRenderer::new);
-        EntityRenderers.register(ECEntities.TOTEM.get(), NoopRenderer::new);
+        EntityRenderers.register(ECEntities.TOTEM.get(), TotemRenderer::new);
         EntityRenderers.register(ECEntities.TIMELESS_PORTAL.get(), TimelessPortalRenderer::new);
 
         //npc
@@ -187,6 +193,23 @@ public class ECClientEvents
         event.registerLayerDefinition(HeartCoreModel.LAYER_LOCATION, HeartCoreModel::createBodyLayer);
         event.registerLayerDefinition(LanternModel.LAYER_LOCATION, LanternModel::createBodyLayer);
         event.registerLayerDefinition(SoulModel.LAYER_LOCATION, SoulModel::createBodyLayer);
+
+        //blocks
+        event.registerLayerDefinition(CasketModel.LAYER_LOCATION, CasketModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event)
+    {
+        CasketItemRenderer casketItemRenderer = new CasketItemRenderer();
+        event.registerItem(new IClientItemExtensions()
+        {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer()
+            {
+                return casketItemRenderer;
+            }
+        }, ECBlocks.CASKET.asItem());
     }
 
     @SubscribeEvent
@@ -204,6 +227,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_PANE.get(), PrismaPaneRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.DISPLAY.get(), DisplayRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.UPGRADER.get(), UpgraderRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
     }
 
     @SubscribeEvent
