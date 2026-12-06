@@ -42,6 +42,44 @@ public interface ECArmorMaterials
                     )
             );
 
+    Holder<ArmorMaterial> FORSAKEN_MATERIAL =
+            ARMOR_MATERIALS.register("forsaken", () ->
+                    new ArmorMaterial(
+                            Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+                                map.put(ArmorItem.Type.HELMET, 0);
+                                map.put(ArmorItem.Type.CHESTPLATE, 0);
+                                map.put(ArmorItem.Type.LEGGINGS, 0);
+                                map.put(ArmorItem.Type.BOOTS, 0);
+                                map.put(ArmorItem.Type.BODY, 0);
+                            }),
+                            0,
+                            SoundEvents.ARMOR_EQUIP_GENERIC,
+                            () -> Ingredient.of(ECItems.PRISMA_SHARD),
+                            List.of(new ArmorMaterial.Layer(Echoes.rl("forsaken"))),
+                            0.0F,
+                            0.0F
+                    )
+            );
+
+    Holder<ArmorMaterial> QUEEN_MATERIAL =
+            ARMOR_MATERIALS.register("queen", () ->
+                    new ArmorMaterial(
+                            Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+                                map.put(ArmorItem.Type.HELMET, 0);
+                                map.put(ArmorItem.Type.CHESTPLATE, 0);
+                                map.put(ArmorItem.Type.LEGGINGS, 0);
+                                map.put(ArmorItem.Type.BOOTS, 0);
+                                map.put(ArmorItem.Type.BODY, 0);
+                            }),
+                            0,
+                            SoundEvents.ARMOR_EQUIP_GENERIC,
+                            () -> Ingredient.of(ECItems.PRISMA_SHARD),
+                            List.of(new ArmorMaterial.Layer(Echoes.rl("queen"))),
+                            0.0F,
+                            0.0F
+                    )
+            );
+
     static void register(IEventBus eventBus)
     {
         ARMOR_MATERIALS.register(eventBus);

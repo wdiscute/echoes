@@ -14,7 +14,7 @@
                 "cooldown": 4.0,
                 "cost": 15.0,
                 "duration": 300.0,
-                "heal": 20.0,
+                "heal": 4.0,
                 "range": 4.0,
                 "value": 20.0
               },
@@ -46,7 +46,7 @@
                 "cooldown": 4.5,
                 "cost": 15.0,
                 "duration": 300.0,
-                "heal": 20.0,
+                "heal": 4.0,
                 "range": 4.0,
                 "value": 20.0
               },
@@ -78,7 +78,7 @@
                 "cooldown": 5.0,
                 "cost": 15.0,
                 "duration": 300.0,
-                "heal": 20.0,
+                "heal": 4.0,
                 "range": 4.0,
                 "value": 20.0
               },
@@ -110,7 +110,7 @@
                 "cooldown": 5.5,
                 "cost": 15.0,
                 "duration": 300.0,
-                "heal": 20.0,
+                "heal": 4.0,
                 "range": 4.0,
                 "value": 20.0
               },
@@ -142,7 +142,7 @@
                 "cooldown": 6.0,
                 "cost": 15.0,
                 "duration": 300.0,
-                "heal": 20.0,
+                "heal": 4.0,
                 "range": 4.0,
                 "value": 20.0
               },

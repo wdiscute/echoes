@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
@@ -31,7 +33,7 @@ public class PercentDamageBoostPerk extends SimplePerk
     @Override
     public void boostDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
-        //value is a percentage, 10 = +10% of this type
+        //value is a percentage, 10 = +10% of this type, negative values lower it
         damage.amounts.computeIfPresent(type, (k, v) -> v * (1 + instance.getValue() / 100));
     }
 
@@ -44,6 +46,13 @@ public class PercentDamageBoostPerk extends SimplePerk
     @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
-        return List.of(damageLine(stack, value, "+" + Echoes.FORMAT.format(value.getValue()) + "%", " damage"));
+        String sign = value.getValue() < 0 ? "" : "+";
+        return List.of(damageLine(stack, value, sign + Echoes.FORMAT.format(value.getValue()) + "%", " damage"));
+    }
+
+    @Override
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        return List.of(ECPerkTags.damage(type));
     }
 }

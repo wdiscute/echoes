@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.ECDamageTypes;
@@ -57,5 +59,11 @@ public class ExtraDamageConsumesSoulsPerk extends SimplePerk
         list.add(line("Spend %s souls for ", num(instance, Perk.COST)).append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage")));
 
         return list;
+    }
+
+    @Override
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        return List.of(ECPerkTags.SOUL_DAMAGE);
     }
 }

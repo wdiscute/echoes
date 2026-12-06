@@ -7,6 +7,8 @@ import com.wdiscute.echoes.damage.LacerateConsume;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.totem.TotemPerk;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -44,12 +46,22 @@ public abstract class Perk
         perks.addAll(weaponItem.getOrDefault(ECDataComponents.PERKS, List.of()));
 
         //add all perks from armor
+        perks.addAll(getArmorPerks(player));
+
+        //todo add off-hand item??? probably not
+
+        return perks;
+    }
+
+    //perks from the 4 armor slots only
+    public static List<PerkInstance> getArmorPerks(@NotNull Player player)
+    {
+        List<PerkInstance> perks = new ArrayList<>();
+
         perks.addAll(player.getItemBySlot(EquipmentSlot.FEET).getOrDefault(ECDataComponents.PERKS, List.of()));
         perks.addAll(player.getItemBySlot(EquipmentSlot.LEGS).getOrDefault(ECDataComponents.PERKS, List.of()));
         perks.addAll(player.getItemBySlot(EquipmentSlot.CHEST).getOrDefault(ECDataComponents.PERKS, List.of()));
         perks.addAll(player.getItemBySlot(EquipmentSlot.HEAD).getOrDefault(ECDataComponents.PERKS, List.of()));
-
-        //todo add off-hand item??? probably not
 
         return perks;
     }
@@ -174,6 +186,50 @@ public abstract class Perk
     public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
     {
         return List.of();
+    }
+
+    //keywords explained next to the display, duplicates across perks are shown once
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        //every totem gets the totem tag
+        if (this instanceof TotemPerk)
+            return List.of(ECPerkTags.TOTEM);
+
+        return List.of();
+    }
+
+    //stat lines shown on hover, only for perks without an extended tooltip
+    public List<MutableComponent> getStatLines(ItemStack stack, PerkInstance instance)
+    {
+        List<MutableComponent> lines = new ArrayList<>();
+        if (!getShopExtendedTooltip(stack, instance).isEmpty())
+            return lines;
+
+        List<MutableComponent> stats = getItemTooltip(stack, instance);
+        if (stats != null)
+            for (MutableComponent stat : stats)
+                lines.add(stat.withStyle(ChatFormatting.GRAY));
+
+        return lines;
+    }
+
+    //ability lines shown on hover, the name first and the description below it when details is true
+    public List<MutableComponent> getAbilityLines(ItemStack stack, PerkInstance instance, boolean details)
+    {
+        List<MutableComponent> lines = new ArrayList<>();
+        List<MutableComponent> extended = getShopExtendedTooltip(stack, instance);
+        if (extended.isEmpty())
+            return lines;
+
+        //first line is the ability name
+        MutableComponent name = extended.getFirst().copy().withStyle(s -> s.withBold(false));
+        lines.add(Component.literal("◆ ").append(name).withStyle(ChatFormatting.DARK_PURPLE));
+
+        if (details)
+            for (int i = 1; i < extended.size(); i++)
+                lines.add(Component.literal("  ").append(extended.get(i)).withStyle(ChatFormatting.GRAY));
+
+        return lines;
     }
 
     public abstract List<String> getIds();

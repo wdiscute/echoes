@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "echoes:queen"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "echoes:queen"
+      }
+    ]
+  }
+}

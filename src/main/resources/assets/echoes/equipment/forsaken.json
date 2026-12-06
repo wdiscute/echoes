@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "echoes:forsaken"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "echoes:forsaken"
+      }
+    ]
+  }
+}

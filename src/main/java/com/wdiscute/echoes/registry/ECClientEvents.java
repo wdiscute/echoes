@@ -45,6 +45,7 @@ import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
 import com.wdiscute.echoes.particles.SculkStarParticle;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
@@ -69,7 +70,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @EventBusSubscriber(modid = Echoes.MOD_ID, value = Dist.CLIENT)
 public class ECClientEvents
@@ -111,36 +114,32 @@ public class ECClientEvents
         if (!header.getSiblings().isEmpty())
             lines.add(header);
 
-        //stats first, then abilities, ability descriptions only while holding shift
+        //stats first, then abilities with their descriptions, tags only while holding shift
         boolean shift = Screen.hasShiftDown();
         List<Component> abilities = new ArrayList<>();
+        Set<PerkTag> tags = new LinkedHashSet<>();
 
         for (PerkInstance perk : stack.getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()))
         {
-            List<MutableComponent> extended = perk.perk().getShopExtendedTooltip(stack, perk);
-
-            if (extended.isEmpty())
-            {
-                List<MutableComponent> stats = perk.perk().getItemTooltip(stack, perk);
-                if (stats != null)
-                    for (MutableComponent stat : stats)
-                        lines.add(stat.withStyle(ChatFormatting.GRAY));
-
-                continue;
-            }
-
-            //first line is the ability name
-            MutableComponent name = extended.getFirst().copy().withStyle(s -> s.withBold(false));
-            abilities.add(Component.literal("◆ ").append(name).withStyle(ChatFormatting.DARK_PURPLE));
-
-            if (shift)
-                for (int i = 1; i < extended.size(); i++)
-                    abilities.add(Component.literal("  ").append(extended.get(i)).withStyle(ChatFormatting.GRAY));
+            lines.addAll(perk.perk().getStatLines(stack, perk));
+            abilities.addAll(perk.perk().getAbilityLines(stack, perk, true));
+            tags.addAll(perk.perk().getTags(stack, perk));
         }
 
         lines.addAll(abilities);
 
-        if (!abilities.isEmpty() && !shift)
+        //tags explained under everything else while holding shift, each one only once
+        if (shift && !tags.isEmpty())
+        {
+            lines.add(Component.empty());
+            for (PerkTag tag : tags)
+            {
+                lines.add(tag.name());
+                lines.add(Component.literal("  ").append(tag.description()).withStyle(ChatFormatting.GRAY));
+            }
+        }
+
+        if (!tags.isEmpty() && !shift)
             lines.add(Component.literal("Hold [Shift] for details").withStyle(ChatFormatting.DARK_GRAY));
 
         tooltip.addAll(1, lines);

@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.unique;
 
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.ECDamageTypes;
@@ -44,5 +46,11 @@ public class RamattraPerk extends SimplePerk
     public List<String> getIds()
     {
         return List.of(Perk.DAMAGE);
+    }
+
+    @Override
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        return List.of(ECPerkTags.SOUL_DAMAGE);
     }
 }

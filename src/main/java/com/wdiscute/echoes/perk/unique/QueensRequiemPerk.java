@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.unique;
 
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
@@ -65,5 +67,11 @@ public class QueensRequiemPerk extends SimplePerk
                 damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage per shot"),
                 line("Hits lacerate, lacerated kills refill charges")
         );
+    }
+
+    @Override
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        return List.of(ECPerkTags.PRISMA_DAMAGE, ECPerkTags.LACERATE);
     }
 }

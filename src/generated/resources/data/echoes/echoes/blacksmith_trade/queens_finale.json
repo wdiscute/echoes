@@ -1,0 +1,146 @@
+{
+  "entries": [
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 3.0
+              },
+              "perk": "echoes:queens_finale"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:queens_finale"
+      },
+      "rarity": "common"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:queens_finale"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:queens_finale"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:queens_finale"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:queens_finale"
+      },
+      "rarity": "rare"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:queens_finale"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:queens_finale"
+      },
+      "rarity": "epic"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:queens_finale"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:queens_finale"
+      },
+      "rarity": "legendary"
+    }
+  ],
+  "has_upgrades": true,
+  "weight": 20
+}

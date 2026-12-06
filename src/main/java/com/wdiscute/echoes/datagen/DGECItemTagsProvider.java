@@ -31,18 +31,26 @@ public class DGECItemTagsProvider extends ItemTagsProvider
 
         tag(ItemTags.HEAD_ARMOR)
                 .add(ECItems.TIMELOST_HELMET.get())
+                .add(ECItems.FORSAKEN_HELMET.get())
+                .add(ECItems.QUEENS_CIRCLET.get())
         ;
 
         tag(ItemTags.CHEST_ARMOR)
                 .add(ECItems.TIMELOST_CHESTPLATE.get())
+                .add(ECItems.FORSAKEN_CHESTPLATE.get())
+                .add(ECItems.QUEENS_KIRTLE.get())
         ;
 
         tag(ItemTags.LEG_ARMOR)
                 .add(ECItems.TIMELOST_LEGGINGS.get())
+                .add(ECItems.FORSAKEN_LEGGINGS.get())
+                .add(ECItems.QUEENS_DRAPES.get())
         ;
 
         tag(ItemTags.FOOT_ARMOR)
                 .add(ECItems.TIMELOST_BOOTS.get())
+                .add(ECItems.FORSAKEN_BOOTS.get())
+                .add(ECItems.QUEENS_HEELS.get())
         ;
 
     }

@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
@@ -46,5 +48,11 @@ public class ExtraDamagePerk extends SimplePerk
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
     {
         return List.of(damageLine(stack, value, "+" + Echoes.FORMAT.format(value.getDamage()), " damage"));
+    }
+
+    @Override
+    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    {
+        return List.of(ECPerkTags.damage(type));
     }
 }

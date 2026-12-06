@@ -5,6 +5,7 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +33,22 @@ public class Lacerate
         entity.setData(ECDataAttachments.LACERATE, getStacks(entity) + amount);
     }
 
+    //particles and sound of stacks bursting, more stacks more particles
+    public static void burstEffects(LivingEntity entity, int stacks)
+    {
+        if (entity.level() instanceof ServerLevel sl)
+        {
+            sl.sendParticles(PARTICLE, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
+                    8 + stacks * 4, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0);
+
+            //white sparks flying out of the mob's center
+            sl.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
+                    10 + stacks * 3, 0.1, 0.1, 0.1, 0.15);
+        }
+
+        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1, 0.8F);
+    }
+
     //explodes on the dead entity, killer may be null when it didn't die to a player
     public static void onDeath(LivingEntity entity, @Nullable Player killer)
     {
@@ -44,11 +61,7 @@ public class Lacerate
         if (killer != null)
             claim(new LacerateConsume(killer, entity, stacks));
 
-        if (entity.level() instanceof ServerLevel sl)
-            sl.sendParticles(PARTICLE, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
-                    8 + stacks * 4, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0);
-
-        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1, 0.8F);
+        burstEffects(entity, stacks);
 
         //explosion doesn't trigger perks or knock back, it can kill and chain into other lacerated entities
         List<LivingEntity> targets = entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(1),

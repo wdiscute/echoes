@@ -57,7 +57,7 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RarityValues(Perk.VALUE, 20, 20, 20, 20, 20),
                         new RarityValues(Perk.DURATION, 300, 300, 300, 300, 300),
                         new RarityValues(Perk.COST, 15, 15, 15, 15, 15),
-                        new RarityValues(Perk.HEAL, 20, 20, 20, 20, 20),
+                        new RarityValues(Perk.HEAL, 4, 4, 4, 4, 4),
                         new RarityValues(Perk.COOLDOWN, 4F, 4.5F, 5F, 5.5F, 6F),
                         new RarityValues(Perk.RANGE, 4, 4, 4, 4, 4)
                 )
@@ -171,6 +171,19 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                 )
         );
 
+        //queen's finale
+        allRarities(context, ECItems.QUEENS_FINALE.get(),
+                List.of(
+                        new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.EXTRA_PRISMA_DAMAGE, new RarityValues(Perk.DAMAGE, 4, 5, 6, 7, 8)),
+                new RaritifiedPerk(ECPerks.QUEENS_FINALE,
+                        //damage per lacerate stack consumed
+                        new RarityValues(Perk.DAMAGE, 3, 4, 5, 6, 8)
+                )
+        );
+
         //time reaper
         allRarities(context, ECItems.TIME_REAPER.get(),
                 List.of(
@@ -216,7 +229,7 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
                 ),
 
-                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE, new RarityValues(Perk.DAMAGE, 4, 5, 6, 7, 8)),
+                new RaritifiedPerk(ECPerks.EXTRA_PRISMA_DAMAGE, new RarityValues(Perk.DAMAGE, 4, 5, 6, 7, 8)),
                 new RaritifiedPerk(ECPerks.EXTRA_DAMAGE_CONSUMES_SOULS,
                         //souls cost
                         new RarityValues(Perk.COST, 4f, 4f, 4f, 4f, 4f),
@@ -286,6 +299,87 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                 new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE,0.2f, 0.4f, 0.6f, 0.8f, 1f)),
                 new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE,2, 4, 6, 8, 10))//,
                 //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+        );
+
+        allRarities(context, ECItems.FORSAKEN_HELMET.get(),
+                List.of(
+                        new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(5, 15, 32, 64, 128)),
+                        new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
+                ),
+
+                new RaritifiedPerk(ECPerks.FLAT_INCREASE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
+        );
+
+        allRarities(context, ECItems.FORSAKEN_CHESTPLATE.get(),
+                List.of(
+                        new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(5, 15, 32, 64, 128)),
+                        new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
+                ),
+
+                new RaritifiedPerk(ECPerks.FLAT_INCREASE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
+        );
+
+        allRarities(context, ECItems.FORSAKEN_LEGGINGS.get(),
+                List.of(
+                        new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(5, 15, 32, 64, 128)),
+                        new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
+                ),
+
+                new RaritifiedPerk(ECPerks.FLAT_INCREASE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
+        );
+
+        allRarities(context, ECItems.FORSAKEN_BOOTS.get(),
+                List.of(
+                        new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(5, 15, 32, 64, 128)),
+                        new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 5, 15, 32, 64))
+                ),
+
+                new RaritifiedPerk(ECPerks.FLAT_INCREASE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
+        );
+
+        //queen's set, more lacerate damage for less soul and sculk damage
+        allRarities(context, ECItems.QUEENS_CIRCLET.get(),
+                List.of(
+                        new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.PERCENT_LACERATE_DAMAGE, new RarityValues(Perk.VALUE, 8, 10, 12, 14, 16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
+        );
+
+        allRarities(context, ECItems.QUEENS_KIRTLE.get(),
+                List.of(
+                        new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.PERCENT_LACERATE_DAMAGE, new RarityValues(Perk.VALUE, 8, 10, 12, 14, 16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
+        );
+
+        allRarities(context, ECItems.QUEENS_DRAPES.get(),
+                List.of(
+                        new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.PERCENT_LACERATE_DAMAGE, new RarityValues(Perk.VALUE, 8, 10, 12, 14, 16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
+        );
+
+        allRarities(context, ECItems.QUEENS_HEELS.get(),
+                List.of(
+                        new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.PERCENT_LACERATE_DAMAGE, new RarityValues(Perk.VALUE, 8, 10, 12, 14, 16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16)),
+                new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
         );
     }
 

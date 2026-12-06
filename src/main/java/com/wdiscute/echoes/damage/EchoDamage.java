@@ -37,6 +37,8 @@ public class EchoDamage
 
     //delivery flags, set by whatever deals the damage
     public boolean triggersPerks = true;
+    //only the attacker's armor perks run, not the weapon or permanent ones
+    public boolean armorPerksOnly = false;
     public boolean knockback = true;
     public boolean bypassesInvulnerabilityFrames = false;
     public boolean scalesWithAttackStrength = false;
@@ -66,6 +68,13 @@ public class EchoDamage
         return this;
     }
 
+    public EchoDamage armorPerksOnly()
+    {
+        triggersPerks = true;
+        armorPerksOnly = true;
+        return this;
+    }
+
     public EchoDamage noKnockback()
     {
         knockback = false;
@@ -90,6 +99,7 @@ public class EchoDamage
         copy.target = target;
         copy.amounts.putAll(amounts);
         copy.triggersPerks = triggersPerks;
+        copy.armorPerksOnly = armorPerksOnly;
         copy.knockback = knockback;
         copy.bypassesInvulnerabilityFrames = bypassesInvulnerabilityFrames;
         copy.scalesWithAttackStrength = scalesWithAttackStrength;
@@ -129,6 +139,18 @@ public class EchoDamage
                 entry.setValue(entry.getValue() - cut * entry.getValue() / matching);
     }
 
+    //flat increase added once, split between every type by how much each one deals
+    public void increase(float amount)
+    {
+        if (amount <= 0) return;
+
+        float total = total();
+        if (total <= 0) return;
+
+        for (Map.Entry<ResourceKey<EchoDamageType>, Float> entry : amounts.entrySet())
+            entry.setValue(entry.getValue() + amount * entry.getValue() / total);
+    }
+
     private boolean canReduce(ResourceKey<EchoDamageType> type, Predicate<ResourceKey<EchoDamageType>> types)
     {
         return types.test(type) && EchoDamageType.isReducible(target.level(), type);
@@ -156,9 +178,9 @@ public class EchoDamage
         boolean timeless = target.level().dimension().equals(Echoes.TIMELESS);
         Player player = getPlayer();
 
-        List<PerkInstance> attackerPerks = timeless && triggersPerks && player != null
-                ? Perk.getActivePerks(player, weapon)
-                : List.of();
+        List<PerkInstance> attackerPerks = List.of();
+        if (timeless && triggersPerks && player != null)
+            attackerPerks = armorPerksOnly ? Perk.getArmorPerks(player) : Perk.getActivePerks(player, weapon);
 
         //attacker perks add damage of their own type
         float strength = scalesWithAttackStrength && player != null ? player.getAttackStrengthScale(0.5F) : 1;

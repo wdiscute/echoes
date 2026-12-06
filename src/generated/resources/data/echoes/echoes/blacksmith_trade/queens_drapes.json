@@ -1,0 +1,176 @@
+{
+  "entries": [
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 8.0
+              },
+              "perk": "echoes:percent_lacerate_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -8.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -8.0
+              },
+              "perk": "echoes:percent_sculk_damage"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:queens_drapes"
+      },
+      "rarity": "common"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 10.0
+              },
+              "perk": "echoes:percent_lacerate_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -10.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -10.0
+              },
+              "perk": "echoes:percent_sculk_damage"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:queens_drapes"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 12.0
+              },
+              "perk": "echoes:percent_lacerate_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -12.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -12.0
+              },
+              "perk": "echoes:percent_sculk_damage"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:queens_drapes"
+      },
+      "rarity": "rare"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 14.0
+              },
+              "perk": "echoes:percent_lacerate_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -14.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -14.0
+              },
+              "perk": "echoes:percent_sculk_damage"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:queens_drapes"
+      },
+      "rarity": "epic"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 16.0
+              },
+              "perk": "echoes:percent_lacerate_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -16.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            },
+            {
+              "amplifiers": {
+                "value": -16.0
+              },
+              "perk": "echoes:percent_sculk_damage"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:queens_drapes"
+      },
+      "rarity": "legendary"
+    }
+  ],
+  "has_upgrades": true,
+  "weight": 20
+}

@@ -34,6 +34,7 @@ public interface ECItems
     //sculk
     DeferredItem<Item> RAMATTRA = ITEMS.registerItem("ramattra", RamattraItem::new);
     DeferredItem<Item> QUEENS_REQUIEM = ITEMS.registerItem("queens_requiem", QueensRequiemItem::new);
+    DeferredItem<Item> QUEENS_FINALE = ITEMS.registerItem("queens_finale", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> TIME_REAPER = ITEMS.registerItem("time_reaper", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> GLOOMBRINGER = ITEMS.registerItem("gloombringer", (p) -> new TimelessWeaponItem(p, -3.4F));
 
@@ -94,6 +95,30 @@ public interface ECItems
 
     DeferredItem<Item> TIMELOST_BOOTS = ITEMS.registerItem("timelost_boots",
             (p) -> new BasicEquipableItem(p, ECArmorMaterials.TIMELOST_MATERIAL, ArmorItem.Type.BOOTS, EquipmentSlot.FEET));
+
+    DeferredItem<Item> FORSAKEN_HELMET = ITEMS.registerItem("forsaken_helmet",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.FORSAKEN_MATERIAL, ArmorItem.Type.HELMET, EquipmentSlot.HEAD));
+
+    DeferredItem<Item> FORSAKEN_CHESTPLATE = ITEMS.registerItem("forsaken_chestplate",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.FORSAKEN_MATERIAL, ArmorItem.Type.CHESTPLATE, EquipmentSlot.CHEST));
+
+    DeferredItem<Item> FORSAKEN_LEGGINGS = ITEMS.registerItem("forsaken_leggings",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.FORSAKEN_MATERIAL, ArmorItem.Type.LEGGINGS, EquipmentSlot.LEGS));
+
+    DeferredItem<Item> FORSAKEN_BOOTS = ITEMS.registerItem("forsaken_boots",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.FORSAKEN_MATERIAL, ArmorItem.Type.BOOTS, EquipmentSlot.FEET));
+
+    DeferredItem<Item> QUEENS_CIRCLET = ITEMS.registerItem("queens_circlet",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.QUEEN_MATERIAL, ArmorItem.Type.HELMET, EquipmentSlot.HEAD));
+
+    DeferredItem<Item> QUEENS_KIRTLE = ITEMS.registerItem("queens_kirtle",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.QUEEN_MATERIAL, ArmorItem.Type.CHESTPLATE, EquipmentSlot.CHEST));
+
+    DeferredItem<Item> QUEENS_DRAPES = ITEMS.registerItem("queens_drapes",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.QUEEN_MATERIAL, ArmorItem.Type.LEGGINGS, EquipmentSlot.LEGS));
+
+    DeferredItem<Item> QUEENS_HEELS = ITEMS.registerItem("queens_heels",
+            (p) -> new BasicEquipableItem(p, ECArmorMaterials.QUEEN_MATERIAL, ArmorItem.Type.BOOTS, EquipmentSlot.FEET));
 
     static void register(IEventBus modEventBus)
     {

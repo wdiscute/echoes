@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.generic.*;
 import com.wdiscute.echoes.perk.totem.RecoveryTotemPerk;
 import com.wdiscute.echoes.perk.unique.EchoBladePerk;
+import com.wdiscute.echoes.perk.unique.QueensFinalePerk;
 import com.wdiscute.echoes.perk.unique.QueensRequiemPerk;
 import com.wdiscute.echoes.perk.unique.RamattraPerk;
 import com.wdiscute.echoes.perk.Perk;
@@ -24,6 +25,9 @@ public interface ECPerks
     DeferredHolder<Perk, Perk> EXTRA_DAMAGE = register("extra_damage", () -> new ExtraDamagePerk(ECDamageTypes.SCULK));
     DeferredHolder<Perk, Perk> EXTRA_PRISMA_DAMAGE = register("extra_prisma_damage", () -> new ExtraDamagePerk(ECDamageTypes.PRISMA));
     DeferredHolder<Perk, Perk> PERCENT_PRISMA_DAMAGE = register("percent_prisma_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.PRISMA));
+    DeferredHolder<Perk, Perk> PERCENT_SOUL_DAMAGE = register("percent_soul_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SOUL));
+    DeferredHolder<Perk, Perk> PERCENT_SCULK_DAMAGE = register("percent_sculk_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SCULK));
+    DeferredHolder<Perk, Perk> PERCENT_LACERATE_DAMAGE = register("percent_lacerate_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.LACERATE));
     //DeferredHolder<Perk, Perk> EXTRA_SCULK_DAMAGE = register("extra_sculk_damage", ExtraSculkDamagePerk::new);
     //DeferredHolder<Perk, Perk> EXTRA_TICKS_PER_KILL = register("extra_ticks_per_kill", ExtraTicksPerKillPerk::new);
     DeferredHolder<Perk, Perk> EXTRA_FLAT_SOULS = register("extra_flat_souls", ExtraFlatSoulsPerk::new);
@@ -34,6 +38,7 @@ public interface ECPerks
 
     //reduces every damage type
     DeferredHolder<Perk, Perk> FLAT_REDUCE_DAMAGE_TAKEN = register("flat_reduce_damage_taken", () -> new FlatReduceDamageTakenPerk(null));
+    DeferredHolder<Perk, Perk> FLAT_INCREASE_DAMAGE_TAKEN = register("flat_increase_damage_taken", FlatIncreaseDamageTakenPerk::new);
     //DeferredHolder<Perk, Perk> INCREASE_TIME_ON_ENTERING_LEVEL = register("increase_time_on_entering_level", IncreaseTimeOnEnteringLevelPerk::new);
 
     //totem
@@ -44,6 +49,7 @@ public interface ECPerks
     DeferredHolder<Perk, Perk> RAMATTRA = register("ramattra", RamattraPerk::new);
     DeferredHolder<Perk, Perk> ECHO_BLADE = register("echo_blade", EchoBladePerk::new);
     DeferredHolder<Perk, Perk> QUEENS_REQUIEM = register("queens_requiem", QueensRequiemPerk::new);
+    DeferredHolder<Perk, Perk> QUEENS_FINALE = register("queens_finale", QueensFinalePerk::new);
 
 
     static DeferredHolder<Perk, Perk> register(String name, Supplier<Perk> perk)

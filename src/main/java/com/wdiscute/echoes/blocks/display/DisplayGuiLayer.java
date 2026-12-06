@@ -7,6 +7,7 @@ import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.perk.PerkTag;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.InventoryManagement;
 import com.wdiscute.utils.MaybeStack;
@@ -23,6 +24,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,13 +61,23 @@ public class DisplayGuiLayer implements LayeredDraw.Layer
                 BlacksmithTrade.Entry tradeEntry = dbe.trade.first();
                 ItemStack stack = tradeEntry.item().toStack();
 
-                //get all perks to display on left side
+                //perks drawn like the hover tooltip, stats first then abilities with their details
                 List<MutableComponent> perkComps = new ArrayList<>();
+                List<MutableComponent> abilities = new ArrayList<>();
                 List<PerkInstance> perks = stack.getOrDefault(ECDataComponents.PERKS, List.of());
                 for (PerkInstance perkInstance : perks)
-                    perkComps.addAll(Objects.requireNonNull(perkInstance.perk().getShopTooltip(stack, perkInstance)));
+                {
+                    perkComps.addAll(perkInstance.perk().getStatLines(stack, perkInstance));
+                    abilities.addAll(perkInstance.perk().getAbilityLines(stack, perkInstance, true));
+                }
+                perkComps.addAll(abilities);
 
-                int yPerkOffset = perkComps.size() * 11;
+                //wrap perk lines so long ones stay inside the panel
+                List<FormattedCharSequence> perkLines = new ArrayList<>();
+                for (MutableComponent comp : perkComps)
+                    perkLines.addAll(font.split(comp, 130));
+
+                int yPerkOffset = perkLines.size() * 11;
                 int yCostOffset = tradeEntry.cost().size() * 16;
 
                 int x = width / 2 - 200;
@@ -110,14 +122,12 @@ public class DisplayGuiLayer implements LayeredDraw.Layer
                         (float) (min + (max - min) * (Math.sin(time / 1000.0 * speed) + 1) / 2),
                         -130, -50, 4f);
 
-                //TODO show power level?
-                //ScreenUtils.centeredText(guiGraphics, font, Component.literal("Power Level - ").append(dbe.trade.powerLevel() + ""),
-                //        x + 70, y + 181 + costEntries * 16, 0xffbbbbbb, true);
-
                 //render perks
-                for (int i = 0; i < perkComps.size(); i++)
-                    ScreenUtils.centeredText(guiGraphics, font, perkComps.get(i),
-                            x + 70, y + 128 + i * 11, 0xffffffff, true);
+                for (int i = 0; i < perkLines.size(); i++)
+                {
+                    FormattedCharSequence line = perkLines.get(i);
+                    guiGraphics.drawString(font, line, x + 70 - font.width(line) / 2, y + 128 + i * 11, 0xffffffff, true);
+                }
 
                 //adjust y for lower bottom of ui
                 y = height / 2 + 20 + yPerkOffset;
@@ -143,70 +153,55 @@ public class DisplayGuiLayer implements LayeredDraw.Layer
                     ScreenUtils.item(guiGraphics, costStack, x + 20, y + 14 + i * 16, guiGraphics.pose(), 1f);
                 }
 
-
                 //
-                //                        ,--.            ,--.                                ,--.           ,--.   ,--.
-                // ,---.   ,---.  ,--.--. |  |,-.       ,-|  |  ,---.   ,---.   ,---. ,--.--. `--'  ,---.  ,-'  '-. `--'  ,---.  ,--,--,   ,---.
-                //| .-. | | .-. : |  .--' |     /      ' .-. | | .-. : (  .-'  | .--' |  .--' ,--. | .-. | '-.  .-' ,--. | .-. | |      \ (  .-'
-                //| '-' ' \   --. |  |    |  \  \      \ `-' | \   --. .-'  `) \ `--. |  |    |  | | '-' '   |  |   |  | ' '-' ' |  ||  | .-'  `)
-                //|  |-'   `----' `--'    `--'`--'      `---'   `----' `----'   `---' `--'    `--' |  |-'    `--'   `--'  `---'  `--''--' `----'
-                //`--'                                                                             `--'
+                //  ,--.
+                //,-'  '-.  ,--,--.  ,---.   ,---.
+                //'-.  .-' ' ,-.  | | .-. | (  .-'
+                //  |  |   \ '-'  | ' '-' ' .-'  `)
+                //  `--'    `--`--' .`-  /  `----'
+                //                  `---'
 
-                List<List<MutableComponent>> tooltips = new ArrayList<>();
+                Set<PerkTag> tags = new LinkedHashSet<>();
+                for (PerkInstance perkInstance : perks)
+                    tags.addAll(perkInstance.perk().getTags(stack, perkInstance));
 
-                int lineHeight = 10;
-                int padding = 10;
-                int perkSpacing = 30;
+                if (tags.isEmpty()) return;
 
-                int totalHeight = 0;
+                int tagWidth = 150;
+                int padding = 6;
+                int tagSpacing = 8;
 
-                for (PerkInstance perk : perks)
+                //name line then the wrapped description for each tag
+                List<List<FormattedCharSequence>> descriptions = new ArrayList<>();
+                int tagsHeight = 0;
+                for (PerkTag tag : tags)
                 {
-                    List<MutableComponent> tooltip =
-                            new ArrayList<>(perk.perk().getShopExtendedTooltip(stack, perk));
-
-                    if (tooltip.isEmpty())
-                        continue;
-
-                    tooltips.add(tooltip);
-
-                    totalHeight += tooltip.size() * lineHeight;
+                    List<FormattedCharSequence> description = font.split(tag.description().withStyle(ChatFormatting.GRAY), tagWidth);
+                    descriptions.add(description);
+                    tagsHeight += 11 + description.size() * 10;
                 }
+                tagsHeight += (tags.size() - 1) * tagSpacing;
 
-                if (tooltips.size() > 1)
-                    totalHeight += (tooltips.size() - 1) * perkSpacing;
+                int tagX = width / 2 + 62;
+                int tagY = (height - tagsHeight) / 2;
 
-                int yOffset = (height - totalHeight) / 2;
+                //render background
+                ScreenUtils.fill(guiGraphics, tagX - padding, tagY - padding, tagWidth + padding * 2, tagsHeight + padding * 2, 0xAA000000);
 
-                int backgroundLeft = width / 2 + 62;
-
-                for (int tooltipIndex = 0; tooltipIndex < tooltips.size(); tooltipIndex++)
+                int index = 0;
+                for (PerkTag tag : tags)
                 {
-                    List<MutableComponent> tooltip = tooltips.get(tooltipIndex);
+                    guiGraphics.drawString(font, tag.name().withStyle(ChatFormatting.BOLD), tagX, tagY, 0xffffffff, true);
+                    tagY += 11;
 
-                    int entryWidth = 0;
-
-                    for (MutableComponent component : tooltip)
-                        entryWidth = Math.max(entryWidth, font.width(component));
-
-                    int entryHeight = tooltip.size() * lineHeight;
-
-                    int backgroundTop = yOffset - padding;
-                    int backgroundWidth = entryWidth + padding * 2;
-                    int backgroundHeight = entryHeight + padding * 2;
-
-                    ScreenUtils.fill(guiGraphics, backgroundLeft, backgroundTop, backgroundWidth, backgroundHeight, 0x66000000);
-
-                    int boxCenterX = backgroundLeft + backgroundWidth / 2;
-
-                    for (MutableComponent component : tooltip)
+                    for (FormattedCharSequence line : descriptions.get(index))
                     {
-                        ScreenUtils.centeredText(guiGraphics, font, component, boxCenterX, yOffset, 0xFFFFFFFF, false);
-                        yOffset += lineHeight;
+                        guiGraphics.drawString(font, line, tagX, tagY, 0xffffffff, true);
+                        tagY += 10;
                     }
-                    // Add spacing between perks, but NOT after the last one
-                    if (tooltipIndex < tooltips.size() - 1)
-                        yOffset += perkSpacing;
+
+                    tagY += tagSpacing;
+                    index++;
                 }
             }
         }

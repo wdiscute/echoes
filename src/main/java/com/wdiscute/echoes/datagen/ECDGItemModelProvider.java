@@ -4,7 +4,6 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECItems;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.BlockFamily;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
@@ -117,10 +116,11 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         //weapons
         //sculk
-        simpleItem(ECItems.TIME_REAPER.get());
+        handheldItem2(ECItems.TIME_REAPER.get());
+        handheldItem2(ECItems.QUEENS_FINALE.get());
 
         //prisma
-        simpleItem(ECItems.LUCENT_WILL.get());
+        handheldItem2(ECItems.LUCENT_WILL.get());
 
 
 
@@ -144,6 +144,15 @@ public class ECDGItemModelProvider extends ItemModelProvider
         simpleItem(ECItems.TIMELOST_CHESTPLATE.get());
         simpleItem(ECItems.TIMELOST_LEGGINGS.get());
         simpleItem(ECItems.TIMELOST_BOOTS.get());
+        simpleItem(ECItems.FORSAKEN_HELMET.get());
+        simpleItem(ECItems.FORSAKEN_CHESTPLATE.get());
+        simpleItem(ECItems.FORSAKEN_LEGGINGS.get());
+        simpleItem(ECItems.FORSAKEN_BOOTS.get());
+
+        simpleItem(ECItems.QUEENS_CIRCLET.get());
+        simpleItem(ECItems.QUEENS_KIRTLE.get());
+        simpleItem(ECItems.QUEENS_DRAPES.get());
+        simpleItem(ECItems.QUEENS_HEELS.get());
 
         //totems
         simpleItem(ECItems.RECOVERY_TOTEM_ITEM.get());
@@ -153,6 +162,12 @@ public class ECDGItemModelProvider extends ItemModelProvider
     {
         String path = BuiltInRegistries.ITEM.getKey(item).getPath();
         return withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/" + path));
+    }
+
+    private ItemModelBuilder handheldItem2(Item item)
+    {
+        String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+        return withExistingParent(path, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + path));
     }
 
     private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item)

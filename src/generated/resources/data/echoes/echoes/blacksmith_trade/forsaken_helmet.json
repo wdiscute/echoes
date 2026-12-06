@@ -1,0 +1,170 @@
+{
+  "entries": [
+    {
+      "cost": [
+        {
+          "count": 5,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "identifier": "echoes:crystal_core"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 0.2
+              },
+              "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 4.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:forsaken_helmet"
+      },
+      "rarity": "common"
+    },
+    {
+      "cost": [
+        {
+          "count": 15,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 5,
+          "identifier": "echoes:crystal_core"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 0.2
+              },
+              "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 8.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:forsaken_helmet"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "cost": [
+        {
+          "count": 32,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 15,
+          "identifier": "echoes:crystal_core"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 0.2
+              },
+              "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 12.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:forsaken_helmet"
+      },
+      "rarity": "rare"
+    },
+    {
+      "cost": [
+        {
+          "count": 64,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 32,
+          "identifier": "echoes:crystal_core"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 0.2
+              },
+              "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 16.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:forsaken_helmet"
+      },
+      "rarity": "epic"
+    },
+    {
+      "cost": [
+        {
+          "count": 128,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 64,
+          "identifier": "echoes:crystal_core"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "value": 0.2
+              },
+              "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 20.0
+              },
+              "perk": "echoes:percent_soul_damage"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:forsaken_helmet"
+      },
+      "rarity": "legendary"
+    }
+  ],
+  "has_upgrades": true,
+  "weight": 20
+}
