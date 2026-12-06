@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.entity.misc.unleashedsoul;
 
+import com.wdiscute.echoes.damage.EchoDamage;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,7 +24,7 @@ public class UnleashedSoulEntity extends Projectile
 
     public static final EntityDataAccessor<Integer> MAX_TICKS = SynchedEntityData.defineId(UnleashedSoulEntity.class, EntityDataSerializers.INT);
 
-    public float damage = 2;
+    public EchoDamage damage;
 
     public UnleashedSoulEntity(
             EntityType<? extends UnleashedSoulEntity> type,
@@ -31,7 +32,7 @@ public class UnleashedSoulEntity extends Projectile
             Vec3 direction,
             Level level,
             int lastingTicks,
-            float damage
+            EchoDamage damage
     )
     {
         this(type, level);
@@ -133,11 +134,8 @@ public class UnleashedSoulEntity extends Projectile
     {
         if (!this.level().isClientSide())
         {
-            if (result.getEntity() instanceof LivingEntity entity)
-            {
-                entity.hurt(this.damageSources().generic(), damage);
-                entity.invulnerableTime = 0;
-            }
+            if (result.getEntity() instanceof LivingEntity entity && damage != null)
+                damage.copy().direct(this).apply(entity);
 
             this.discard();
         }

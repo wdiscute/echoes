@@ -22,8 +22,7 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
     @Override
     public void onTick(TotemEntity entity, PerkInstance instance)
     {
-        //owner pays cost every tick, skip healing if they can't
-        if (entity.player == null || !TimelessData.consumeSouls(entity.player, instance.getCost()))
+        if (entity.player == null)
             return;
 
         if(entity.cooldown > 0)
@@ -32,10 +31,20 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
         }
         else
         {
-            List<Player> players = entity.getPlayersInRange(getRange(instance));
+            //only players missing health can be healed
+            List<Player> players = new ArrayList<>();
+            for (Player player : entity.getPlayersInRange(getRange(instance)))
+            {
+                if (player.getHealth() < player.getMaxHealth())
+                    players.add(player);
+            }
 
-            //nobody in range, keep checking every tick
+            //nobody to heal, keep checking every tick
             if (players.isEmpty())
+                return;
+
+            //owner pays cost per heal, skip healing if they can't
+            if (!TimelessData.consumeSouls(entity.player, instance.getCost()))
                 return;
 
             for (Player player : players)
@@ -78,7 +87,7 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Recovery Aura").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Summon for %s souls, then %s souls per tick", num(instance, Perk.VALUE), num(instance, Perk.COST)));
+        list.add(line("Summon for %s souls, then %s souls per heal", num(instance, Perk.VALUE), num(instance, Perk.COST)));
         list.add(line("Heals %s every %s ticks within %s blocks", num(instance, Perk.HEAL), num(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)));
         list.add(line("Lasts %s ticks", num(instance, Perk.DURATION)));
 

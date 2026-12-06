@@ -93,6 +93,8 @@
   "item.echoes.echo_blade" : "Echo Blade",
   "item.echoes.prisma_blade" : "Prisma Blade",
   "item.echoes.ramattra" : "Ramattra",
+  "item.echoes.queens_requiem" : "The Queen's Requiem",
+  "entity.echoes.requiem_bolt" : "Requiem Bolt",
   "item.echoes.time_reaper" : "Time Reaper",
   "item.echoes.gloombringer" : "Gloombringer",
 
@@ -168,5 +170,15 @@
   "echoes.jei.no_restrictions" : "No restrictions",
   "echoes.jei.restrictions" : "Restrictions:",
   "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
-  "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards."
+  "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards.",
+
+  "echoes.damage_type.physical" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor>",
+  "echoes.damage_type.sculk" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor>",
+  "echoes.damage_type.prisma" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor>",
+  "echoes.damage_type.lacerate" : "<ltcolor>c=8C0F1E;c=FF4D5E;c=8C0F1E;Lacerate</ltcolor>",
+  "echoes.damage_type.soul" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor>",
+
+  "death.attack.echoes.echo" : "%1$s was struck down",
+  "death.attack.echoes.echo.player" : "%1$s was struck down by %2$s",
+  "death.attack.echoes.echo.item" : "%1$s was struck down by %2$s using %3$s"
 }

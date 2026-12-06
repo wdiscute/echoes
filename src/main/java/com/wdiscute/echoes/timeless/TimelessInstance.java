@@ -16,6 +16,9 @@ import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.*;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -465,14 +468,23 @@ public class TimelessInstance
 
         for (Utils.Trio<Vec3, Float, Float> ring : rings)
         {
-            if (ring.second() < 120)
+            //drop rings that shrank to nothing, otherwise they live forever and keep auras recalculating every tick
+            if (ring.second() < 120 && ring.second() >= 1)
             {
                 newRings.add(new Utils.Trio<>(ring.first(), ring.second() + ring.third(), ring.third()));
-                List<BlockPos> blockPos = RingCache.get(ring.second().intValue());
-                if (ring.third() > 0)
-                    blockPos.forEach(o -> setToSculk(sl, o.offset(BlockPos.containing(ring.first()))));
-                else
-                    blockPos.forEach(o -> setToNotSculk(sl, o.offset(BlockPos.containing(ring.first()))));
+                int[] offsets = RingCache.get(ring.second().intValue());
+                BlockPos center = BlockPos.containing(ring.first());
+                BlockPos.MutableBlockPos bp = new BlockPos.MutableBlockPos();
+
+                for (int packed : offsets)
+                {
+                    bp.set(center.getX() + unpackX(packed), center.getY() + unpackY(packed), center.getZ() + unpackZ(packed));
+
+                    if (ring.third() > 0)
+                        setToSculk(sl, bp.immutable());
+                    else
+                        setToNotSculk(sl, bp.immutable());
+                }
             }
         }
 
@@ -714,23 +726,27 @@ public class TimelessInstance
             return;
         }
 
-        Set<BlockPos> currentInAura = new HashSet<>();
+        //positions stored as longs so no BlockPos is allocated per block per aura
+        LongOpenHashSet currentInAura = new LongOpenHashSet();
 
         //add all blocks that should be in aura
         for (var aura : auras)
         {
-            int size = aura.getSecond().intValue();
+            int[] offsets = SphereCache.get(aura.getSecond().intValue());
+            BlockPos center = BlockPos.containing(aura.getFirst());
 
-            List<BlockPos> blockPos = SphereCache.get(size);
-
-            blockPos.forEach(o -> currentInAura.add(o.offset(BlockPos.containing(aura.getFirst()))));
+            for (int packed : offsets)
+                currentInAura.add(BlockPos.asLong(
+                        center.getX() + unpackX(packed),
+                        center.getY() + unpackY(packed),
+                        center.getZ() + unpackZ(packed)));
         }
 
         //un-flip blocks not on aura
         List<BlockPos> toFlip = new ArrayList<>();
 
         for (BlockPos bp : FLIPPED_BLOCKS)
-            if (!currentInAura.contains(bp))
+            if (!currentInAura.contains(bp.asLong()))
                 toFlip.add(bp);
 
         for (BlockPos bp : toFlip)
@@ -738,7 +754,13 @@ public class TimelessInstance
 
         //flip unflipped blocks
         //filter blocks in aura to blocks which are currently not flipped, flip them and store
-        currentInAura.stream().filter(bp -> !FLIPPED_BLOCKS.contains(bp)).forEach(bp -> flipBlock(sl, bp));
+        LongIterator iterator = currentInAura.iterator();
+        while (iterator.hasNext())
+        {
+            BlockPos bp = BlockPos.of(iterator.nextLong());
+            if (!FLIPPED_BLOCKS.contains(bp))
+                flipBlock(sl, bp);
+        }
 
         oldAuras.clear();
         oldAuras.addAll(auras);
@@ -807,9 +829,33 @@ public class TimelessInstance
         }
     }
 
+    private static final int OFFSET_BIAS = 512;
+    private static final int OFFSET_MASK = 1023;
+
+    private static int packOffset(int x, int y, int z)
+    {
+        return ((x + OFFSET_BIAS) << 20) | ((y + OFFSET_BIAS) << 10) | (z + OFFSET_BIAS);
+    }
+
+    private static int unpackX(int packed)
+    {
+        return ((packed >> 20) & OFFSET_MASK) - OFFSET_BIAS;
+    }
+
+    private static int unpackY(int packed)
+    {
+        return ((packed >> 10) & OFFSET_MASK) - OFFSET_BIAS;
+    }
+
+    private static int unpackZ(int packed)
+    {
+        return (packed & OFFSET_MASK) - OFFSET_BIAS;
+    }
+
     public static final class RingCache
     {
-        private static final Map<Integer, List<BlockPos>> CACHE = new HashMap<>();
+        private static final int[] EMPTY = new int[0];
+        private static final Map<Integer, int[]> CACHE = new HashMap<>();
 
         public static void init(int maxRadius)
         {
@@ -817,14 +863,16 @@ public class TimelessInstance
                 CACHE.put(r, buildRing(r));
         }
 
-        public static List<BlockPos> get(int radius)
+        public static int[] get(int radius)
         {
+            if (radius <= 0)
+                return EMPTY;
             return CACHE.computeIfAbsent(radius, RingCache::buildRing);
         }
 
-        private static List<BlockPos> buildRing(int radius)
+        private static int[] buildRing(int radius)
         {
-            Set<BlockPos> shell = new HashSet<>();
+            IntArrayList shell = new IntArrayList();
 
             int r2 = radius * radius;
             int inner2 = (radius - 1) * (radius - 1);
@@ -837,46 +885,47 @@ public class TimelessInstance
                 {
                     int yy = y * y;
 
+                    if (xx + yy > r2)
+                        continue;
+
                     int maxZ = (int) Math.floor(Math.sqrt(r2 - xx - yy));
 
                     for (int z = -maxZ; z <= maxZ; z++)
                     {
                         int d2 = xx + yy + z * z;
 
-                        if (d2 >= inner2 && d2 <= r2)
-                        {
-                            shell.add(new BlockPos(x, y, z));
-                        }
+                        if (d2 >= inner2)
+                            shell.add(packOffset(x, y, z));
                     }
                 }
             }
 
-            return List.copyOf(shell);
+            return shell.toIntArray();
         }
     }
 
     public static final class SphereCache
     {
-        private static final Map<Integer, List<BlockPos>> CACHE = new HashMap<>();
+        private static final Map<Integer, int[]> CACHE = new HashMap<>();
 
         public static void init(int maxRadius)
         {
-            CACHE.put(0, List.of());
+            CACHE.put(0, new int[0]);
             for (int r = 1; r <= maxRadius; r++)
-                CACHE.put(r, buildSphereShell(r));
+                CACHE.put(r, buildSphere(r));
         }
 
-        public static List<BlockPos> get(int radius)
+        public static int[] get(int radius)
         {
-            List<BlockPos> blockPos = CACHE.get(Math.max(0, radius));
-            if (blockPos == null)
+            int[] offsets = CACHE.get(Math.max(0, radius));
+            if (offsets == null)
                 throw new IllegalStateException("radius " + radius + " not cached");
-            return blockPos;
+            return offsets;
         }
 
-        private static List<BlockPos> buildSphereShell(int radius)
+        private static int[] buildSphere(int radius)
         {
-            List<BlockPos> blocks = new ArrayList<>();
+            IntArrayList blocks = new IntArrayList();
 
             int r2 = radius * radius;
 
@@ -892,13 +941,11 @@ public class TimelessInstance
                     int xMax = (int) Math.floor(Math.sqrt(sliceR2 - y * y));
 
                     for (int x = -xMax; x <= xMax; x++)
-                    {
-                        blocks.add(new BlockPos(x, y, z));
-                    }
+                        blocks.add(packOffset(x, y, z));
                 }
             }
 
-            return blocks;
+            return blocks.toIntArray();
         }
     }
 

@@ -12,7 +12,7 @@
             {
               "amplifiers": {
                 "cooldown": 4.0,
-                "cost": 0.25,
+                "cost": 15.0,
                 "duration": 300.0,
                 "heal": 20.0,
                 "range": 4.0,
@@ -44,7 +44,7 @@
             {
               "amplifiers": {
                 "cooldown": 4.5,
-                "cost": 0.5,
+                "cost": 15.0,
                 "duration": 300.0,
                 "heal": 20.0,
                 "range": 4.0,
@@ -76,7 +76,7 @@
             {
               "amplifiers": {
                 "cooldown": 5.0,
-                "cost": 1.0,
+                "cost": 15.0,
                 "duration": 300.0,
                 "heal": 20.0,
                 "range": 4.0,
@@ -108,7 +108,7 @@
             {
               "amplifiers": {
                 "cooldown": 5.5,
-                "cost": 1.5,
+                "cost": 15.0,
                 "duration": 300.0,
                 "heal": 20.0,
                 "range": 4.0,
@@ -140,7 +140,7 @@
             {
               "amplifiers": {
                 "cooldown": 6.0,
-                "cost": 2.0,
+                "cost": 15.0,
                 "duration": 300.0,
                 "heal": 20.0,
                 "range": 4.0,

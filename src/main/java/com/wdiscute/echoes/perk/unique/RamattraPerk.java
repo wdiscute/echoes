@@ -1,6 +1,9 @@
 package com.wdiscute.echoes.perk.unique;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.registry.ECDamageTypes;
+import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
@@ -15,6 +18,12 @@ import java.util.List;
 public class RamattraPerk extends SimplePerk
 {
     @Override
+    public ResourceKey<EchoDamageType> getDamageType(ItemStack weapon, PerkInstance instance)
+    {
+        return ECDamageTypes.SOUL;
+    }
+
+    @Override
     public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
     {
         return List.of(Component.literal("Soul Unleash").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
@@ -26,7 +35,7 @@ public class RamattraPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("Soul Unleash").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("[Use] to unleash souls that deal %s damage", Echoes.FORMAT.format(instance.getDamage())));
+        list.add(line("[Use] to unleash souls that deal ").append(damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage")));
 
         return list;
     }

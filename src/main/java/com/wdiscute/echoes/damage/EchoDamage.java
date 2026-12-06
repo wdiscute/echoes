@@ -1,0 +1,257 @@
+package com.wdiscute.echoes.damage;
+
+import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.perk.Perk;
+import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.registry.ECDamageTypes;
+import com.wdiscute.echoes.timeless.TimelessHearts;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+public class EchoDamage
+{
+    //damage currently being applied, so death events can find the killing blow
+    private static final Deque<EchoDamage> APPLYING = new ArrayDeque<>();
+
+    @Nullable
+    public final Entity attacker;
+    @Nullable
+    public Entity directEntity;
+    public final ItemStack weapon;
+    public LivingEntity target;
+
+    public final Map<ResourceKey<EchoDamageType>, Float> amounts = new LinkedHashMap<>();
+
+    //delivery flags, set by whatever deals the damage
+    public boolean triggersPerks = true;
+    public boolean knockback = true;
+    public boolean bypassesInvulnerabilityFrames = false;
+    public boolean scalesWithAttackStrength = false;
+
+    public EchoDamage(@Nullable Entity attacker, @Nullable Entity directEntity, ItemStack weapon)
+    {
+        this.attacker = attacker;
+        this.directEntity = directEntity;
+        this.weapon = weapon;
+    }
+
+    public EchoDamage add(ResourceKey<EchoDamageType> type, float amount)
+    {
+        amounts.merge(type, amount, Float::sum);
+        return this;
+    }
+
+    public EchoDamage direct(Entity entity)
+    {
+        directEntity = entity;
+        return this;
+    }
+
+    public EchoDamage noPerks()
+    {
+        triggersPerks = false;
+        return this;
+    }
+
+    public EchoDamage noKnockback()
+    {
+        knockback = false;
+        return this;
+    }
+
+    public EchoDamage bypassInvulnerabilityFrames()
+    {
+        bypassesInvulnerabilityFrames = true;
+        return this;
+    }
+
+    public EchoDamage scaleWithAttackStrength()
+    {
+        scalesWithAttackStrength = true;
+        return this;
+    }
+
+    public EchoDamage copy()
+    {
+        EchoDamage copy = new EchoDamage(attacker, directEntity, weapon);
+        copy.target = target;
+        copy.amounts.putAll(amounts);
+        copy.triggersPerks = triggersPerks;
+        copy.knockback = knockback;
+        copy.bypassesInvulnerabilityFrames = bypassesInvulnerabilityFrames;
+        copy.scalesWithAttackStrength = scalesWithAttackStrength;
+        return copy;
+    }
+
+    @Nullable
+    public Player getPlayer()
+    {
+        return attacker instanceof Player player ? player : null;
+    }
+
+    public float total()
+    {
+        float total = 0;
+        for (float amount : amounts.values())
+            total += amount;
+        return total;
+    }
+
+    //flat reduction taken once from every matching reducible type, split by how much each one deals
+    public void reduce(float amount, Predicate<ResourceKey<EchoDamageType>> types)
+    {
+        if (amount <= 0) return;
+
+        float matching = 0;
+        for (Map.Entry<ResourceKey<EchoDamageType>, Float> entry : amounts.entrySet())
+            if (canReduce(entry.getKey(), types))
+                matching += entry.getValue();
+
+        if (matching <= 0) return;
+
+        float cut = Math.min(amount, matching);
+
+        for (Map.Entry<ResourceKey<EchoDamageType>, Float> entry : amounts.entrySet())
+            if (canReduce(entry.getKey(), types))
+                entry.setValue(entry.getValue() - cut * entry.getValue() / matching);
+    }
+
+    private boolean canReduce(ResourceKey<EchoDamageType> type, Predicate<ResourceKey<EchoDamageType>> types)
+    {
+        return types.test(type) && EchoDamageType.isReducible(target.level(), type);
+    }
+
+    //multiplies every type, keeps the split between them
+    public void scale(float multiplier)
+    {
+        amounts.replaceAll((k, v) -> v * multiplier);
+    }
+
+    public boolean apply(LivingEntity target)
+    {
+        this.target = target;
+
+        if (target.level().isClientSide()) return false;
+
+        DamageSource source = createSource(target);
+
+        //don't run perks on something that can't be hurt
+        if (target.isInvulnerableTo(source) || target.isDeadOrDying())
+            return false;
+
+        //perks only work in timeless
+        boolean timeless = target.level().dimension().equals(Echoes.TIMELESS);
+        Player player = getPlayer();
+
+        List<PerkInstance> attackerPerks = timeless && triggersPerks && player != null
+                ? Perk.getActivePerks(player, weapon)
+                : List.of();
+
+        //attacker perks add damage of their own type
+        float strength = scalesWithAttackStrength && player != null ? player.getAttackStrengthScale(0.5F) : 1;
+        for (PerkInstance perk : attackerPerks)
+        {
+            float extra = perk.perk().addDamage(this, perk);
+            if (extra != 0)
+                add(perk.perk().getDamageType(weapon, perk), extra * strength);
+        }
+
+        //then attacker perks boost the total of their type
+        for (PerkInstance perk : attackerPerks)
+            perk.perk().boostDamage(this, perk);
+
+        if (timeless && target instanceof Player targetPlayer)
+        {
+            //soul hearts absorb first
+            float total = total();
+            if (total > 0)
+            {
+                float absorbed = TimelessHearts.getAbsorbedDamage(targetPlayer, (int) total);
+                scale((total - absorbed) / total);
+            }
+
+            //then the target's reductions
+            for (PerkInstance perk : Perk.getActivePerks(targetPlayer, targetPlayer.getMainHandItem()))
+                perk.perk().reduceDamage(this, perk);
+        }
+
+        for (PerkInstance perk : attackerPerks)
+            perk.perk().onHit(this, perk);
+
+        float total = total();
+        if (total <= 0) return false;
+
+        if (bypassesInvulnerabilityFrames)
+            target.invulnerableTime = 0;
+
+        APPLYING.push(this);
+        try
+        {
+            return target.hurt(source, total);
+        }
+        finally
+        {
+            APPLYING.pop();
+        }
+    }
+
+    private DamageSource createSource(LivingEntity target)
+    {
+        return target.damageSources().source(knockback ? ECDamageTypes.ECHO : ECDamageTypes.ECHO_NO_KNOCKBACK,
+                attacker, directEntity == null ? attacker : directEntity);
+    }
+
+    //the hit currently being applied, null outside of apply
+    @Nullable
+    public static EchoDamage current()
+    {
+        return APPLYING.peek();
+    }
+
+    //vanilla damage that should be rerouted through echo damage instead
+    public static boolean shouldCapture(LivingEntity target, DamageSource source)
+    {
+        if (target.level().isClientSide()) return false;
+        if (!target.level().dimension().equals(Echoes.TIMELESS)) return false;
+        if (source.is(ECDamageTypes.ECHO) || source.is(ECDamageTypes.ECHO_NO_KNOCKBACK)) return false;
+
+        //void and /kill stay vanilla
+        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    //builds echo damage from a vanilla hit, mobs use their own type, everything else is physical
+    public static EchoDamage fromVanilla(DamageSource source, float amount)
+    {
+        Entity attacker = source.getEntity();
+        Entity direct = source.getDirectEntity();
+        ItemStack weapon = source.getWeaponItem() == null ? ItemStack.EMPTY : source.getWeaponItem();
+
+        ResourceKey<EchoDamageType> type = attacker instanceof EchoAttacker echoAttacker
+                ? echoAttacker.getMeleeDamageType()
+                : ECDamageTypes.PHYSICAL;
+
+        EchoDamage damage = new EchoDamage(attacker, direct, weapon).add(type, amount);
+
+        //player swings
+        if (attacker instanceof Player && direct == attacker)
+            damage.scaleWithAttackStrength();
+
+        if (source.is(DamageTypeTags.NO_KNOCKBACK))
+            damage.noKnockback();
+
+        return damage;
+    }
+}

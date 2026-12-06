@@ -33,6 +33,7 @@ public interface ECItems
 
     //sculk
     DeferredItem<Item> RAMATTRA = ITEMS.registerItem("ramattra", RamattraItem::new);
+    DeferredItem<Item> QUEENS_REQUIEM = ITEMS.registerItem("queens_requiem", QueensRequiemItem::new);
     DeferredItem<Item> TIME_REAPER = ITEMS.registerItem("time_reaper", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> GLOOMBRINGER = ITEMS.registerItem("gloombringer", (p) -> new TimelessWeaponItem(p, -3.4F));
 

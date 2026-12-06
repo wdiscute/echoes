@@ -68,7 +68,7 @@ public class EchoBladeItem extends TimelessWeaponItem
             if (!isPrisma)
             {
                 entity.playSound(SoundEvents.BEACON_ACTIVATE, 1, 2);
-                newPerks.add(new PerkInstance(ECPerks.EXTRA_DAMAGE, Perk.DAMAGE, instance.get(EchoBladePerk.PRISMA_DAMAGE)));
+                newPerks.add(new PerkInstance(ECPerks.EXTRA_PRISMA_DAMAGE, Perk.DAMAGE, instance.get(EchoBladePerk.PRISMA_DAMAGE)));
                 newPerks.add(new PerkInstance(ECPerks.EXTRA_PERCENTAGE_SOULS, Perk.VALUE, instance.get(EchoBladePerk.PRISMA_SOULS_PERCENTAGE)));
                 newPerks.add(new PerkInstance(ECPerks.EXTRA_FLAT_SOULS, Perk.VALUE, instance.get(EchoBladePerk.PRISMA_SOULS_FLAT)));
                 newPerks.add(instance);

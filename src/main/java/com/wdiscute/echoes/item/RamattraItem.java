@@ -1,6 +1,8 @@
 package com.wdiscute.echoes.item;
 
+import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulEntity;
+import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.registry.ECPerks;
@@ -48,9 +50,12 @@ public class RamattraItem extends Item
             //get damage to spawn soul with
             List<PerkInstance> list = itemStack.getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()).stream().filter(o -> o.perk().equals(ECPerks.RAMATTRA.get())).toList();
 
-            float damage;
-            if (list.isEmpty()) damage = 1;
-            else damage = list.getFirst().getDamage();
+            //soul damage from the ramattra perk, built here and applied by the projectile on hit
+            EchoDamage damage = new EchoDamage(player, null, itemStack.copy()).bypassInvulnerabilityFrames();
+            if (list.isEmpty())
+                damage.add(ECDamageTypes.SOUL, 1);
+            else
+                damage.add(list.getFirst().perk().getDamageType(itemStack, list.getFirst()), list.getFirst().getDamage());
 
             Vec3 direction = player.getLookAngle();
             UnleashedSoulEntity projectile = new UnleashedSoulEntity(

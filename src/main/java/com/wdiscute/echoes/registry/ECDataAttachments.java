@@ -49,6 +49,14 @@ public interface ECDataAttachments
     );
 
     //used for checking if an entity can pick up a lantern of if it already has one
+    //lacerate stacks on an entity, synced so clients can show them
+    Supplier<AttachmentType<Integer>> LACERATE = ATTACHMENT_TYPES.register(
+            "lacerate", () -> AttachmentType.builder(() -> 0)
+                    .sync(ByteBufCodecs.VAR_INT)
+                    .serialize(Codec.INT)
+                    .build()
+    );
+
     Supplier<AttachmentType<Boolean>> HAS_LANTERN = ATTACHMENT_TYPES.register(
             "has_lantern", () -> AttachmentType.builder(() -> false)
                     .build()

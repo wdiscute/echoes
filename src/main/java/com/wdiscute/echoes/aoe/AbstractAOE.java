@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.utils.Utils;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -41,6 +44,9 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
     }
 
     public abstract List<Entity> getEntitiesInAOE(AOEEntity entity);
+
+    //random horizontal point inside the aoe, at the aoe's height
+    public abstract Vec3 getRandomPointInAOE(AOEEntity entity, RandomSource random);
 
     public abstract Codec<T> getCodec();
 
@@ -109,6 +115,27 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
     {
         float fade = Mth.clamp((tickCount - duration - getLinger() + partial) / FADE_TICKS, 0f, 1f);
         return (int) (255 * (1f - fade));
+    }
+
+    //scatters particles over the whole aoe area, server side
+    public void spawnParticlesInAOE(AOEEntity aoeEntity, ParticleOptions particle, int count, double speed)
+    {
+        if (!(aoeEntity.level() instanceof ServerLevel sl)) return;
+
+        for (int i = 0; i < count; i++)
+        {
+            Vec3 point = getRandomPointInAOE(aoeEntity, sl.getRandom());
+            sl.sendParticles(particle, point.x(), point.y() + 0.1f, point.z(), 1, 0, 0, 0, speed);
+        }
+    }
+
+    //uniformly random point between inner and outer radius around the aoe
+    public static Vec3 getRandomPointInRing(AOEEntity aoe, float inner, float outer, RandomSource random)
+    {
+        //sqrt so points dont bunch up near the center
+        double radius = Math.sqrt(inner * inner + random.nextDouble() * (outer * outer - inner * inner));
+        double angle = random.nextDouble() * 2.0 * Math.PI;
+        return aoe.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
     }
 
     //entities horizontally between inner and outer radius of the aoe, 2 blocks up and down

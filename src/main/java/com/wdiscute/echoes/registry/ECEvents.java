@@ -3,6 +3,9 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.damage.Lacerate;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
@@ -106,47 +109,6 @@ public class ECEvents
     }
 
     @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent.Pre event)
-    {
-        if (!event.getEntity().level().dimension().equals(Echoes.TIMELESS)) return;
-
-        LivingEntity entityDamaged = event.getEntity();
-        Entity damager = event.getSource().getEntity();
-
-        //decrease damage based on soul hearts
-        if (entityDamaged instanceof Player player)
-        {
-            event.setNewDamage(event.getNewDamage() - TimelessHearts.getAbsorbedDamage(player, (int) event.getNewDamage()));
-
-            ItemStack weaponItem = event.getSource().getWeaponItem() == null ? ItemStack.EMPTY : event.getSource().getWeaponItem();
-
-            List<PerkInstance> perks = Perk.getActivePerks(player, weaponItem);
-
-            for (PerkInstance perk : perks)
-            {
-                float reduceDamage = perk.perk().reduceDamage(player, perk);
-                float newDamage = Math.max(0, event.getNewDamage() - reduceDamage);
-                event.setNewDamage(newDamage);
-            }
-        }
-
-
-        //trigger perks
-        if (damager instanceof Player player)
-        {
-            ItemStack weaponItem = event.getSource().getWeaponItem() == null ? ItemStack.EMPTY : event.getSource().getWeaponItem();
-
-            List<PerkInstance> perks = Perk.getActivePerks(player, weaponItem);
-
-            for (PerkInstance perk : perks)
-            {
-                float damageToAdd = perk.perk().addDamage(player, weaponItem, entityDamaged, perk);
-                event.setNewDamage(event.getNewDamage() + damageToAdd * player.getAttackStrengthScale(0));
-            }
-        }
-    }
-
-    @SubscribeEvent
     public static void addCommand(RegisterCommandsEvent event)
     {
         ECCommands.register(event.getDispatcher(), event.getBuildContext());
@@ -191,28 +153,39 @@ public class ECEvents
             TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), entityKilled.blockPosition());
             if (closest != null)
                 closest.addLoot(sl, killer instanceof Player killerPlayer ? killerPlayer : null, entityKilled);
+
+            //lacerate stacks explode and get claimed by the killer's weapons
+            Lacerate.onDeath(entityKilled, killer instanceof Player killerPlayer ? killerPlayer : null);
         }
 
+        //hit that killed it, if it was echo damage
+        EchoDamage killingBlow = EchoDamage.current();
+        if (killingBlow != null && killingBlow.target != entityKilled)
+            killingBlow = null;
+
         Player player = sl.getNearestPlayer(entityKilled, 1000);
-        ItemStack weapon = ItemStack.EMPTY;
         List<PerkInstance> perks;
 
         //if player that killed can be obtained from event
         if (killer instanceof Player playerKiller)
-        {
             player = playerKiller;
-            weapon = event.getSource().getWeaponItem() == null ? ItemStack.EMPTY : event.getSource().getWeaponItem();
+
+        //kills that weren't a player's hit still credit the closest player, with an empty hit
+        if (player != null && (killingBlow == null || killingBlow.getPlayer() != player))
+        {
+            killingBlow = new EchoDamage(player, null, ItemStack.EMPTY);
+            killingBlow.target = entityKilled;
         }
 
         //get perks to trigger
         if (player == null)
             perks = List.of();
         else
-            perks = Perk.getActivePerks(player, weapon);
+            perks = Perk.getActivePerks(player, killingBlow.weapon);
 
         //trigger perks
         for (PerkInstance perk : perks)
-            perk.perk().onEntityKilled(player, weapon, entityKilled, perk);
+            perk.perk().onEntityKilled(killingBlow, perk);
 
         //spawn souls
         if (player != null)
@@ -299,6 +272,9 @@ public class ECEvents
         event.dataPackRegistry(
                 Echoes.BLACKSMITH_TRADE_KEY, BlacksmithTrade.CODEC, BlacksmithTrade.CODEC,
                 builder -> builder.maxId(1024));
+
+        event.dataPackRegistry(
+                Echoes.DAMAGE_TYPE_KEY, EchoDamageType.CODEC, EchoDamageType.CODEC);
     }
 
     @SubscribeEvent

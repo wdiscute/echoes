@@ -1,6 +1,10 @@
 package com.wdiscute.echoes.entity.enemy.sculked;
 
 import com.wdiscute.echoes.SculkAura;
+import com.wdiscute.echoes.damage.EchoAttacker;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.registry.ECDamageTypes;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -10,8 +14,14 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 
-public class SculkedEntity extends Zombie implements SculkAura
+public class SculkedEntity extends Zombie implements SculkAura, EchoAttacker
 {
+    @Override
+    public ResourceKey<EchoDamageType> getMeleeDamageType()
+    {
+        return ECDamageTypes.SCULK;
+    }
+
     public SculkedEntity(EntityType<? extends Zombie> type, Level level)
     {
         super(type, level);

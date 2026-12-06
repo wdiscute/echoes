@@ -1,5 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
@@ -20,12 +22,15 @@ import java.util.List;
 public class ExtraDamageConsumesHealthPerk extends SimplePerk
 {
     @Override
-    public float addDamage(@NotNull Player player, @NotNull ItemStack weapon, @NotNull Entity entity, PerkInstance instance)
+    public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
         float damageToAdd = instance.getDamage();
         float healthToConsume = instance.getCost();
 
-        player.hurt(player.damageSources().magic(), healthToConsume);
+        //health cost goes straight through, it can't be reduced
+        Player player = damage.getPlayer();
+        if (player != null)
+            player.hurt(player.damageSources().source(ECDamageTypes.ECHO_NO_KNOCKBACK), healthToConsume);
 
         return damageToAdd;
     }
@@ -48,7 +53,7 @@ public class ExtraDamageConsumesHealthPerk extends SimplePerk
         List<MutableComponent> list = new ArrayList<>();
 
         list.add(Component.literal("A price to pay").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Spend %s health for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
+        list.add(line("Spend %s health for ", num(instance, Perk.COST)).append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage")));
 
         return list;
     }

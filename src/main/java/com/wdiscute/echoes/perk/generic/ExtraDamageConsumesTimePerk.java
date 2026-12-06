@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.perk.generic;
 
+import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
@@ -20,8 +21,11 @@ import java.util.List;
 public class ExtraDamageConsumesTimePerk extends SimplePerk
 {
     @Override
-    public float addDamage(@NotNull Player player, @NotNull ItemStack weapon, @NotNull Entity entity, PerkInstance instance)
+    public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
+        Player player = damage.getPlayer();
+        if (player == null) return 0;
+
         TimelessInstance closest = TimelessManager.getClosest(player.level().getServer(), player.blockPosition());
         if(closest != null && closest.timeToExit != Long.MAX_VALUE && player.level() instanceof ServerLevel sl)
         {

@@ -1,0 +1,126 @@
+{
+  "entries": [
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0,
+                "damage": 4.0
+              },
+              "perk": "echoes:queens_requiem"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:queens_requiem"
+      },
+      "rarity": "common"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0,
+                "damage": 5.0
+              },
+              "perk": "echoes:queens_requiem"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:queens_requiem"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0,
+                "damage": 6.0
+              },
+              "perk": "echoes:queens_requiem"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:queens_requiem"
+      },
+      "rarity": "rare"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0,
+                "damage": 7.0
+              },
+              "perk": "echoes:queens_requiem"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:queens_requiem"
+      },
+      "rarity": "epic"
+    },
+    {
+      "cost": [
+        {
+          "identifier": "minecraft:diamond"
+        }
+      ],
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0,
+                "damage": 8.0
+              },
+              "perk": "echoes:queens_requiem"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:queens_requiem"
+      },
+      "rarity": "legendary"
+    }
+  ],
+  "has_upgrades": true,
+  "weight": 20
+}

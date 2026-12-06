@@ -1,13 +1,15 @@
 package com.wdiscute.echoes.perk.generic;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.registry.ECDamageTypes;
+import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +18,13 @@ import java.util.List;
 public class ExtraSculkDamagePerk extends SimplePerk
 {
     @Override
-    public float addDamage(@NotNull Player player, @NotNull ItemStack weapon, @NotNull Entity entity, PerkInstance instance)
+    public ResourceKey<EchoDamageType> getDamageType(ItemStack weapon, PerkInstance instance)
+    {
+        return ECDamageTypes.SCULK;
+    }
+
+    @Override
+    public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
         return instance.getDamage();
     }

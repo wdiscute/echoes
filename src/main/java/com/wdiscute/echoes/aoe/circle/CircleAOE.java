@@ -8,6 +8,7 @@ import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -62,6 +63,12 @@ public class CircleAOE extends AbstractAOE<CircleAOE>
     public List<Entity> getEntitiesInAOE(AOEEntity aoe)
     {
         return getEntitiesInRing(aoe, 0, size);
+    }
+
+    @Override
+    public Vec3 getRandomPointInAOE(AOEEntity aoe, RandomSource random)
+    {
+        return getRandomPointInRing(aoe, 0, size, random);
     }
 
     public static final ResourceLocation ID = Echoes.rl("circle");

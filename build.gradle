@@ -109,6 +109,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
     runtimeOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
 
+    //jade (mob hp while testing)
+    runtimeOnly "maven.modrinth:jade:15.10.6+neoforge"
+
     //curios (check modifiers in curio slots)
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"

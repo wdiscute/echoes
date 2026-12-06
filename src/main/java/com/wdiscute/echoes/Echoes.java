@@ -2,6 +2,7 @@ package com.wdiscute.echoes;
 
 import com.mojang.logging.LogUtils;
 import com.wdiscute.echoes.anomaly.Anomaly;
+import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.swappers.Swapper;
@@ -70,6 +71,9 @@ public class Echoes
     public static final ResourceKey<Registry<BlacksmithTrade>> BLACKSMITH_TRADE_KEY =
             ResourceKey.createRegistryKey(Echoes.rl("blacksmith_trade"));
 
+    public static final ResourceKey<Registry<EchoDamageType>> DAMAGE_TYPE_KEY =
+            ResourceKey.createRegistryKey(Echoes.rl("damage_type"));
+
     public static ResourceLocation rl(String path)
     {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
@@ -94,7 +98,8 @@ public class Echoes
         ECInventorySwappers.register(modEventBus);
         ECRestrictions.register(modEventBus);
 
-        TimelessInstance.RingCache.init(128);
+        //rings only start at radius 30 and shrink, bigger radii are built lazily if ever needed
+        TimelessInstance.RingCache.init(30);
         TimelessInstance.SphereCache.init(30);
         TimelessProcessor.addDefaultProcessors();
 

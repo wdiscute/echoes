@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.SimplePerk;
@@ -21,12 +22,15 @@ import java.util.List;
 public class ExtraTicksPerKillPerk extends SimplePerk
 {
     @Override
-    public void onEntityKilled(@NotNull Player killer, @NotNull ItemStack weapon, @NotNull Entity entityKilled, PerkInstance instance)
+    public void onEntityKilled(@NotNull EchoDamage killingBlow, PerkInstance instance)
     {
+        Player killer = killingBlow.getPlayer();
+        if (killer == null) return;
+
         TimelessInstance closest = TimelessManager.getClosest(killer.level().getServer(), killer.blockPosition());
         if(closest != null && closest.timeToExit != Long.MAX_VALUE && killer.level() instanceof ServerLevel sl)
             closest.setTime(sl, closest.timeToExit + (long) instance.getValue());
-        super.onEntityKilled(killer, weapon, entityKilled, instance);
+        super.onEntityKilled(killingBlow, instance);
     }
 
     @Override

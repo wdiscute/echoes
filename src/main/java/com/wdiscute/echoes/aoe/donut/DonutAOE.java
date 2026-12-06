@@ -8,7 +8,9 @@ import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -58,6 +60,12 @@ public class DonutAOE extends AbstractAOE<DonutAOE>
     public List<Entity> getEntitiesInAOE(AOEEntity aoe)
     {
         return getEntitiesInRing(aoe, inner, inner + size);
+    }
+
+    @Override
+    public Vec3 getRandomPointInAOE(AOEEntity aoe, RandomSource random)
+    {
+        return getRandomPointInRing(aoe, inner, inner + size, random);
     }
 
     public static final ResourceLocation ID = Echoes.rl("donut");

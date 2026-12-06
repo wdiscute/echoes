@@ -18,6 +18,12 @@
                 "value": 0.2
               },
               "perk": "echoes:flat_reduce_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 2.0
+              },
+              "perk": "echoes:percent_prisma_damage"
             }
           ],
           "echoes:rarity": "common"
@@ -45,6 +51,12 @@
                 "value": 0.4
               },
               "perk": "echoes:flat_reduce_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 4.0
+              },
+              "perk": "echoes:percent_prisma_damage"
             }
           ],
           "echoes:rarity": "uncommon"
@@ -72,6 +84,12 @@
                 "value": 0.6
               },
               "perk": "echoes:flat_reduce_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 6.0
+              },
+              "perk": "echoes:percent_prisma_damage"
             }
           ],
           "echoes:rarity": "rare"
@@ -99,6 +117,12 @@
                 "value": 0.8
               },
               "perk": "echoes:flat_reduce_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 8.0
+              },
+              "perk": "echoes:percent_prisma_damage"
             }
           ],
           "echoes:rarity": "epic"
@@ -126,6 +150,12 @@
                 "value": 1.0
               },
               "perk": "echoes:flat_reduce_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 10.0
+              },
+              "perk": "echoes:percent_prisma_damage"
             }
           ],
           "echoes:rarity": "legendary"

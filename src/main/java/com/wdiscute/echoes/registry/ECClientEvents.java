@@ -3,6 +3,10 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
+import com.wdiscute.echoes.damage.LacerateRenderer;
+import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltRenderer;
+import com.wdiscute.echoes.item.requiem.RequiemItemRenderer;
+import com.wdiscute.echoes.item.requiem.RequiemModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import com.wdiscute.echoes.blocks.casket.CasketModel;
 import com.wdiscute.echoes.blocks.casket.CasketRenderer;
@@ -152,6 +156,7 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SOUL.get(), SoulRenderer::new);
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
+        EntityRenderers.register(ECEntities.REQUIEM_BOLT.get(), RequiemBoltRenderer::new);
         EntityRenderers.register(ECEntities.AOE.get(), AOEEntityRenderer::new);
         EntityRenderers.register(ECEntities.TOTEM.get(), TotemRenderer::new);
         EntityRenderers.register(ECEntities.TIMELESS_PORTAL.get(), TimelessPortalRenderer::new);
@@ -196,6 +201,16 @@ public class ECClientEvents
 
         //blocks
         event.registerLayerDefinition(CasketModel.LAYER_LOCATION, CasketModel::createBodyLayer);
+
+        //items
+        event.registerLayerDefinition(RequiemModel.LAYER_LOCATION, RequiemModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event)
+    {
+        //lacerate stacks circling the entity
+        LacerateRenderer.render(event.getEntity(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource());
     }
 
     @SubscribeEvent
@@ -210,6 +225,16 @@ public class ECClientEvents
                 return casketItemRenderer;
             }
         }, ECBlocks.CASKET.asItem());
+
+        RequiemItemRenderer requiemItemRenderer = new RequiemItemRenderer();
+        event.registerItem(new IClientItemExtensions()
+        {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer()
+            {
+                return requiemItemRenderer;
+            }
+        }, ECItems.QUEENS_REQUIEM.get());
     }
 
     @SubscribeEvent

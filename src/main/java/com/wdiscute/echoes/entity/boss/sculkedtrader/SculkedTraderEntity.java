@@ -1,6 +1,12 @@
 package com.wdiscute.echoes.entity.boss.sculkedtrader;
 
 import com.wdiscute.echoes.aoe.donut.DonutAOE;
+import com.wdiscute.echoes.damage.EchoAttacker;
+import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.registry.ECDamageTypes;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
 import com.wdiscute.echoes.aoe.circle.CircleAOE;
 import com.wdiscute.echoes.entity.boss.AttackHandler;
 import com.wdiscute.utils.Utils;
@@ -15,7 +21,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class SculkedTraderEntity extends Mob implements Enemy
+public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker
 {
     public static final AttackHandler.Attack SPIN =
             new AttackHandler.Attack((byte) 167, 100, 4,
@@ -30,12 +36,14 @@ public class SculkedTraderEntity extends Mob implements Enemy
                                 sl.sendParticles(ParticleTypes.SWEEP_ATTACK, position.x(), position.y() + 1f, position.z(),
                                         20, 3, 0.3f, 3, 0);
 
+                            donut.spawnParticlesInAOE(aoe2, ParticleTypes.SOUL, 60, 0.02);
+
                             level.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
                                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE);
 
                             for (Entity entity : list)
-                                if (!(entity instanceof SculkedTraderEntity))
-                                    entity.hurt(entity.damageSources().mobAttack(mob), 6);
+                                if (!(entity instanceof SculkedTraderEntity) && entity instanceof LivingEntity living)
+                                    new EchoDamage(mob, mob, ItemStack.EMPTY).add(ECDamageTypes.SCULK, 6).apply(living);
                         };
                         donut.spawn(level);
 
@@ -54,12 +62,14 @@ public class SculkedTraderEntity extends Mob implements Enemy
                         sl.sendParticles(ParticleTypes.EXPLOSION, position.x(), position.y() + 1f, position.z(),
                                 8, 2.5, 0.7f, 1, 0);
 
+                    circle.spawnParticlesInAOE(aoe2, ParticleTypes.SOUL, 30, 0.02);
+
                     level.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
                             SoundEvents.STONE_BREAK, SoundSource.HOSTILE);
 
                     for (Entity entity : list)
-                        if (!(entity instanceof SculkedTraderEntity))
-                            entity.hurt(entity.damageSources().mobAttack(mob), 6);
+                        if (!(entity instanceof SculkedTraderEntity) && entity instanceof LivingEntity living)
+                            new EchoDamage(mob, mob, ItemStack.EMPTY).add(ECDamageTypes.SCULK, 6).apply(living);
                 };
                 circle.spawn(level);
 
@@ -105,6 +115,12 @@ public class SculkedTraderEntity extends Mob implements Enemy
     public SculkedTraderEntity(EntityType<? extends Mob> type, Level level)
     {
         super(type, level);
+    }
+
+    @Override
+    public ResourceKey<EchoDamageType> getMeleeDamageType()
+    {
+        return ECDamageTypes.SCULK;
     }
 
     @Override

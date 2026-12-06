@@ -34,6 +34,11 @@ public class ECDataGenerators
         //blacksmith entries
         event.createProvider(DGECBlacksmithTradesProvider::new);
 
+        //damage types, the tags need the lookup with the new vanilla damage types in it
+        DGECDamageTypesProvider damageTypes = new DGECDamageTypesProvider(output, lookupProvider);
+        gen.addProvider(event.includeServer(), damageTypes);
+        gen.addProvider(event.includeServer(), new DGECDamageTypeTagsProvider(output, damageTypes.getRegistryProvider(), existingFileHelper));
+
         //block models
         gen.addProvider(event.includeServer(), new ECDGBlockModelProvider(output, existingFileHelper));
 

@@ -1,6 +1,10 @@
 package com.wdiscute.echoes.perk;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.damage.LacerateConsume;
+import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.timeless.TimelessInstance;
@@ -8,7 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +46,7 @@ public abstract class Perk
         //add all perks from armor
         perks.addAll(player.getItemBySlot(EquipmentSlot.FEET).getOrDefault(ECDataComponents.PERKS, List.of()));
         perks.addAll(player.getItemBySlot(EquipmentSlot.LEGS).getOrDefault(ECDataComponents.PERKS, List.of()));
-        perks.addAll(player.getItemBySlot(EquipmentSlot.BODY).getOrDefault(ECDataComponents.PERKS, List.of()));
+        perks.addAll(player.getItemBySlot(EquipmentSlot.CHEST).getOrDefault(ECDataComponents.PERKS, List.of()));
         perks.addAll(player.getItemBySlot(EquipmentSlot.HEAD).getOrDefault(ECDataComponents.PERKS, List.of()));
 
         //todo add off-hand item??? probably not
@@ -77,14 +81,44 @@ public abstract class Perk
         return line;
     }
 
-    public void onEntityKilled(@NotNull Player killer, @NotNull ItemStack weapon, @NotNull Entity entityKilled, PerkInstance value)
+    //tooltip line for damage of this perk's type, e.g. "+4 Sculk damage"
+    public MutableComponent damageLine(ItemStack stack, PerkInstance instance, String value, String suffix)
+    {
+        return Component.empty()
+                .append(Component.literal(value).withStyle(ChatFormatting.WHITE))
+                .append(" ")
+                .append(EchoDamageType.name(getDamageType(stack, instance)))
+                .append(suffix);
+    }
+
+    //type of the damage this perk deals or adds
+    public ResourceKey<EchoDamageType> getDamageType(ItemStack weapon, PerkInstance instance)
+    {
+        return ECDamageTypes.PHYSICAL;
+    }
+
+    //killingBlow is the hit that killed, or an empty one from the closest player when it wasn't a player
+    public void onEntityKilled(@NotNull EchoDamage killingBlow, PerkInstance instance)
     {
 
     }
 
-    public float addDamage(@NotNull Player player, @NotNull ItemStack weapon, @NotNull Entity entity, PerkInstance value)
+    //damage added to the attacker's hits, of this perk's damage type
+    public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
         return 0;
+    }
+
+    //multiplies the attacker's damage, runs after every perk added its flat damage
+    public void boostDamage(@NotNull EchoDamage damage, PerkInstance instance)
+    {
+
+    }
+
+    //runs after damage is calculated and right before it's applied
+    public void onHit(@NotNull EchoDamage damage, PerkInstance instance)
+    {
+
     }
 
     public float addFlatSouls(Player player, ItemStack weapon, @Nullable LivingEntity entityKilled, PerkInstance instance, float currentSouls)
@@ -107,9 +141,21 @@ public abstract class Perk
         return 0;
     }
 
-    public float reduceDamage(Player player, PerkInstance instance)
+    //reduce damage the player takes, see EchoDamage#reduce
+    public void reduceDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
-        return 0;
+
+    }
+
+    //weapons with a perk that reacts get a chance to claim lacerate stacks consumed by their holder's kill
+    public boolean reactsToLacerate()
+    {
+        return false;
+    }
+
+    public void onLacerateConsumed(LacerateConsume consume, PerkInstance instance)
+    {
+
     }
 
     public void onNewInstanceEntered(ServerPlayer player, PerkInstance instance, TimelessInstance timelessInstance)

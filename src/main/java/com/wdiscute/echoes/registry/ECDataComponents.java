@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -43,6 +44,13 @@ public interface ECDataComponents
 
     DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> IS_PRISMA_BLADE = register(
             "is_prisma_blade", builder -> builder.persistent(Codec.BOOL));
+
+    //queen's requiem charges, and the game time the charge currently refilling started at
+    DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGES = register(
+            "charges", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    DeferredHolder<DataComponentType<?>, DataComponentType<Long>> RECHARGE_START = register(
+            "recharge_start", builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
     private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String name,
                                                                                            UnaryOperator<DataComponentType.Builder<T>> builderOperator)

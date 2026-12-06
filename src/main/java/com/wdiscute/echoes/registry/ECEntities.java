@@ -14,6 +14,7 @@ import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulEntity;
+import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -119,6 +120,10 @@ public interface ECEntities
     {
         ENTITY_TYPES.register(eventBus);
     }
+
+    DeferredHolder<EntityType<?>, EntityType<RequiemBoltEntity>> REQUIEM_BOLT =
+            register("requiem_bolt", RequiemBoltEntity::new, MobCategory.MISC,
+                    b -> b.sized(0.25f, 0.25f).noSave().noSummon().clientTrackingRange(8).updateInterval(1));
 
     static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(String name, EntityType.EntityFactory<T> factory,
                                                                                     MobCategory category, UnaryOperator<EntityType.Builder<T>> provider)
