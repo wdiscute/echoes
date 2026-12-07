@@ -33,6 +33,12 @@ public class DepthRestriction extends Restriction
         this.max = max;
     }
 
+    public DepthRestriction(int min)
+    {
+        this.min = min;
+        this.max = Integer.MAX_VALUE;
+    }
+
     @Override
     public int adjustWeight(int currentChance, @Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {

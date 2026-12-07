@@ -1,7 +1,7 @@
 package com.wdiscute.echoes.datagen;
 
+import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.Rarity;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.unique.EchoBladePerk;
 import com.wdiscute.echoes.registry.*;
@@ -9,7 +9,10 @@ import com.wdiscute.echoes.timeless.TimelessEnemyEntry;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessLootEntry;
 import com.wdiscute.echoes.restrictions.DepthRestriction;
+import com.wdiscute.echoes.restrictions.KilledEntityRestriction;
+import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.datagen.DataEntryProvider;
@@ -81,7 +84,7 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.GROUND_MELEE_ENEMIES,
                         List.of(
                                 new TimelessEnemyEntry(ECEntities.SCULKED.getId(),
-                                        10, 1.3f, 0.5f, 1, List.of())
+                                        10, 10f, 5f, 1, List.of())
 
 
                         )
@@ -92,7 +95,7 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.GROUND_RANGED_ENEMIES,
                         List.of(
                                 new TimelessEnemyEntry(ECEntities.HOLLOWED.getId(),
-                                        10, 1.3f, 0.5f, 1, List.of())
+                                        10, 10f, 5f, 1, List.of())
 
 
                         )
@@ -100,17 +103,43 @@ public class ECDGDataEntriesProvider
         );
 
         gen.addProvider(true,
+                new DataEntryProvider.MultiEntry<>(output, ECDataEntries.FLYING_ENEMIES,
+                        List.of(
+                                new TimelessEnemyEntry(ECEntities.WATCHER.getId(),
+                                        10, 10f, 5f, 1, List.of())
+
+
+                        )
+                )
+        );
+
+        KilledEntityRestriction killedBySculkRestriction = new KilledEntityRestriction(new EntryOrTag.Tag<>(ECTags.SCULK_ENEMIES));
+        KilledEntityRestriction killedByPrismaRestriction = new KilledEntityRestriction(new EntryOrTag.Tag<>(ECTags.PRISMA_ENEMIES));
+        gen.addProvider(true,
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.TIMELESS_LOOT,
                         List.of(
-                                new TimelessLootEntry(new MaybeStack(Items.DIAMOND), Rarity.LEGENDARY, 2),
-                                new TimelessLootEntry(new MaybeStack(Items.EMERALD), Rarity.EPIC, 2),
-                                new TimelessLootEntry(new MaybeStack(Items.ECHO_SHARD), Rarity.EPIC, 2),
-                                new TimelessLootEntry(new MaybeStack(Items.GOLD_INGOT), Rarity.RARE, 10),
-                                new TimelessLootEntry(new MaybeStack(Items.IRON_INGOT), Rarity.UNCOMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(Items.COPPER_INGOT), Rarity.UNCOMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(Items.LAPIS_LAZULI), Rarity.COMMON, 15),
-                                new TimelessLootEntry(new MaybeStack(Items.REDSTONE, 3), Rarity.COMMON, 15),
-                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), Rarity.COMMON, 20)
+                                new TimelessLootEntry(new MaybeStack(Items.DIAMOND), 2, 1f, new DepthRestriction(5)),
+                                new TimelessLootEntry(new MaybeStack(Items.EMERALD), 2, 1f, new DepthRestriction(4)),
+                                new TimelessLootEntry(new MaybeStack(Items.ECHO_SHARD), 2, 1f),
+                                new TimelessLootEntry(new MaybeStack(Items.GOLD_INGOT), 10, 1f),
+                                new TimelessLootEntry(new MaybeStack(Items.IRON_INGOT), 10, 1f),
+                                new TimelessLootEntry(new MaybeStack(Items.COPPER_INGOT), 10, 1f),
+                                new TimelessLootEntry(new MaybeStack(Items.LAPIS_LAZULI), 15, 1f),
+                                new TimelessLootEntry(new MaybeStack(Items.REDSTONE, 3), 15, 1f),
+
+                                //sculk, only from sculk enemies
+                                new TimelessLootEntry(new MaybeStack(ECItems.SCULK_SPAWN), 10, 0.5f, killedBySculkRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.HOLLOWED_SPINE), 10, killedBySculkRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.SCULKED_TEETH), 10, killedBySculkRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.ECHOING_MARROW), 10, killedBySculkRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.ROT_BRAIN), 3, killedBySculkRestriction),
+
+                                //prisma, only from prisma enemies
+                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), 20, 0.5f, killedByPrismaRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LATTICE), 10, killedByPrismaRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_SHARD), 10, killedByPrismaRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.CRYSTAL_CORE), 10, killedByPrismaRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_DIE), 3, killedByPrismaRestriction)
                         )
                 )
         );
@@ -121,23 +150,23 @@ public class ECDGDataEntriesProvider
                         List.of(
                                 new TimelessLootEntry(new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.POTION), 1,
                                         DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS,
-                                                new PotionContents(Potions.HEALING)).build()), Rarity.COMMON, 20),
+                                                new PotionContents(Potions.HEALING)).build()), 20, 0f),
 
-                                new TimelessLootEntry(new MaybeStack(ECItems.SCULK_SPAWN), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.HOLLOWED_SPINE), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.SCULKED_TEETH), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.ECHOING_MARROW), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.ROT_BRAIN), Rarity.COMMON, 50),
-
-
-                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.LATTICE), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_SHARD), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.CRYSTAL_CORE), Rarity.COMMON, 10),
-                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_DIE), Rarity.COMMON, 50),
+                                new TimelessLootEntry(new MaybeStack(ECItems.SCULK_SPAWN), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.HOLLOWED_SPINE), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.SCULKED_TEETH), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.ECHOING_MARROW), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.ROT_BRAIN), 50, 0f),
 
 
-                                new TimelessLootEntry(new MaybeStack(ECItems.SOUL), Rarity.COMMON, 2000)
+                                new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LATTICE), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_SHARD), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.CRYSTAL_CORE), 10, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECItems.LUCENT_DIE), 50, 0f),
+
+
+                                new TimelessLootEntry(new MaybeStack(ECItems.SOUL), 2000, 0f)
                         )
                 )
         );

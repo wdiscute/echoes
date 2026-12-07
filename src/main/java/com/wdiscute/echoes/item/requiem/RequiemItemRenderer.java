@@ -101,7 +101,9 @@ public class RequiemItemRenderer extends BlockEntityWithoutLevelRenderer
             if (i < charges)
             {
                 poseStack.scale(-OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE);
-                model.cube.render(poseStack, buffer.getBuffer(RenderType.eyes(RequiemModel.TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, OUTLINE_COLOR);
+                //flipped normals so the back faces are lit like front faces
+                poseStack.last().normal().scale(-1);
+                model.cube.render(poseStack, buffer.getBuffer(RenderType.entityCutout(RequiemModel.TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, OUTLINE_COLOR);
             }
 
             poseStack.popPose();

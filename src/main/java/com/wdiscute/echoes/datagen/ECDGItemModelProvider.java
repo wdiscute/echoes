@@ -124,6 +124,12 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
 
 
+        //spawn eggs
+        spawnEggItem(ECItems.SCULKED_SPAWN_EGG.get());
+        spawnEggItem(ECItems.HOLLOWED_SPAWN_EGG.get());
+        spawnEggItem(ECItems.SCULKED_TRADER_SPAWN_EGG.get());
+        spawnEggItem(ECItems.WATCHER_SPAWN_EGG.get());
+
         //materials
         //sculk
         simpleItem(ECItems.SCULK_SPAWN.get());

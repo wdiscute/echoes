@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "echoes:sculked_deepslate_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "echoes:sculked_deepslate_stairs"
+  }
+}

@@ -8,6 +8,7 @@ import com.wdiscute.utils.item.BasicItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -119,6 +120,22 @@ public interface ECItems
 
     DeferredItem<Item> QUEENS_HEELS = ITEMS.registerItem("queens_heels",
             (p) -> new BasicEquipableItem(p, ECArmorMaterials.QUEEN_MATERIAL, ArmorItem.Type.BOOTS, EquipmentSlot.FEET));
+
+    //
+    //spawn eggs
+    //
+
+    //sculk
+    DeferredItem<Item> SCULKED_SPAWN_EGG = ITEMS.registerItem("sculked_spawn_egg",
+            (p) -> new DeferredSpawnEggItem(ECEntities.SCULKED, 0x0B3B3F, 0x29DFEB, p));
+    DeferredItem<Item> HOLLOWED_SPAWN_EGG = ITEMS.registerItem("hollowed_spawn_egg",
+            (p) -> new DeferredSpawnEggItem(ECEntities.HOLLOWED, 0x0B3B3F, 0x8FF3F7, p));
+    DeferredItem<Item> SCULKED_TRADER_SPAWN_EGG = ITEMS.registerItem("sculked_trader_spawn_egg",
+            (p) -> new DeferredSpawnEggItem(ECEntities.SCULKED_TRADER, 0x051F22, 0x29DFEB, p));
+
+    //prisma
+    DeferredItem<Item> WATCHER_SPAWN_EGG = ITEMS.registerItem("watcher_spawn_egg",
+            (p) -> new DeferredSpawnEggItem(ECEntities.WATCHER, 0x6A3DB8, 0xFF7BEF, p));
 
     static void register(IEventBus modEventBus)
     {

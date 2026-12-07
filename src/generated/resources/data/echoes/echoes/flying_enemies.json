@@ -1,0 +1,11 @@
+{
+  "add": [
+    {
+      "damage_increase_per_depth": 5.0,
+      "health_increase_per_depth": 10.0,
+      "id": "echoes:watcher",
+      "loot_rolls": 1.0,
+      "weight": 10
+    }
+  ]
+}

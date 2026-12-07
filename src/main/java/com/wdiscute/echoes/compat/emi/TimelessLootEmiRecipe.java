@@ -79,9 +79,9 @@ public class TimelessLootEmiRecipe implements EmiRecipe
     {
         widgets.addSlot(output, 0, 0).recipeContext(this);
 
-        //rarity and weight next to the slot
-        widgets.addText(Component.translatable(entry.rarity().toTranslationKeySimple()), 22, 1, LootLayout.TEXT_COLOR, false);
-        widgets.addText(Component.translatable("echoes.jei.weight", entry.weight()), 22, 11, LootLayout.SUBTLE_COLOR, false);
+        //weight and timeless chance next to the slot
+        widgets.addText(Component.translatable("echoes.jei.weight", entry.weight()), 22, 1, LootLayout.TEXT_COLOR, false);
+        widgets.addText(Component.translatable("echoes.jei.timeless_chance", Math.round(entry.timelessChance() * 100)), 22, 11, LootLayout.SUBTLE_COLOR, false);
 
         if (restrictionLines.isEmpty())
         {

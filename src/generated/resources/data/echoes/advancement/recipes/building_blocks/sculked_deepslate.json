@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sculk_spawn": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:sculk_spawn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:sculked_deepslate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sculk_spawn"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:sculked_deepslate"
+    ]
+  }
+}

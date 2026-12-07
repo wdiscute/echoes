@@ -81,6 +81,23 @@ public interface ECCreativeModeTabs
         );
 
         FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("spawn_eggs"))
+                        .setBannerColor(0xff344545)
+
+                        .add(ECItems.SCULKED_SPAWN_EGG)
+                        .add(ECItems.HOLLOWED_SPAWN_EGG)
+                        .add(ECItems.SCULKED_TRADER_SPAWN_EGG)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+
+                        .add(ECItems.WATCHER_SPAWN_EGG)
+        );
+
+        FancyTabSections.addSection(echoes,
                 new SectionColored(Echoes.rl("sculk"))
                         .setBannerColor(0xff344545)
 

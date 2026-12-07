@@ -56,6 +56,9 @@ public class ECDataGenerators
         ItemTagsProvider itp = new DGECItemTagsProvider(output, lookupProvider, btp.contentsGetter(), existingFileHelper);
         gen.addProvider(event.includeServer(), itp);
 
+        //entity tags
+        gen.addProvider(event.includeServer(), new DGECEntityTypeTagsProvider(output, lookupProvider, existingFileHelper));
+
         //loot table
         gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),
                 List.of(

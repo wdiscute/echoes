@@ -6,6 +6,7 @@ import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseEntity;
 import com.wdiscute.echoes.entity.enemy.hollowed.HollowedEntity;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
+import com.wdiscute.echoes.entity.enemy.watcher.WatcherEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
@@ -113,6 +114,14 @@ public interface ECEntities
                             .eyeHeight(1.74F)
                             .ridingOffset(-0.7F)
                             .clientTrackingRange(8)
+            );
+
+    DeferredHolder<EntityType<?>, EntityType<WatcherEntity>> WATCHER =
+            register("watcher", WatcherEntity::new, MobCategory.MONSTER,
+                    b -> b
+                            .sized(1F, 1F)
+                            .eyeHeight(0.5F)
+                            .clientTrackingRange(10)
             );
 
 

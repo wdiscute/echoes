@@ -9,6 +9,7 @@ import com.wdiscute.echoes.damage.Lacerate;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
+import com.wdiscute.echoes.entity.enemy.watcher.WatcherEntity;
 import com.wdiscute.echoes.entity.misc.soul.SoulEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
@@ -42,6 +43,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -112,6 +114,16 @@ public class ECEvents
     public static void addCommand(RegisterCommandsEvent event)
     {
         ECCommands.register(event.getDispatcher(), event.getBuildContext());
+    }
+
+    @SubscribeEvent
+    public static void onLivingDrops(LivingDropsEvent event)
+    {
+        if (event.getEntity() instanceof Player) return;
+
+        //mobs in the timeless only drop timeless loot, not their loot tables
+        if (event.getEntity().level().dimension().equals(Echoes.TIMELESS))
+            event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -226,6 +238,7 @@ public class ECEvents
         //enemies
         event.put(ECEntities.SCULKED.get(), SculkedEntity.createAttributes().build());
         event.put(ECEntities.HOLLOWED.get(), AbstractSkeleton.createAttributes().build());
+        event.put(ECEntities.WATCHER.get(), WatcherEntity.createAttributes().build());
     }
 
     @SubscribeEvent

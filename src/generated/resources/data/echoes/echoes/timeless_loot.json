@@ -1,68 +1,195 @@
 {
   "add": [
     {
-      "rarity": "legendary",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 5
+        }
+      ],
       "stack": {
         "identifier": "minecraft:diamond"
       },
+      "timeless_chance": 1.0,
       "weight": 2
     },
     {
-      "rarity": "epic",
+      "restrictions": [
+        {
+          "type": "echoes:depth",
+          "min": 4
+        }
+      ],
       "stack": {
         "identifier": "minecraft:emerald"
       },
+      "timeless_chance": 1.0,
       "weight": 2
     },
     {
-      "rarity": "epic",
       "stack": {
         "identifier": "minecraft:echo_shard"
       },
+      "timeless_chance": 1.0,
       "weight": 2
     },
     {
-      "rarity": "rare",
       "stack": {
         "identifier": "minecraft:gold_ingot"
       },
+      "timeless_chance": 1.0,
       "weight": 10
     },
     {
-      "rarity": "uncommon",
       "stack": {
         "identifier": "minecraft:iron_ingot"
       },
+      "timeless_chance": 1.0,
       "weight": 10
     },
     {
-      "rarity": "uncommon",
       "stack": {
         "identifier": "minecraft:copper_ingot"
       },
+      "timeless_chance": 1.0,
       "weight": 10
     },
     {
-      "rarity": "common",
       "stack": {
         "identifier": "minecraft:lapis_lazuli"
       },
+      "timeless_chance": 1.0,
       "weight": 15
     },
     {
-      "rarity": "common",
       "stack": {
         "count": 3,
         "identifier": "minecraft:redstone"
       },
+      "timeless_chance": 1.0,
       "weight": 15
     },
     {
-      "rarity": "common",
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:sculk_spawn"
+      },
+      "timeless_chance": 0.5,
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:hollowed_spine"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:sculked_teeth"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:echoing_marrow"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:rot_brain"
+      },
+      "weight": 3
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:prisma_enemies"
+        }
+      ],
       "stack": {
         "identifier": "echoes:prisma_shard"
       },
+      "timeless_chance": 0.5,
       "weight": 20
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:prisma_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:lattice"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:prisma_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:lucent_shard"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:prisma_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:crystal_core"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
+          "entity": "#echoes:prisma_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:lucent_die"
+      },
+      "weight": 3
     }
   ]
 }

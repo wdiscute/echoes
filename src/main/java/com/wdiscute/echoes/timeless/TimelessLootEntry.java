@@ -2,7 +2,7 @@ package com.wdiscute.echoes.timeless;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECDataEntries;
 import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.utils.MaybeStack;
@@ -17,20 +17,27 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
-public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, List<Restriction> restrictions)
+public record TimelessLootEntry(MaybeStack stack, int weight, float timelessChance, List<Restriction> restrictions)
 {
-    public TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight)
+    public TimelessLootEntry(MaybeStack stack, int weight, float timelessChance, Restriction... restrictions)
     {
-        this(stack, rarity, weight, List.of());
+        this(stack, weight, timelessChance, Arrays.stream(restrictions).toList());
+    }
+
+    public TimelessLootEntry(MaybeStack stack, int weight, Restriction... restrictions)
+    {
+        this(stack, weight, 0, Arrays.stream(restrictions).toList());
     }
 
     public static final Codec<TimelessLootEntry> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     MaybeStack.CODEC.fieldOf("stack").forGetter(TimelessLootEntry::stack),
-                    Rarity.CODEC.fieldOf("rarity").forGetter(TimelessLootEntry::rarity),
                     Codec.INT.fieldOf("weight").forGetter(TimelessLootEntry::weight),
+                    Codec.FLOAT.optionalFieldOf("timeless_chance", 0f).forGetter(TimelessLootEntry::timelessChance),
                     Restriction.CODEC.listOf().optionalFieldOf("restrictions", List.of()).forGetter(TimelessLootEntry::restrictions)
             ).apply(instance, TimelessLootEntry::new)
     );
@@ -38,8 +45,8 @@ public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, Lis
     public static final StreamCodec<RegistryFriendlyByteBuf, TimelessLootEntry> STREAM_CODEC =
             StreamCodec.composite(
                     MaybeStack.STREAM_CODEC, TimelessLootEntry::stack,
-                    Rarity.STREAM_CODEC.cast(), TimelessLootEntry::rarity,
                     ByteBufCodecs.VAR_INT, TimelessLootEntry::weight,
+                    ByteBufCodecs.FLOAT, TimelessLootEntry::timelessChance,
                     ByteBufCodecs.fromCodecWithRegistries(Restriction.CODEC.listOf()), TimelessLootEntry::restrictions,
                     TimelessLootEntry::new
             );
@@ -47,6 +54,25 @@ public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, Lis
     public int getWeight(@Nullable TimelessInstance instance, @Nullable Player player, @Nullable Entity killedEntity)
     {
         return Restriction.resolveWeight(weight, restrictions, instance, player, killedEntity);
+    }
+
+    //one stack per item, each one rolls timelessChance to become timeless
+    public List<ItemStack> rollStacks(RandomSource randomSource)
+    {
+        List<ItemStack> stacks = new ArrayList<>();
+        ItemStack itemStack = stack.toStack();
+
+        for (int i = 0; i < itemStack.getCount(); i++)
+        {
+            ItemStack single = itemStack.copyWithCount(1);
+
+            if (randomSource.nextFloat() < timelessChance)
+                single.set(ECDataComponents.TIMELESS, UUID.randomUUID());
+
+            stacks.add(single);
+        }
+
+        return stacks;
     }
 
     //restriction texts shown in jei/emi, disabled and empty ones are skipped
@@ -82,11 +108,7 @@ public record TimelessLootEntry(MaybeStack stack, Rarity rarity, int weight, Lis
         {
             TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(randomSource, instance, player, killedEntity, isChest);
             if (randomLoot != null)
-            {
-                ItemStack stack = randomLoot.stack().toStack();
-                if (!stack.isEmpty())
-                    loot.add(stack);
-            }
+                loot.addAll(randomLoot.rollStacks(randomSource));
         }
 
         return loot;

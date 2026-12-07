@@ -105,6 +105,43 @@ public class DGSCRecipeProvider extends RecipeProvider
                 ECBlocks.GLEEMSLATE_TILES_SLAB
         );
 
+        stonecuttingGroup(output, fullBlocks, stairsAndWalls, slabs);
+
+
+        //sculked deepslate, sculk spawn and deepslate together
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ECBlocks.SCULKED_DEEPSLATE)
+                .requires(ECItems.SCULK_SPAWN)
+                .requires(Items.DEEPSLATE)
+                .unlockedBy(getHasName(ECItems.SCULK_SPAWN), has(ECItems.SCULK_SPAWN))
+                .save(output, Echoes.rl("sculked_deepslate"));
+
+        square(output, ECBlocks.SCULKED_DEEPSLATE_BRICKS, ECBlocks.SCULKED_DEEPSLATE);
+
+        family(output, ECBlocks.SCULKED_DEEPSLATE, ECBlocks.SCULKED_DEEPSLATE_STAIRS, ECBlocks.SCULKED_DEEPSLATE_SLAB, ECBlocks.SCULKED_DEEPSLATE_WALL);
+        family(output, ECBlocks.SCULKED_DEEPSLATE_BRICKS, ECBlocks.SCULKED_DEEPSLATE_BRICKS_STAIRS, ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB, ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL);
+
+        //sculk pillar, 2 stacked sculked deepslate like the gleemslate pillar
+        stacked(output, ECBlocks.SCULK_PILLAR, ECBlocks.SCULKED_DEEPSLATE, 2);
+
+        //sculk slab, 3 sculk pillars in a row
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ECBlocks.SCULK_SLAB, 6)
+                .define('#', ECBlocks.SCULK_PILLAR)
+                .pattern("###")
+                .unlockedBy(getHasName(ECBlocks.SCULK_PILLAR), has(ECBlocks.SCULK_PILLAR))
+                .save(output, Echoes.rl("sculk_slab"));
+
+        stonecuttingGroup(output,
+                List.of(ECBlocks.SCULKED_DEEPSLATE, ECBlocks.SCULKED_DEEPSLATE_BRICKS, ECBlocks.SCULK_PILLAR),
+                List.of(
+                        ECBlocks.SCULKED_DEEPSLATE_STAIRS, ECBlocks.SCULKED_DEEPSLATE_WALL,
+                        ECBlocks.SCULKED_DEEPSLATE_BRICKS_STAIRS, ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL
+                ),
+                List.of(ECBlocks.SCULKED_DEEPSLATE_SLAB, ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB, ECBlocks.SCULK_SLAB));
+    }
+
+    //every full block can be cut into every other full block, stair, wall and slab of the group
+    private void stonecuttingGroup(RecipeOutput output, List<ItemLike> fullBlocks, List<ItemLike> stairsAndWalls, List<ItemLike> slabs)
+    {
         for (ItemLike from : fullBlocks)
         {
             for (ItemLike result : fullBlocks)

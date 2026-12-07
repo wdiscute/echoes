@@ -133,44 +133,15 @@ public class TimelessProcessor
 
             //spawn ground melee enemy
             if (type.equals(TimelessMarkerBlock.Type.GROUND_MELEE_ENEMY))
-            {
-                TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, ECDataEntries.GROUND_MELEE_ENEMIES.get(), instance, null);
-                if (randomEnemy != null)
-                {
-                    Entity entity = sl.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, randomEnemy.id()))
-                            .value().spawn(sl, bp, MobSpawnType.SPAWNER);
-                    if (entity instanceof Mob mob)
-                    {
-                        randomEnemy.applyNbt(mob);
-                        mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
-                        mob.setPersistenceRequired();
-                        addToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
-                        addToAttrib(mob, Attributes.ATTACK_DAMAGE, randomEnemy.damageIncrease() * instance.depth);
-                        mob.heal(mob.getMaxHealth());
-                    }
-                }
-            }
+                spawnEnemy(sl, bp, instance, ECDataEntries.GROUND_MELEE_ENEMIES.get(), MobSpawnType.SPAWNER);
 
-            //spawn random ranged enemy
+            //spawn ground ranged enemy
             if (type.equals(TimelessMarkerBlock.Type.GROUND_RANGED_ENEMY))
-            {
-                TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, ECDataEntries.GROUND_RANGED_ENEMIES.get(), instance, null);
-                if (randomEnemy != null)
-                {
-                    Entity entity = sl.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, randomEnemy.id()))
-                            .value().spawn(sl, bp, MobSpawnType.STRUCTURE);
+                spawnEnemy(sl, bp, instance, ECDataEntries.GROUND_RANGED_ENEMIES.get(), MobSpawnType.STRUCTURE);
 
-                    if (entity instanceof Mob mob)
-                    {
-                        randomEnemy.applyNbt(mob);
-                        mob.setPersistenceRequired();
-                        mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
-                        addToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
-                        addToAttrib(mob, Attributes.ATTACK_DAMAGE, randomEnemy.damageIncrease() * instance.depth);
-                        mob.heal(mob.getMaxHealth());
-                    }
-                }
-            }
+            //spawn flying enemy
+            if (type.equals(TimelessMarkerBlock.Type.FLYING_ENEMY))
+                spawnEnemy(sl, bp, instance, ECDataEntries.FLYING_ENEMIES.get(), MobSpawnType.SPAWNER);
 
             //spawn blacksmith npc
             if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_NPC))
@@ -240,13 +211,33 @@ public class TimelessProcessor
         });
     }
 
-    public static void addToAttrib(Mob entity, Holder<Attribute> attrib, float value)
+    private static void spawnEnemy(ServerLevel sl, BlockPos bp, TimelessInstance instance, List<TimelessEnemyEntry> pool, MobSpawnType spawnType)
+    {
+        TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, pool, instance, null);
+        if (randomEnemy == null) return;
+
+        Entity entity = sl.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, randomEnemy.id()))
+                .value().spawn(sl, bp, spawnType);
+
+        if (entity instanceof Mob mob)
+        {
+            randomEnemy.applyNbt(mob);
+            mob.setPersistenceRequired();
+            mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
+            addPercentToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
+            addPercentToAttrib(mob, Attributes.ATTACK_DAMAGE, randomEnemy.damageIncrease() * instance.depth);
+            mob.heal(mob.getMaxHealth());
+        }
+    }
+
+    //percent is out of 100, so 10 is +10% of the base value
+    public static void addPercentToAttrib(Mob entity, Holder<Attribute> attrib, float percent)
     {
         if (entity.getAttributes().hasAttribute(attrib))
         {
             entity.getAttributes().getInstance(attrib)
                     .addPermanentModifier(
-                            new AttributeModifier(attrib.getKey().location(), value, AttributeModifier.Operation.ADD_VALUE));
+                            new AttributeModifier(attrib.getKey().location(), percent / 100f, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 

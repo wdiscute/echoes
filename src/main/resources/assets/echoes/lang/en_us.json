@@ -40,6 +40,14 @@
   "entity.echoes.sculked_trader" : "Sculked Trader",
   "entity.echoes.sculked" : "Sculked",
   "entity.echoes.hollowed" : "Hollowed",
+  "entity.echoes.watcher" : "Watcher",
+  "item.echoes.sculked_spawn_egg" : "Sculked Spawn Egg",
+  "item.echoes.hollowed_spawn_egg" : "Hollowed Spawn Egg",
+  "item.echoes.sculked_trader_spawn_egg" : "Sculked Trader Spawn Egg",
+  "item.echoes.watcher_spawn_egg" : "Watcher Spawn Egg",
+  "section.echoes.spawn_eggs" : "Spawn Eggs",
+  "tag.entity_type.echoes.sculk_enemies" : "Sculk Enemies",
+  "tag.entity_type.echoes.prisma_enemies" : "Prisma Enemies",
   "item.echoes.soul_heart_container" : "Soul Heart Container",
 
 
@@ -193,6 +201,7 @@
   "emi.category.echoes.blacksmith_trade" : "Blacksmith Trades",
   "emi.category.echoes.blacksmith_upgrade" : "Blacksmith Upgrades",
   "echoes.jei.weight" : "Weight: %s",
+  "echoes.jei.timeless_chance" : "Timeless: %s%%",
   "echoes.jei.no_restrictions" : "No restrictions",
   "echoes.jei.restrictions" : "Restrictions:",
   "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
@@ -215,7 +224,7 @@
   "echoes.perk_tag.soul_damage" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor> Damage",
   "echoes.perk_tag.soul_damage.description" : "Soul-aligned damage. Other perks can boost it.",
   "echoes.perk_tag.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
-  "echoes.perk_tag.lacerate.description" : "Enemies get lacerated by perks, and others can consume it. Enemies that die while lacerated burst, hurting those nearby.",
+  "echoes.perk_tag.lacerate.description" : "Enemies get lacerated by perks, and others can consume it. Enemies that die while lacerated burst, hurting those nearby and setting off other lacerated enemies.",
   "echoes.perk_tag.totem" : "Totem",
   "echoes.perk_tag.totem.description" : "Stays on the ground and triggers on players inside its area.",
 

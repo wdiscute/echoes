@@ -25,7 +25,10 @@ import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseModel;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseModelSlim;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseRenderer;
 import com.wdiscute.echoes.entity.enemy.hollowed.HollowedRenderer;
+import com.wdiscute.echoes.entity.enemy.sculked.BabySculkedModel;
+import com.wdiscute.echoes.entity.enemy.watcher.WatcherModel;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedRenderer;
+import com.wdiscute.echoes.entity.enemy.watcher.WatcherRenderer;
 import com.wdiscute.echoes.entity.misc.heart.HeartCoreModel;
 import com.wdiscute.echoes.entity.misc.heart.HeartModel;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartRenderer;
@@ -41,6 +44,7 @@ import com.wdiscute.echoes.entity.npc.trader.SoulTraderModel;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderRenderer;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulModel;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
+import com.wdiscute.echoes.particles.LacerateNeedleParticle;
 import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
 import com.wdiscute.echoes.particles.SculkStarParticle;
@@ -171,6 +175,7 @@ public class ECClientEvents
         //enemies
         EntityRenderers.register(ECEntities.HOLLOWED.get(), HollowedRenderer::new);
         EntityRenderers.register(ECEntities.SCULKED.get(), SculkedRenderer::new);
+        EntityRenderers.register(ECEntities.WATCHER.get(), WatcherRenderer::new);
 
 
 
@@ -184,6 +189,8 @@ public class ECClientEvents
         event.registerLayerDefinition(SculkedTraderModel.LAYER_LOCATION, SculkedTraderModel::createBodyLayer);
 
         //enemy
+        event.registerLayerDefinition(BabySculkedModel.LAYER_LOCATION, BabySculkedModel::createBodyLayer);
+        event.registerLayerDefinition(WatcherModel.LAYER_LOCATION, WatcherModel::createBodyLayer);
 
         //npc
         event.registerLayerDefinition(SoulTraderModel.LAYER_LOCATION, SoulTraderModel::createBodyLayer);
@@ -268,6 +275,7 @@ public class ECClientEvents
         event.registerSpriteSet(ECParticles.SCULK.get(), SculkParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_PULL.get(), SculkPullParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_STAR.get(), SculkStarParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.LACERATE_NEEDLE.get(), LacerateNeedleParticle.Provider::new);
     }
 
     public static final int[] RAINBOW = {0xaaFFAA00, 0xaaFF55FF, 0xaaFF55FF, 0xaa55cdff};

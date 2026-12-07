@@ -24,7 +24,7 @@ public class TimelessManager extends SavedData
     public static final String NAME = "timeless_instances";
 
     //distance between each instance origin, must stay above 2000 because of the 1000 block radius checks around origin
-    public static final int SLOT_SPACING = 4096;
+    public static final int SLOT_SPACING = 2048;
 
     @Override
     public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider registries)

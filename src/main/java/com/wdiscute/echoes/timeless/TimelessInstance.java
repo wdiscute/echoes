@@ -175,16 +175,14 @@ public class TimelessInstance
         {
             TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), this, killer, killedEntity, false);
 
-            if (randomLoot != null)
+            if (randomLoot == null)
+                continue;
+
+            for (ItemStack stack : randomLoot.rollStacks(sl.getRandom()))
             {
-                ItemStack itemstack = randomLoot.stack().toStack();
-                for (int j = 0; j < itemstack.getCount(); j++)
-                {
-                    itemstack.set(ECDataComponents.TIMELESS, UUID.randomUUID());
-                    ItemEntity itementity = new ItemEntity(level, killedEntity.getX(), killedEntity.getY(), killedEntity.getZ(), itemstack.copyWithCount(1));
-                    itementity.setDefaultPickUpDelay();
-                    level.addFreshEntity(itementity);
-                }
+                ItemEntity itementity = new ItemEntity(level, killedEntity.getX(), killedEntity.getY(), killedEntity.getZ(), stack);
+                itementity.setDefaultPickUpDelay();
+                level.addFreshEntity(itementity);
             }
         }
     }

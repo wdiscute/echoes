@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sculked_deepslate_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "echoes:sculked_deepslate_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "echoes:sculked_deepslate_bricks_stairs_from_sculked_deepslate_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sculked_deepslate_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "echoes:sculked_deepslate_bricks_stairs_from_sculked_deepslate_bricks_stonecutting"
+    ]
+  }
+}

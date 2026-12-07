@@ -82,9 +82,9 @@ public class TimelessLootCategory implements IRecipeCategory<TimelessLootDisplay
         Font font = Minecraft.getInstance().font;
         TimelessLootEntry entry = display.entry;
 
-        //rarity and weight next to the slot
-        guiGraphics.drawString(font, Component.translatable(entry.rarity().toTranslationKeySimple()), 22, 1, LootLayout.TEXT_COLOR, false);
-        guiGraphics.drawString(font, Component.translatable("echoes.jei.weight", entry.weight()), 22, 11, LootLayout.SUBTLE_COLOR, false);
+        //weight and timeless chance next to the slot
+        guiGraphics.drawString(font, Component.translatable("echoes.jei.weight", entry.weight()), 22, 1, LootLayout.TEXT_COLOR, false);
+        guiGraphics.drawString(font, Component.translatable("echoes.jei.timeless_chance", Math.round(entry.timelessChance() * 100)), 22, 11, LootLayout.SUBTLE_COLOR, false);
 
         //restrictions under it
         if (display.restrictionLines.isEmpty())

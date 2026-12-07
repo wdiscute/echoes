@@ -1,8 +1,8 @@
 {
   "add": [
     {
-      "damage_increase_per_depth": 0.5,
-      "health_increase_per_depth": 1.3,
+      "damage_increase_per_depth": 5.0,
+      "health_increase_per_depth": 10.0,
       "id": "echoes:hollowed",
       "loot_rolls": 1.0,
       "weight": 10
