@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.mixin;
 
+import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +29,10 @@ public abstract class FoodDataMixin
         {
             if (foodLevel < 7)
                 setFoodLevel(7);
+
+            if (ECConfig.NATURAL_REGENERATION.get() && player.isHurt() && player.tickCount % 80 == 0)
+                player.heal(1);
+
             ci.cancel();
         }
     }

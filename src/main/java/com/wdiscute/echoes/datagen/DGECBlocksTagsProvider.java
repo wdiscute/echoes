@@ -35,6 +35,8 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.SCULKED_DEEPSLATE_BRICKS.get())
         ;
 
+        tag(ECTags.BREAKABLE_IN_TIMELESS);
+
         tag(BlockTags.DIRT)
                 .add(ECBlocks.GLEEMSLATE_GRASS.get());
 

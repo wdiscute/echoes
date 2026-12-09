@@ -9,17 +9,12 @@ public class ECConfig
     public static final ModConfigSpec.BooleanValue ENABLE_PORTAL_POST_PROCESSING = BUILDER_CLIENT
             .comment("Whether portals should apply the post-processing effects.")
             .translation("echoes.configuration.enable_portal_post_processing")
-            .define("enable_portal_post_processing", true);
+            .define("enable_portal_post_processing", false);
 
     static final ModConfigSpec SPEC = BUILDER_CLIENT.build();
 
 
     private static final ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
-
-    public static final ModConfigSpec.LongValue GLOBAL_EXTRA_TIMELESS_DURATION = BUILDER_SERVER
-            .comment("Adds ticks to the base duration of a level inside the Timeless.")
-            .translation("echoes.configuration.global_extra_timeless_duration")
-            .defineInRange("global_extra_timeless_duration", 0, 0, Long.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue GLOBAL_EXTRA_TIMELESS_LOOT_DROPS = BUILDER_SERVER
             .comment("Each level will multiply the loot drops by this amount")
@@ -35,6 +30,21 @@ public class ECConfig
             .comment("If true, players swap to a separate inventory inside the Timeless. If false, they keep the same inventory inside and outside.")
             .translation("echoes.configuration.inventory_swap")
             .define("inventory_swap", true);
+
+    public static final ModConfigSpec.BooleanValue ALLOW_BLOCK_PLACING = BUILDER_SERVER
+            .comment("If true, players can place blocks inside the Timeless.")
+            .translation("echoes.configuration.allow_block_placing")
+            .define("allow_block_placing", false);
+
+    public static final ModConfigSpec.BooleanValue ALLOW_BLOCK_BREAKING = BUILDER_SERVER
+            .comment("If true, players can break any block inside the Timeless. If false, only blocks tagged echoes:breakable_in_timeless can be broken.")
+            .translation("echoes.configuration.allow_block_breaking")
+            .define("allow_block_breaking", false);
+
+    public static final ModConfigSpec.BooleanValue NATURAL_REGENERATION = BUILDER_SERVER
+            .comment("If true, players slowly regenerate health inside the Timeless like they would with a full hunger bar.")
+            .translation("echoes.configuration.natural_regeneration")
+            .define("natural_regeneration", false);
 
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }

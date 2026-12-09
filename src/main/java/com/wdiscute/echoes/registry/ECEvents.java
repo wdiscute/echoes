@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.ECConfig;
+import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.damage.EchoDamage;
@@ -237,7 +238,7 @@ public class ECEvents
                             .findAny()
                             .orElse(0f));
 
-            if (souls > 1)
+            if (souls > 0)
             {
                 SoulEntity soulEntity = ECEntities.SOUL.get().spawn(sl, player.blockPosition(), MobSpawnType.TRIGGERED);
                 if (soulEntity != null)
@@ -271,13 +272,17 @@ public class ECEvents
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event)
     {
-        if (event.getEntity().level().dimension().equals(Echoes.TIMELESS))
+        if (ECConfig.ALLOW_BLOCK_BREAKING.get()) return;
+
+        if (event.getEntity().level().dimension().equals(Echoes.TIMELESS) && !event.getState().is(ECTags.BREAKABLE_IN_TIMELESS))
             event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onEntityPlace(BlockEvent.EntityPlaceEvent event)
     {
+        if (ECConfig.ALLOW_BLOCK_PLACING.get()) return;
+
         if (event.getEntity().level().dimension().equals(Echoes.TIMELESS) && event.getEntity() instanceof Player player && !player.hasInfiniteMaterials())
             event.setCanceled(true);
     }
