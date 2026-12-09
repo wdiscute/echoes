@@ -23,36 +23,36 @@ public class RecoveryTotemPerk extends Perk implements TotemPerk
         if (entity.player == null)
             return;
 
-        if(entity.cooldown > 0)
-        {
+        //counted down before checking so a cooldown of 20 heals every 20 ticks
+        if (entity.cooldown > 0)
             entity.cooldown--;
-        }
-        else
+
+        if (entity.cooldown > 0)
+            return;
+
+        //only players missing health can be healed
+        List<Player> players = new ArrayList<>();
+        for (Player player : entity.getPlayersInRange(getRange(instance)))
         {
-            //only players missing health can be healed
-            List<Player> players = new ArrayList<>();
-            for (Player player : entity.getPlayersInRange(getRange(instance)))
-            {
-                if (player.getHealth() < player.getMaxHealth())
-                    players.add(player);
-            }
-
-            //nobody to heal, keep checking every tick
-            if (players.isEmpty())
-                return;
-
-            //owner pays cost per heal, skip healing if they can't
-            if (!TimelessData.consumeSouls(entity.player, instance.getCost()))
-                return;
-
-            for (Player player : players)
-            {
-                player.heal(instance.getHeal());
-                entity.showTrigger(player);
-            }
-
-            entity.cooldown = (int) instance.getCooldown();
+            if (player.getHealth() < player.getMaxHealth())
+                players.add(player);
         }
+
+        //nobody to heal, keep checking every tick
+        if (players.isEmpty())
+            return;
+
+        //owner pays cost per heal, skip healing if they can't
+        if (!TimelessData.consumeSouls(entity.player, instance.getCost()))
+            return;
+
+        for (Player player : players)
+        {
+            player.heal(instance.getHeal());
+            entity.showTrigger(player);
+        }
+
+        entity.cooldown = (int) instance.getCooldown();
     }
 
     @Override
