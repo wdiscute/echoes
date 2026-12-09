@@ -26,6 +26,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
     {
         dropSelf(ECBlocks.PORTAL.get());
         dropSelf(ECBlocks.DISPLAY.get());
+        dropSelf(ECBlocks.PRISMA_STORAGE.get());
 
         //silk touch only, like glass panes
         dropWhenSilkTouch(ECBlocks.PRISMA_PANE.get());
@@ -81,6 +82,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(ECBlocks.PORTAL.get());
         list.add(ECBlocks.DISPLAY.get());
+        list.add(ECBlocks.PRISMA_STORAGE.get());
 
         list.add(ECBlocks.PRISMA_PANE.get());
 

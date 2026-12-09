@@ -1,0 +1,340 @@
+{
+  "values": {
+    "echoes:dissonance": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_sculk_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_sculk_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_sculk_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_sculk_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_sculk_damage_taken"
+        }
+      ]
+    ],
+    "echoes:famine": [
+      [
+        {
+          "amplifiers": {
+            "value": -0.1
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": -0.25
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": -0.5
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": -0.75
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": -1.0
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ]
+    ],
+    "echoes:fracture": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_prisma_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_prisma_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_prisma_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_prisma_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_prisma_damage_taken"
+        }
+      ]
+    ],
+    "echoes:harvest": [
+      [
+        {
+          "amplifiers": {
+            "value": 0.1
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 0.25
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 0.5
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 0.75
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 1.0
+          },
+          "perk": "echoes:extra_percentage_souls"
+        }
+      ]
+    ],
+    "echoes:haunting": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_soul_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_soul_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_soul_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_soul_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_soul_damage"
+        }
+      ]
+    ],
+    "echoes:refraction": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_prisma_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_prisma_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_prisma_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_prisma_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_prisma_damage"
+        }
+      ]
+    ],
+    "echoes:resonance": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_sculk_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_sculk_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_sculk_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_sculk_damage"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_sculk_damage"
+        }
+      ]
+    ],
+    "echoes:severance": [
+      [
+        {
+          "amplifiers": {
+            "value": 10.0
+          },
+          "perk": "echoes:percent_soul_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 25.0
+          },
+          "perk": "echoes:percent_soul_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 50.0
+          },
+          "perk": "echoes:percent_soul_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 75.0
+          },
+          "perk": "echoes:percent_soul_damage_taken"
+        }
+      ],
+      [
+        {
+          "amplifiers": {
+            "value": 100.0
+          },
+          "perk": "echoes:percent_soul_damage_taken"
+        }
+      ]
+    ]
+  }
+}

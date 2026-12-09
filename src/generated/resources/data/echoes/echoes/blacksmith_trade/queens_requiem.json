@@ -11,9 +11,14 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "charges": 4.0,
-                "cooldown": 200.0,
                 "damage": 2.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0
               },
               "perk": "echoes:queens_requiem"
             }
@@ -35,9 +40,14 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "charges": 4.0,
-                "cooldown": 200.0,
                 "damage": 3.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0
               },
               "perk": "echoes:queens_requiem"
             }
@@ -59,9 +69,14 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "charges": 4.0,
-                "cooldown": 200.0,
                 "damage": 4.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0
               },
               "perk": "echoes:queens_requiem"
             }
@@ -83,9 +98,14 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "charges": 4.0,
-                "cooldown": 200.0,
                 "damage": 5.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0
               },
               "perk": "echoes:queens_requiem"
             }
@@ -107,9 +127,14 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "charges": 4.0,
-                "cooldown": 200.0,
                 "damage": 6.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "charges": 4.0,
+                "cooldown": 200.0
               },
               "perk": "echoes:queens_requiem"
             }

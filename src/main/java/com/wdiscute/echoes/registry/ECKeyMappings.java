@@ -15,4 +15,12 @@ public interface ECKeyMappings {
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_TAB),
             CATEGORY
     );
+
+    //held over an item to show its keywords
+    KeyMapping KEYWORDS = new KeyMapping(
+            "key.echoes.keywords",
+            KeyConflictContext.GUI,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SHIFT),
+            CATEGORY
+    );
 }

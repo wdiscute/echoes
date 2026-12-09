@@ -162,6 +162,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         //totems
         simpleItem(ECItems.RECOVERY_TOTEM_ITEM.get());
+        simpleItem(ECItems.HAUNTING_TOTEM_ITEM.get());
     }
 
     private ItemModelBuilder simpleItem(Item item)

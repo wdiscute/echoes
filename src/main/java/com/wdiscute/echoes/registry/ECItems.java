@@ -53,6 +53,7 @@ public interface ECItems
 
 
     DeferredItem<Item> RECOVERY_TOTEM_ITEM = ITEMS.registerItem("recovery_totem_item", TotemItem::new);
+    DeferredItem<Item> HAUNTING_TOTEM_ITEM = ITEMS.registerItem("haunting_totem_item", TotemItem::new);
 
 
     //                      ,--.                   ,--.          ,--.

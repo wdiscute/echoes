@@ -84,11 +84,8 @@ public class QueensRequiemItem extends Item
 
         if (!level.isClientSide())
         {
-            Optional<PerkInstance> perk = getPerk(stack);
-
-            //prisma damage from the perk, perks on the bow and armor are added when it hits
+            //damage comes from the perks on the bow and armor when it hits
             EchoDamage damage = new EchoDamage(player, null, stack.copy()).bypassInvulnerabilityFrames();
-            perk.ifPresent(o -> damage.add(o.perk().getDamageType(stack, o), o.getDamage()));
 
             level.addFreshEntity(new RequiemBoltEntity(level, player, damage));
 

@@ -52,6 +52,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.PORTAL.get())
                 .add(ECBlocks.TIMELESS_MARKER.get())
                 .add(ECBlocks.DISPLAY.get())
+                .add(ECBlocks.PRISMA_STORAGE.get())
 
                 .add(ECBlocks.PRISMA_PANE.get())
 

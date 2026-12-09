@@ -3,6 +3,7 @@ package com.wdiscute.echoes.perk.generic;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.registry.ECKeywords;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,15 +29,14 @@ public class ExtraPercentageSoulsPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        //if value is 1.5 => +50% souls gathered
-        //if value is 0.7 => -30% souls gathered
+        //value is added on top of 1x souls, 0.5 => +50%, -0.3 => -30%
         float value = instance.getValue();
-        if (value == 1)
+        if (value == 0)
             return List.of();
 
-        if (value > 1)
-            return List.of(line("%s souls gathered", "+" + Echoes.FORMAT.format((value - 1) * 100) + "%"));
-        else
-            return List.of(line("%s souls gathered", "-" + Echoes.FORMAT.format((1 - value) * 100) + "%"));
+        String sign = value < 0 ? "" : "+";
+        return List.of(line("%s ", sign + Echoes.FORMAT.format(value * 100) + "%")
+                .append(ECKeywords.SOULS.name())
+                .append(" gathered"));
     }
 }

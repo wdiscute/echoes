@@ -3,18 +3,12 @@ package com.wdiscute.echoes.network;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEmote;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
-import com.wdiscute.echoes.timeless.TimelessInstance;
-import com.wdiscute.echoes.timeless.TimelessManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.List;
 
 public record ECSBSpecterAttemptEmotePayload(SpecterEmote emote) implements CustomPacketPayload
 {
@@ -36,31 +30,15 @@ public record ECSBSpecterAttemptEmotePayload(SpecterEmote emote) implements Cust
     {
         context.enqueueWork(() ->
         {
-            if(context.player() instanceof ServerPlayer sp)
+            if (!(context.player() instanceof ServerPlayer sp))
+                return;
+
+            //specter sits on its player
+            for (SpecterEntity specter : sp.level().getEntitiesOfClass(SpecterEntity.class, sp.getBoundingBox().inflate(2)))
             {
-                ServerLevel sl = sp.serverLevel();
-                TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), sp.blockPosition());
-                if(closest == null) return;
-
-                List<SpecterEntity> list = sl.getEntitiesOfClass(
-                        SpecterEntity.class,
-                        new AABB(closest.origin).inflate(10000)
-                );
-
-                for (SpecterEntity specterEntity : list)
-                {
-                    if(specterEntity.player.getUUID() == sp.getUUID())
-                    {
-                        PacketDistributor.sendToPlayersNear(sl, null,
-                                closest.origin.getX(),
-                                closest.origin.getY(),
-                                closest.origin.getZ(),
-                                10000,
-                                new ECCBSpecterEmotePayload(emote, sp.getUUID()) );
-                    }
-                }
+                if (specter.player == sp)
+                    PacketDistributor.sendToPlayersTrackingEntity(specter, new ECCBSpecterEmotePayload(emote, specter.getId()));
             }
         });
     }
 }
-

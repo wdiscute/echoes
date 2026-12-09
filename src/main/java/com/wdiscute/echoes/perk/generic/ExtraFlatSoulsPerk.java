@@ -2,6 +2,7 @@ package com.wdiscute.echoes.perk.generic;
 
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.registry.ECKeywords;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,6 +28,8 @@ public class ExtraFlatSoulsPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance insance)
     {
-        return List.of(line("%s souls per kill", "+" + num(insance, Perk.VALUE)));
+        return List.of(line("%s ", "+" + num(insance, Perk.VALUE))
+                .append(ECKeywords.SOULS.name())
+                .append(" per kill"));
     }
 }

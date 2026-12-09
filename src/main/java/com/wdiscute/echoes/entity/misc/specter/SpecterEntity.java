@@ -70,14 +70,12 @@ public class SpecterEntity extends Entity
 
         if (level().isClientSide())
         {
-            //todo make payloads for starting animations
-            //sixSevenAnimationState.startIfStopped(this.tickCount);
             updateRenderPosition();
             return;
         }
 
         if (player == null
-            || level().getPlayerByUUID(player.getUUID()) == null
+            || level().getPlayerByUUID(player.getUUID()) != player
             || !player.isSpectator())
         {
             discard();

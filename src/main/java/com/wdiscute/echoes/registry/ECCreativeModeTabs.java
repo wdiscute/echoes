@@ -5,15 +5,22 @@ import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.utils.Utils;
 import net.mcexpanded.fancytabsections.FancyTabSections;
 import net.mcexpanded.fancytabsections.Section.SectionColored;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public interface ECCreativeModeTabs
 {
@@ -34,6 +41,7 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.UPGRADER)
                         .add(ECItems.SOUL_HEART_CONTAINER)
                         .add(ECBlocks.CASKET)
+                        .add(ECBlocks.PRISMA_STORAGE)
         );
 
         FancyTabSections.addSection(echoes,
@@ -54,6 +62,28 @@ public interface ECCreativeModeTabs
                                         stack.set(ECDataComponents.TRADE_INFO.get(), new Utils.Duo<>(entry.rarity(), registry.getKey(trade)));
                                     stacks.add(stack);
                                 }
+
+                            return stacks;
+                        })
+        );
+
+        FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("potions"))
+                        .setBannerColor(0xff344545)
+
+                        .add((registryAccess) ->
+                        {
+                            List<ItemStack> stacks = new ArrayList<>();
+
+                            //one row per effect, levels I to V then empty slots until the end of the row
+                            for (Holder<MobEffect> effect : ECMobEffects.MOB_EFFECTS.getEntries())
+                            {
+                                for (int amplifier = 0; amplifier < 5; amplifier++)
+                                    stacks.add(effectPotion(effect, amplifier));
+
+                                for (int i = 0; i < 4; i++)
+                                    stacks.add(ItemStack.EMPTY);
+                            }
 
                             return stacks;
                         })
@@ -162,5 +192,16 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.TRIMMED_GLEEMSLATE)
                         .add(Items.AIR)
         );
+    }
+
+    //3 minute potion of one echoes effect
+    static ItemStack effectPotion(Holder<MobEffect> effect, int amplifier)
+    {
+        ItemStack stack = new ItemStack(Items.POTION);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.empty(),
+                List.of(new MobEffectInstance(effect, 3600, amplifier))));
+        stack.set(DataComponents.ITEM_NAME, Component.translatable("item.echoes.effect_potion",
+                Component.translatable(effect.value().getDescriptionId())));
+        return stack;
     }
 }

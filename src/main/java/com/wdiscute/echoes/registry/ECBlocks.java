@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.*;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
 import com.wdiscute.echoes.blocks.display.DisplayBlock;
+import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlock;
 import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
@@ -29,6 +30,7 @@ public interface ECBlocks
     DeferredBlock<DisplayBlock> DISPLAY = register("display", DisplayBlock::new);
     DeferredBlock<UpgraderBlock> UPGRADER = register("upgrader", UpgraderBlock::new);
     DeferredBlock<CasketBlock> CASKET = register("casket", CasketBlock::new);
+    DeferredBlock<PrismaStorageBlock> PRISMA_STORAGE = register("prisma_storage", PrismaStorageBlock::new);
 
 
     //prisma

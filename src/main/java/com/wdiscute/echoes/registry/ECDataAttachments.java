@@ -2,6 +2,7 @@ package com.wdiscute.echoes.registry;
 
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageContainer;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import com.wdiscute.echoes.perk.PerkInstance;
@@ -72,6 +73,13 @@ public interface ECDataAttachments
             "perks", () -> AttachmentType.builder(() -> List.<PerkInstance>of())
                     .serialize(PerkInstance.CODEC.listOf())
                     .sync(PerkInstance.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                    .build()
+    );
+
+    //per player prisma storage inventory
+    Supplier<AttachmentType<PrismaStorageContainer>> PRISMA_STORAGE = ATTACHMENT_TYPES.register(
+            "prisma_storage", () -> AttachmentType.serializable(PrismaStorageContainer::new)
+                    .copyOnDeath()
                     .build()
     );
 

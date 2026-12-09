@@ -40,6 +40,9 @@ public class ECDataGenerators
         gen.addProvider(event.includeServer(), damageTypes);
         gen.addProvider(event.includeServer(), new DGECDamageTypeTagsProvider(output, damageTypes.getRegistryProvider(), existingFileHelper));
 
+        //data maps
+        gen.addProvider(event.includeServer(), new DGECDataMapProvider(output, lookupProvider));
+
         //block models
         gen.addProvider(event.includeServer(), new ECDGBlockModelProvider(output, existingFileHelper));
 

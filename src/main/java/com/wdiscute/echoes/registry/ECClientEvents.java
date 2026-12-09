@@ -3,6 +3,8 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
+import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
+import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
 import com.wdiscute.echoes.damage.LacerateRenderer;
 import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltRenderer;
 import com.wdiscute.echoes.item.requiem.RequiemItemRenderer;
@@ -48,18 +50,22 @@ import com.wdiscute.echoes.particles.LacerateNeedleParticle;
 import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
 import com.wdiscute.echoes.particles.SculkStarParticle;
+import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GrassColor;
@@ -91,6 +97,22 @@ public class ECClientEvents
     }
 
     @SubscribeEvent
+    public static void registerKeyMappings(RegisterKeyMappingsEvent event)
+    {
+        event.register(ECKeyMappings.EMOTE);
+        event.register(ECKeyMappings.KEYWORDS);
+    }
+
+    @SubscribeEvent
+    public static void effectTooltip(GatherEffectScreenTooltipsEvent event)
+    {
+        //perk lines of the current level
+        for (PerkInstance instance : Perk.getEffectPerks(event.getEffectInstance()))
+            for (MutableComponent line : instance.perk().getDescription(ItemStack.EMPTY, instance))
+                event.getTooltip().add(line.withStyle(ChatFormatting.GRAY));
+    }
+
+    @SubscribeEvent
     public static void renderTooltip(ItemTooltipEvent event)
     {
         ItemStack stack = event.getItemStack();
@@ -118,12 +140,17 @@ public class ECClientEvents
         if (!header.getSiblings().isEmpty())
             lines.add(header);
 
-        //stats first, then abilities with their descriptions, keywords only while holding shift
-        boolean shift = Screen.hasShiftDown();
+        //stats first, then abilities with their descriptions, keywords only while holding the keywords key
+        boolean shift = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), ECKeyMappings.KEYWORDS.getKey().getValue());
         List<Component> abilities = new ArrayList<>();
         Set<Keyword> keywords = new LinkedHashSet<>();
 
-        for (PerkInstance perk : stack.getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()))
+        //item perks, then perks of the potion's effects
+        List<PerkInstance> perks = new ArrayList<>(stack.getOrDefault(ECDataComponents.PERKS, List.of()));
+        for (MobEffectInstance effect : stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getAllEffects())
+            perks.addAll(Perk.getEffectPerks(effect));
+
+        for (PerkInstance perk : perks)
         {
             lines.addAll(perk.perk().getStatLines(stack, perk));
             abilities.addAll(perk.perk().getAbilityLines(stack, perk, true));
@@ -144,7 +171,7 @@ public class ECClientEvents
         }
 
         if (!keywords.isEmpty() && !shift)
-            lines.add(Component.literal("Hold [Shift] for details").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("echoes.tooltip.keywords", ECKeyMappings.KEYWORDS.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
 
         tooltip.addAll(1, lines);
     }
@@ -232,6 +259,16 @@ public class ECClientEvents
             }
         }, ECBlocks.CASKET.asItem());
 
+        PrismaStorageItemRenderer prismaStorageItemRenderer = new PrismaStorageItemRenderer();
+        event.registerItem(new IClientItemExtensions()
+        {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer()
+            {
+                return prismaStorageItemRenderer;
+            }
+        }, ECBlocks.PRISMA_STORAGE.asItem());
+
         RequiemItemRenderer requiemItemRenderer = new RequiemItemRenderer();
         event.registerItem(new IClientItemExtensions()
         {
@@ -259,6 +296,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.DISPLAY.get(), DisplayRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.UPGRADER.get(), UpgraderRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
     }
 
     @SubscribeEvent

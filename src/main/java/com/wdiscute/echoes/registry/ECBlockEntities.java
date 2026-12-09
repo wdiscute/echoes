@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.PrismaPaneBlock;
 import com.wdiscute.echoes.blocks.casket.CasketBlockEntity;
 import com.wdiscute.echoes.blocks.display.DisplayBlockEntity;
+import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlockEntity;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlockEntity;
@@ -42,6 +43,9 @@ public interface ECBlockEntities
 
     Supplier<BlockEntityType<CasketBlockEntity>> CASKET = BLOCK_ENTITIES.register("casket",
             () -> BlockEntityType.Builder.of(CasketBlockEntity::new, ECBlocks.CASKET.get()).build(null));
+
+    Supplier<BlockEntityType<PrismaStorageBlockEntity>> PRISMA_STORAGE = BLOCK_ENTITIES.register("prisma_storage",
+            () -> BlockEntityType.Builder.of(PrismaStorageBlockEntity::new, ECBlocks.PRISMA_STORAGE.get()).build(null));
 
     static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

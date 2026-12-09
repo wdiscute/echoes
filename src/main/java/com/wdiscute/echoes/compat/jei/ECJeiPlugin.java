@@ -64,14 +64,14 @@ public class ECJeiPlugin implements IModPlugin
         var guiHelper = registration.getJeiHelpers().getGuiHelper();
 
         registration.addRecipeCategories(
-                new TimelessLootCategory(TIMELESS_LOOT, Component.translatable("echoes.jei.timeless_loot"),
+                new TimelessLootCategory(TIMELESS_LOOT, Component.translatable("emi.category.echoes.timeless_loot"),
                         guiHelper.createDrawableItemLike(ECBlocks.PORTAL), () -> shownTimelessLoot),
-                new TimelessLootCategory(CHEST_LOOT, Component.translatable("echoes.jei.chest_loot"),
+                new TimelessLootCategory(CHEST_LOOT, Component.translatable("emi.category.echoes.chest_loot"),
                         guiHelper.createDrawableItemLike(ECBlocks.CASKET.get()), () -> shownChestLoot),
-                new BlacksmithCategory(BLACKSMITH_TRADE, Component.translatable("echoes.jei.blacksmith_trade"),
+                new BlacksmithCategory(BLACKSMITH_TRADE, Component.translatable("emi.category.echoes.blacksmith_trade"),
                         guiHelper.createDrawableItemLike(ECBlocks.DISPLAY.get()),
                         BlacksmithLayout.of(false, BlacksmithDisplay.getTrades())),
-                new BlacksmithCategory(BLACKSMITH_UPGRADE, Component.translatable("echoes.jei.blacksmith_upgrade"),
+                new BlacksmithCategory(BLACKSMITH_UPGRADE, Component.translatable("emi.category.echoes.blacksmith_upgrade"),
                         guiHelper.createDrawableItemLike(ECBlocks.UPGRADER.get()),
                         BlacksmithLayout.of(true, BlacksmithDisplay.getUpgrades()))
         );

@@ -52,13 +52,19 @@ public abstract class Perk
 
         //add all perks from active effects
         for (MobEffectInstance effect : player.getActiveEffects())
-        {
-            List<PerkInstance> effectPerks = effect.getEffect().getData(ECDataMaps.EFFECT_PERKS);
-            if (effectPerks != null)
-                perks.addAll(effectPerks);
-        }
+            perks.addAll(getEffectPerks(effect));
 
         return perks;
+    }
+
+    //one stage per effect level, last stage past the end
+    public static List<PerkInstance> getEffectPerks(MobEffectInstance effect)
+    {
+        List<List<PerkInstance>> stages = effect.getEffect().getData(ECDataMaps.EFFECT_PERKS);
+        if (stages == null || stages.isEmpty())
+            return List.of();
+
+        return stages.get(Math.min(effect.getAmplifier(), stages.size() - 1));
     }
 
     //perks from the 4 armor slots only

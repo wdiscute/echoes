@@ -100,6 +100,7 @@ public class Echoes
         ECTriggers.register(modEventBus);
         ECStats.register(modEventBus);
         ECDataMaps.register(modEventBus);
+        ECMobEffects.register(modEventBus);
 
         //rings only start at radius 30 and shrink, bigger radii are built lazily if ever needed
         TimelessInstance.RingCache.init(30);

@@ -19,6 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -38,9 +39,6 @@ public class TimelessGUILayer implements LayeredDraw.Layer
     public static final int DEFAULT_LOOT_TIME = 70;
 
     public boolean isEmoteMenuOpen = false;
-    public boolean isEmoteMenuOpenOld = false;
-    public double lastMouseX = 0;
-    public double lastMouseY = 0;
 
     public static void addLoot(MaybeStack stack, boolean showNotif)
     {
@@ -220,101 +218,81 @@ public class TimelessGUILayer implements LayeredDraw.Layer
         // `----' `--`--`--'  `---'    `--'    `----'     `--`--`--'  `----' `--''--'  `----'
         //
 
-        MouseHandler mouseHandler = Minecraft.getInstance().mouseHandler;
-        if (player.isSpectator())
+        Minecraft mc = Minecraft.getInstance();
+        MouseHandler mouseHandler = mc.mouseHandler;
+
+        //mouse in gui coordinates
+        double mouseX = mouseHandler.xpos() / mc.getWindow().getGuiScale();
+        double mouseY = mouseHandler.ypos() / mc.getWindow().getGuiScale();
+
+        //open while the key is held as a spectator with no screen open
+        boolean holdingEmote = player.isSpectator() && mc.screen == null && ECKeyMappings.EMOTE.isDown();
+
+        //opening, cursor starts in the middle
+        if (holdingEmote && !isEmoteMenuOpen)
         {
-            if (!isEmoteMenuOpen && !isEmoteMenuOpenOld)
+            isEmoteMenuOpen = true;
+            mouseHandler.releaseMouse();
+            GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0);
+            mouseX = middleX;
+            mouseY = middleY;
+        }
+
+        //closing, plays the hovered emote
+        if (!holdingEmote && isEmoteMenuOpen)
+        {
+            isEmoteMenuOpen = false;
+
+            if (mc.screen == null)
             {
-                if (ECKeyMappings.EMOTE.isDown())
-                {
-                    mouseHandler.releaseMouse();
-
-                    GLFW.glfwSetCursorPos(
-                            Minecraft.getInstance().getWindow().getWindow(),
-                            Minecraft.getInstance().getWindow().getWidth() / 2.0,
-                            Minecraft.getInstance().getWindow().getHeight() / 2.0
-                    );
-
-                    isEmoteMenuOpen = true;
-
-                    lastMouseX = mouseHandler.xpos();
-                    lastMouseY = mouseHandler.ypos();
-                }
-            }
-
-            if (!ECKeyMappings.EMOTE.isDown())
-            {
-                isEmoteMenuOpen = false;
-            }
-
-            if (isEmoteMenuOpen)
-                mouseHandler.releaseMouse();
-
-            //if closing menu
-            if (!isEmoteMenuOpen && isEmoteMenuOpenOld)
-            {
-                isEmoteMenuOpenOld = false;
                 mouseHandler.grabMouse();
 
-                if (lastMouseX < middleX && lastMouseY < middleY)
-                    PacketDistributor.sendToServer(new ECSBSpecterAttemptEmotePayload(SpecterEmote.SIX_SEVEN));
-
-                if (lastMouseX > middleX && lastMouseY < middleY)
-                    PacketDistributor.sendToServer(new ECSBSpecterAttemptEmotePayload(SpecterEmote.SPIN));
-
-                if (lastMouseX < middleX && lastMouseY > middleY)
-                    PacketDistributor.sendToServer(new ECSBSpecterAttemptEmotePayload(SpecterEmote.HEAD_EXPLODE));
-
-                if (lastMouseX > middleX && lastMouseY > middleY)
-                    PacketDistributor.sendToServer(new ECSBSpecterAttemptEmotePayload(SpecterEmote.POINT));
+                SpecterEmote emote = getHoveredEmote(mouseX, mouseY, middleX, middleY);
+                if (player.isSpectator() && emote != null)
+                    PacketDistributor.sendToServer(new ECSBSpecterAttemptEmotePayload(emote));
             }
-
-            if (isEmoteMenuOpen)
-            {
-                if (lastMouseX < middleX && lastMouseY < middleY)
-                    ScreenUtils.fill(guiGraphics, middleX - 80, middleY - 80, 80, 80, 0x66ffffff);
-
-                if (lastMouseX > middleX && lastMouseY < middleY)
-                    ScreenUtils.fill(guiGraphics, middleX, middleY - 80, 80, 80, 0x66ffffff);
-
-                if (lastMouseX < middleX && lastMouseY > middleY)
-                    ScreenUtils.fill(guiGraphics, middleX - 80, middleY, 80, 80, 0x66ffffff);
-
-                if (lastMouseX > middleX && lastMouseY > middleY)
-                    ScreenUtils.fill(guiGraphics, middleX, middleY, 80, 80, 0x66ffffff);
-
-                ScreenUtils.outline(guiGraphics, middleX, middleY - 80, 1, 160, 0xff000000);
-                ScreenUtils.outline(guiGraphics, middleX - 80, middleY, 160, 1, 0xff000000);
-
-                ScreenUtils.fill(guiGraphics, middleX - 80, middleY - 80, 80, 80, 0x33000000);
-                ScreenUtils.fill(guiGraphics, middleX, middleY - 80, 80, 80, 0x33000000);
-                ScreenUtils.fill(guiGraphics, middleX, middleY, 80, 80, 0x33000000);
-                ScreenUtils.fill(guiGraphics, middleX - 80, middleY, 80, 80, 0x33000000);
-
-
-                ScreenUtils.centeredText(guiGraphics, font, "Six Seven",
-                        middleX - 40, middleY - 40, 0xffffffff, true);
-
-                ScreenUtils.centeredText(guiGraphics, font, "Spin",
-                        middleX + 40, middleY - 40, 0xffffffff, true);
-
-                ScreenUtils.centeredText(guiGraphics, font, "Surprised",
-                        middleX - 40, middleY + 40, 0xffffffff, true);
-
-                ScreenUtils.centeredText(guiGraphics, font, "Point",
-                        middleX + 40, middleY + 40, 0xffffffff, true);
-            }
-            else
-            {
-                ScreenUtils.centeredText(guiGraphics, font, "[" + ECKeyMappings.EMOTE.getKey().getDisplayName().getString() + "] to open emote wheel",
-                        middleX, height - 60, 0xffffffff, true);
-            }
-
-
-            lastMouseX = mouseHandler.xpos();
-            lastMouseY = mouseHandler.ypos();
-            isEmoteMenuOpenOld = isEmoteMenuOpen;
         }
+
+        if (isEmoteMenuOpen)
+        {
+            mouseHandler.releaseMouse();
+
+            SpecterEmote hovered = getHoveredEmote(mouseX, mouseY, middleX, middleY);
+            drawEmote(guiGraphics, font, SpecterEmote.SIX_SEVEN, middleX - 80, middleY - 80, hovered);
+            drawEmote(guiGraphics, font, SpecterEmote.SPIN, middleX, middleY - 80, hovered);
+            drawEmote(guiGraphics, font, SpecterEmote.HEAD_EXPLODE, middleX - 80, middleY, hovered);
+            drawEmote(guiGraphics, font, SpecterEmote.POINT, middleX, middleY, hovered);
+
+            ScreenUtils.outline(guiGraphics, middleX, middleY - 80, 1, 160, 0xff000000);
+            ScreenUtils.outline(guiGraphics, middleX - 80, middleY, 160, 1, 0xff000000);
+        }
+        else if (player.isSpectator())
+        {
+            ScreenUtils.centeredText(guiGraphics, font, Component.translatable("echoes.emote.hint", ECKeyMappings.EMOTE.getTranslatedKeyMessage()),
+                    middleX, height - 60, 0xffffffff, true);
+        }
+    }
+
+    //emote of the quadrant the mouse is in, null when right on an axis
+    @Nullable
+    private static SpecterEmote getHoveredEmote(double mouseX, double mouseY, int middleX, int middleY)
+    {
+        if (mouseX < middleX && mouseY < middleY) return SpecterEmote.SIX_SEVEN;
+        if (mouseX > middleX && mouseY < middleY) return SpecterEmote.SPIN;
+        if (mouseX < middleX && mouseY > middleY) return SpecterEmote.HEAD_EXPLODE;
+        if (mouseX > middleX && mouseY > middleY) return SpecterEmote.POINT;
+        return null;
+    }
+
+    //one 80x80 quadrant of the wheel
+    private static void drawEmote(GuiGraphics guiGraphics, Font font, SpecterEmote emote, int x, int y, @Nullable SpecterEmote hovered)
+    {
+        if (emote == hovered)
+            ScreenUtils.fill(guiGraphics, x, y, 80, 80, 0x66ffffff);
+
+        ScreenUtils.fill(guiGraphics, x, y, 80, 80, 0x33000000);
+        ScreenUtils.centeredText(guiGraphics, font, Component.translatable("echoes.emote." + emote.getSerializedName()),
+                x + 40, y + 40, 0xffffffff, true);
     }
 }
 

@@ -1,7 +1,331 @@
 {
-  "itemGroup.echoes.echoes" : "Timeless Echoes",
+  "_comment.general" : "==================== GENERAL ====================",
 
+  "itemGroup.echoes.echoes" : "Timeless Echoes",
   "biome.echoes.timeless" : "Timeless",
+  "echoes.timeless" : "<ltcolor>c=FFAA00;c=FF55FF;c=FFFF55;c=FF55FF;c=55cdff;Timeless</ltcolor>",
+
+
+
+  "_comment.creative_tab_sections" : "==================== CREATIVE TAB SECTIONS ====================",
+
+  "section.echoes.general" : "Must Have",
+  "section.echoes.blacksmith_trades" : "Blacksmith Trades",
+  "section.echoes.potions" : "Potions",
+  "section.echoes.materials" : "Materials",
+  "section.echoes.spawn_eggs" : "Spawn Eggs",
+  "section.echoes.sculk" : "Sculk",
+  "section.echoes.prisma" : "Prisma",
+
+
+
+  "_comment.keybinds" : "==================== KEYBINDS ====================",
+
+  "key.categories.echoes" : "Timeless Echoes",
+  "key.echoes.emote" : "Emote Wheel",
+  "key.echoes.keywords" : "Show Keywords",
+
+
+
+  "_comment.timeless_levels" : "==================== TIMELESS LEVELS ====================",
+
+  "echoes.echoes.timeless/starter" : "Somewhere in-between",
+  "echoes.echoes.timeless/first" : "The Outskirts",
+  "echoes.echoes.timeless/second" : "Stairways",
+  "echoes.echoes.timeless/third" : "The Waning Crescent",
+  "echoes.echoes.timeless/forth" : "Hanging Reflections",
+  "echoes.echoes.timeless/fifth" : "Lost Steps",
+  "echoes.echoes.timeless/sixth" : "Split Paths",
+
+
+
+  "_comment.blocks" : "==================== BLOCKS ====================",
+
+  "block.echoes.portal" : "Timeless Portal",
+  "block.echoes.timeless_marker" : "Timeless Marker",
+  "block.echoes.floater" : "Floater",
+  "block.echoes.display" : "Blacksmith Display",
+  "block.echoes.upgrader" : "Blacksmith Upgrader",
+  "block.echoes.casket" : "Casket",
+  "block.echoes.prisma_storage" : "Prisma Storage",
+  "container.echoes.prisma_storage" : "Prisma Storage",
+
+
+
+  "_comment.sculk_blocks" : "==================== SCULK BLOCKS ====================",
+
+  "block.echoes.sculk_tendril" : "Sculk Tendril",
+  "block.echoes.sculk_pillar" : "Sculk Pillar",
+  "block.echoes.sculk_slab" : "Sculk Slab",
+
+  "block.echoes.sculked_deepslate" : "Sculked Deepslate",
+  "block.echoes.sculked_deepslate_slab" : "Sculked Deepslate Slab",
+  "block.echoes.sculked_deepslate_stairs" : "Sculked Deepslate Stairs",
+  "block.echoes.sculked_deepslate_wall" : "Sculked Deepslate Wall",
+
+  "block.echoes.sculked_deepslate_bricks" : "Sculked Deepslate Bricks",
+  "block.echoes.sculked_deepslate_bricks_slab" : "Sculked Deepslate Bricks Slab",
+  "block.echoes.sculked_deepslate_bricks_stairs" : "Sculked Deepslate Bricks Stairs",
+  "block.echoes.sculked_deepslate_bricks_wall" : "Sculked Deepslate Bricks Wall",
+
+
+
+  "_comment.prisma_blocks" : "==================== PRISMA BLOCKS ====================",
+
+  "block.echoes.prisma_pane" : "Prisma Pane",
+
+  "block.echoes.gleemslate_grass" : "Gleemslate Grass",
+  "block.echoes.chiseled_gleemslate" : "Chiseled Gleemslate",
+  "block.echoes.gleemslate_pillar" : "Gleemslate Pillar",
+  "block.echoes.trimmed_gleemslate" : "Trimmed Gleemslate",
+
+  "block.echoes.gleemslate" : "Gleemslate",
+  "block.echoes.gleemslate_slab" : "Gleemslate Slab",
+  "block.echoes.gleemslate_stairs" : "Gleemslate Stairs",
+  "block.echoes.gleemslate_wall" : "Gleemslate Wall",
+
+  "block.echoes.cut_gleemslate" : "Cut Gleemslate",
+  "block.echoes.cut_gleemslate_slab" : "Cut Gleemslate Slab",
+  "block.echoes.cut_gleemslate_stairs" : "Cut Gleemslate Stairs",
+  "block.echoes.cut_gleemslate_wall" : "Cut Gleemslate Wall",
+
+  "block.echoes.gleemslate_tiles" : "Gleemslate Tiles",
+  "block.echoes.gleemslate_tiles_slab" : "Gleemslate Tiles Slab",
+  "block.echoes.gleemslate_tiles_stairs" : "Gleemslate Tiles Stairs",
+  "block.echoes.gleemslate_tiles_wall" : "Gleemslate Tiles Wall",
+
+  "block.echoes.gleemslate_bricks" : "Gleemslate Bricks",
+  "block.echoes.gleemslate_bricks_slab" : "Gleemslate Bricks Slab",
+  "block.echoes.gleemslate_bricks_stairs" : "Gleemslate Bricks Stairs",
+  "block.echoes.gleemslate_bricks_wall" : "Gleemslate Bricks Wall",
+
+
+
+  "_comment.weapons" : "==================== WEAPONS ====================",
+
+  "item.echoes.echo_blade" : "Echo Blade",
+  "item.echoes.prisma_blade" : "Prisma Blade",
+  "item.echoes.ramattra" : "Ramattra",
+  "item.echoes.queens_requiem" : "The Queen's Requiem",
+  "item.echoes.queens_finale" : "The Queen's Finale",
+  "item.echoes.time_reaper" : "Time Reaper",
+  "item.echoes.gloombringer" : "Gloombringer",
+  "item.echoes.lucent_will" : "Lucent Will",
+  "item.echoes.time_keeper" : "Time Keeper",
+
+
+
+  "_comment.totems" : "==================== TOTEMS ====================",
+
+  "item.echoes.recovery_totem_item" : "Recovery Totem",
+  "item.echoes.haunting_totem_item" : "Haunting Totem",
+
+
+
+  "_comment.armor" : "==================== ARMOR ====================",
+
+  "item.echoes.timelost_helmet" : "Timelost Helmet",
+  "item.echoes.timelost_chestplate" : "Timelost Chestplate",
+  "item.echoes.timelost_leggings" : "Timelost Leggings",
+  "item.echoes.timelost_boots" : "Timelost Boots",
+
+  "item.echoes.forsaken_helmet" : "Forsaken Helmet",
+  "item.echoes.forsaken_chestplate" : "Forsaken Chestplate",
+  "item.echoes.forsaken_leggings" : "Forsaken Leggings",
+  "item.echoes.forsaken_boots" : "Forsaken Boots",
+
+  "item.echoes.queens_circlet" : "The Queen's Circlet",
+  "item.echoes.queens_kirtle" : "The Queen's Kirtle",
+  "item.echoes.queens_drapes" : "The Queen's Drapes",
+  "item.echoes.queens_heels" : "The Queen's Heels",
+
+
+
+  "_comment.materials" : "==================== MATERIALS ====================",
+
+  "item.echoes.sculk_spawn" : "Sculk Spawn",
+  "item.echoes.hollowed_spine" : "Hollowed Spine",
+  "item.echoes.sculked_teeth" : "Sculked Teeth",
+  "item.echoes.echoing_marrow" : "Echoing Marrow",
+  "item.echoes.rot_brain" : "Rot Brain",
+
+  "item.echoes.prisma_shard" : "Prisma Shard",
+  "item.echoes.lattice" : "Lattice",
+  "item.echoes.lucent_shard" : "Lucent Shard",
+  "item.echoes.crystal_core" : "Crystal Core",
+  "item.echoes.lucent_die" : "Lucent Die",
+
+  "item.echoes.soul_heart_container" : "Soul Heart Container",
+
+
+
+  "_comment.spawn_eggs" : "==================== SPAWN EGGS ====================",
+
+  "item.echoes.sculked_spawn_egg" : "Sculked Spawn Egg",
+  "item.echoes.hollowed_spawn_egg" : "Hollowed Spawn Egg",
+  "item.echoes.sculked_trader_spawn_egg" : "Sculked Trader Spawn Egg",
+  "item.echoes.watcher_spawn_egg" : "Watcher Spawn Egg",
+
+
+
+  "_comment.entities" : "==================== ENTITIES ====================",
+
+  "entity.echoes.sculked" : "Sculked",
+  "entity.echoes.hollowed" : "Hollowed",
+  "entity.echoes.watcher" : "Watcher",
+  "entity.echoes.sculked_trader" : "Sculked Trader",
+
+  "entity.echoes.soul" : "Soul",
+  "entity.echoes.unleashed_soul" : "Unleashed Soul",
+  "entity.echoes.sculk_heart" : "Sculk Heart",
+  "entity.echoes.lantern" : "Lantern",
+  "entity.echoes.soul_trader" : "Soul Trader",
+  "entity.echoes.soul_spectator" : "Soul Spectator",
+  "entity.echoes.timeless_corpse" : "Timeless Corpse",
+  "entity.echoes.timeless_portal" : "Timeless Portal",
+  "entity.echoes.totem" : "Totem",
+  "entity.echoes.aoe" : "Area Effect",
+  "entity.echoes.requiem_bolt" : "Requiem Bolt",
+
+  "tag.entity_type.echoes.sculk_enemies" : "Sculk Enemies",
+  "tag.entity_type.echoes.prisma_enemies" : "Prisma Enemies",
+
+
+
+  "_comment.mob_effects_potions" : "==================== MOB EFFECTS & POTIONS ====================",
+
+  "effect.echoes.resonance" : "Resonance",
+  "effect.echoes.refraction" : "Refraction",
+  "effect.echoes.haunting" : "Haunting",
+  "effect.echoes.dissonance" : "Dissonance",
+  "effect.echoes.fracture" : "Fracture",
+  "effect.echoes.severance" : "Severance",
+  "effect.echoes.harvest" : "Harvest",
+  "effect.echoes.famine" : "Famine",
+
+  "item.echoes.effect_potion" : "Potion of %s",
+
+
+
+  "_comment.damage_types" : "==================== DAMAGE TYPES ====================",
+
+  "echoes.damage_type.physical" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor>",
+  "echoes.damage_type.sculk" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor>",
+  "echoes.damage_type.prisma" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor>",
+  "echoes.damage_type.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
+  "echoes.damage_type.soul" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor>",
+
+
+
+  "_comment.keywords" : "==================== KEYWORDS ====================",
+
+  "echoes.keyword.physical_damage" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor> Damage",
+  "echoes.keyword.physical_damage.description" : "Unaligned damage.",
+
+  "echoes.keyword.sculk_damage" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor> Damage",
+  "echoes.keyword.sculk_damage.description" : "Sculk-aligned damage.",
+
+  "echoes.keyword.prisma_damage" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor> Damage",
+  "echoes.keyword.prisma_damage.description" : "Prisma-aligned damage.",
+
+  "echoes.keyword.lacerate_damage" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor> Damage",
+  "echoes.keyword.lacerate_damage.description" : "Lacerate-aligned damage.",
+
+  "echoes.keyword.soul_damage" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor> Damage",
+  "echoes.keyword.soul_damage.description" : "Soul-aligned damage.",
+
+  "echoes.keyword.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
+  "echoes.keyword.lacerate.description" : "Lacerated enemies explode upon death, damaging enemies around them.",
+
+  "echoes.keyword.totem" : "Totem",
+  "echoes.keyword.totem.description" : "Totems stay on the ground and affect the area around it.",
+
+  "echoes.keyword.souls" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Souls</ltcolor>",
+  "echoes.keyword.souls.description" : "Gathered from slain enemies.",
+
+  "echoes.keyword.resonance" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Resonance</ltcolor>",
+  "echoes.keyword.resonance.description" : "Deal more sculk damage.",
+
+  "echoes.keyword.refraction" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Refraction</ltcolor>",
+  "echoes.keyword.refraction.description" : "Deal more prisma damage.",
+
+  "echoes.keyword.haunting" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Haunting</ltcolor>",
+  "echoes.keyword.haunting.description" : "Deal more soul damage.",
+
+  "echoes.keyword.dissonance" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Dissonance</ltcolor>",
+  "echoes.keyword.dissonance.description" : "Take more sculk damage.",
+
+  "echoes.keyword.fracture" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Fracture</ltcolor>",
+  "echoes.keyword.fracture.description" : "Take more prisma damage.",
+
+  "echoes.keyword.severance" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Severance</ltcolor>",
+  "echoes.keyword.severance.description" : "Take more soul damage.",
+
+  "echoes.keyword.harvest" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Harvest</ltcolor>",
+  "echoes.keyword.harvest.description" : "Gather more souls.",
+
+  "echoes.keyword.famine" : "<ltcolor>c=2B5F66;c=3FC5D6;c=2B5F66;Famine</ltcolor>",
+  "echoes.keyword.famine.description" : "Gather fewer souls.",
+
+
+
+  "_comment.rarities" : "==================== RARITIES ====================",
+
+  "echoes.rarity.common" : "<eccommon>§lCOMMON</eccommon>",
+  "echoes.rarity.uncommon" : "<ecuncommon>§lUNCOMMON</ecuncommon>",
+  "echoes.rarity.rare" : "<ecrare>§lRARE</ecrare>",
+  "echoes.rarity.epic" : "<ecepic>§lEPIC</ecepic>",
+  "echoes.rarity.legendary" : "<eclegendary>LEGENDARY</eclegendary>",
+
+  "echoes.rarity.common.simple" : "Common",
+  "echoes.rarity.uncommon.simple" : "Uncommon",
+  "echoes.rarity.rare.simple" : "Rare",
+  "echoes.rarity.epic.simple" : "Epic",
+  "echoes.rarity.legendary.simple" : "Legendary",
+
+
+
+  "_comment.tooltips_hud" : "==================== TOOLTIPS & HUD ====================",
+
+  "echoes.tooltip.keywords" : "[%s] for keywords",
+
+  "echoes.emote.hint" : "[%s] to open emote wheel",
+  "echoes.emote.six_seven" : "Six Seven",
+  "echoes.emote.spin" : "Spin",
+  "echoes.emote.head_explode" : "Surprised",
+  "echoes.emote.point" : "Point",
+
+
+
+  "_comment.loot_restrictions" : "==================== RESTRICTIONS ====================",
+
+  "echoes.restriction.depth.range" : "Depth %s to %s",
+  "echoes.restriction.depth.min" : "Depth %s or deeper",
+  "echoes.restriction.depth.max" : "Depth %s or shallower",
+  "echoes.restriction.depth_bias" : "Best at depth %s (±%s), +%s weight",
+  "echoes.restriction.advancement" : "Requires advancement %s",
+  "echoes.restriction.has_item" : "Requires %sx %s",
+  "echoes.restriction.killed_entity" : "Dropped by %s",
+
+
+
+  "_comment.recipe_viewers_jei_emi" : "==================== RECIPE VIEWERS (JEI / EMI) ====================",
+
+  "emi.category.echoes.timeless_loot" : "Timeless Loot",
+  "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
+  "emi.category.echoes.blacksmith_trade" : "Blacksmith Trades",
+  "emi.category.echoes.blacksmith_upgrade" : "Blacksmith Upgrades",
+
+  "echoes.jei.weight" : "Weight: %s",
+  "echoes.jei.timeless_chance" : "Timeless: %s%%",
+  "echoes.jei.no_restrictions" : "No restrictions",
+  "echoes.jei.restrictions" : "Restrictions:",
+  "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
+  "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards.",
+
+
+
+  "_comment.advancements" : "==================== ADVANCEMENTS ====================",
 
   "advancements.echoes.found_portal.title" : "In the World Below",
   "advancements.echoes.found_portal.description" : "Find an out-of-place portal in the overworld",
@@ -33,6 +357,10 @@
   "advancements.echoes.upgraded_item.title" : "Asylum from the Transient Form",
   "advancements.echoes.upgraded_item.description" : "Upgrade an item",
 
+
+
+  "_comment.stats" : "==================== STATS ====================",
+
   "stat.echoes.timeless_deaths" : "Timeless Deaths",
   "stat.echoes.timeless_kills" : "Timeless Mobs Killed",
   "stat.echoes.time_in_timeless" : "Time in the Timeless",
@@ -47,234 +375,7 @@
 
 
 
-  "echoes.timeless" : "<ltcolor>c=FFAA00;c=FF55FF;c=FFFF55;c=FF55FF;c=55cdff;Timeless</ltcolor>",
-
-
-
-  "echoes.echoes.timeless/starter" : "Somewhere in-between",
-  "echoes.echoes.timeless/first" : "The Outskirts",
-  "echoes.echoes.timeless/second" : "Stairways",
-  "echoes.echoes.timeless/third" : "The Waning Crescent",
-  "echoes.echoes.timeless/forth" : "Hanging Reflections",
-  "echoes.echoes.timeless/fifth" : "Lost Steps",
-  "echoes.echoes.timeless/sixth" : "Split Paths",
-
-
-  "section.echoes.general" : "Must Have",
-
-  "block.echoes.portal" : "Timeless Portal",
-  "block.echoes.display" : "Blacksmith Display",
-  "block.echoes.timeless_marker" : "Timeless Marker",
-  "block.echoes.upgrader" : "Blacksmith Upgrader",
-  "block.echoes.casket" : "Casket",
-  "block.echoes.floater" : "Floater",
-
-  "entity.echoes.lantern" : "Lantern",
-  "entity.echoes.soul_trader" : "Soul Trader",
-  "entity.echoes.soul_spectator" : "Soul Spectator",
-  "entity.echoes.sculk_heart" : "Sculk Heart",
-  "entity.echoes.timeless_corpse" : "Timeless Corpse",
-  "entity.echoes.soul" : "Soul",
-  "entity.echoes.unleashed_soul" : "Unleashed Soul",
-  "entity.echoes.aoe" : "Area Effect",
-  "entity.echoes.totem" : "Totem",
-  "entity.echoes.timeless_portal" : "Timeless Portal",
-  "entity.echoes.sculked_trader" : "Sculked Trader",
-  "entity.echoes.sculked" : "Sculked",
-  "entity.echoes.hollowed" : "Hollowed",
-  "entity.echoes.watcher" : "Watcher",
-  "item.echoes.sculked_spawn_egg" : "Sculked Spawn Egg",
-  "item.echoes.hollowed_spawn_egg" : "Hollowed Spawn Egg",
-  "item.echoes.sculked_trader_spawn_egg" : "Sculked Trader Spawn Egg",
-  "item.echoes.watcher_spawn_egg" : "Watcher Spawn Egg",
-  "section.echoes.spawn_eggs" : "Spawn Eggs",
-  "tag.entity_type.echoes.sculk_enemies" : "Sculk Enemies",
-  "tag.entity_type.echoes.prisma_enemies" : "Prisma Enemies",
-  "item.echoes.soul_heart_container" : "Soul Heart Container",
-
-
-
-
-
-
-
-  "section.echoes.sculk" : "Sculk",
-
-  "block.echoes.sculk_pillar" : "Sculk Pillar",
-  "block.echoes.sculk_slab" : "Sculk Slab",
-
-  "block.echoes.sculked_deepslate" : "Sculked Deepslate",
-  "block.echoes.sculked_deepslate_slab" : "Sculked Deepslate Slab",
-  "block.echoes.sculked_deepslate_stairs" : "Sculked Deepslate Stairs",
-  "block.echoes.sculked_deepslate_wall" : "Sculked Deepslate Wall",
-
-  "block.echoes.sculked_deepslate_bricks" : "Sculked Deepslate Bricks",
-  "block.echoes.sculked_deepslate_bricks_slab" : "Sculked Deepslate Bricks Slab",
-  "block.echoes.sculked_deepslate_bricks_stairs" : "Sculked Deepslate Bricks Stairs",
-  "block.echoes.sculked_deepslate_bricks_wall" : "Sculked Deepslate Bricks Wall",
-
-
-
-
-
-
-  "section.echoes.prisma" : "Prisma",
-
-  "block.echoes.prisma_pane" : "Prisma Pane",
-
-  "block.echoes.gleemslate_grass" : "Gleemslate Grass",
-  "block.echoes.chiseled_gleemslate" : "Chiseled Gleemslate",
-  "block.echoes.gleemslate_pillar" : "Gleemslate Pillar",
-  "block.echoes.trimmed_gleemslate" : "Trimmed Gleemslate",
-
-  "block.echoes.gleemslate" : "Gleemslate",
-  "block.echoes.gleemslate_slab" : "Gleemslate Slab",
-  "block.echoes.gleemslate_stairs" : "Gleemslate Stairs",
-  "block.echoes.gleemslate_wall" : "Gleemslate Wall",
-
-  "block.echoes.cut_gleemslate" : "Cut Gleemslate",
-  "block.echoes.cut_gleemslate_slab" : "Cut Gleemslate Slab",
-  "block.echoes.cut_gleemslate_stairs" : "Cut Gleemslate Stairs",
-  "block.echoes.cut_gleemslate_wall" : "Cut Gleemslate Wall",
-
-  "block.echoes.gleemslate_tiles" : "Gleemslate Tiles",
-  "block.echoes.gleemslate_tiles_slab" : "Gleemslate Tiles Slab",
-  "block.echoes.gleemslate_tiles_stairs" : "Gleemslate Tiles Stairs",
-  "block.echoes.gleemslate_tiles_wall" : "Gleemslate Tiles Wall",
-
-  "block.echoes.gleemslate_bricks" : "Gleemslate Bricks",
-  "block.echoes.gleemslate_bricks_slab" : "Gleemslate Bricks Slab",
-  "block.echoes.gleemslate_bricks_stairs" : "Gleemslate Bricks Stairs",
-  "block.echoes.gleemslate_bricks_wall" : "Gleemslate Bricks Wall",
-
-
-
-
-
-
-
-
-
-  "section.echoes.blacksmith_trades" : "Blacksmith Trades",
-
-  "item.echoes.echo_blade" : "Echo Blade",
-  "item.echoes.prisma_blade" : "Prisma Blade",
-  "item.echoes.ramattra" : "Ramattra",
-  "item.echoes.queens_requiem" : "The Queen's Requiem",
-  "entity.echoes.requiem_bolt" : "Requiem Bolt",
-  "item.echoes.queens_finale" : "The Queen's Finale",
-  "item.echoes.time_reaper" : "Time Reaper",
-  "item.echoes.gloombringer" : "Gloombringer",
-
-  "item.echoes.lucent_will" : "Lucent Will",
-  "item.echoes.time_keeper" : "Time Keeper",
-
-  "item.echoes.recovery_totem_item" : "Recovery Totem",
-
-
-
-
-
-
-
-
-
-
-  "section.echoes.materials" : "Materials",
-
-  "item.echoes.sculk_spawn" : "Sculk Spawn",
-  "item.echoes.hollowed_spine" : "Hollowed Spine",
-  "item.echoes.sculked_teeth" : "Sculked Teeth",
-  "block.echoes.sculk_tendril" : "Sculk Tendril",
-  "item.echoes.echoing_marrow" : "Echoing Marrow",
-  "item.echoes.rot_brain" : "Rot Brain",
-
-  "item.echoes.prisma_shard" : "Prisma Shard",
-  "item.echoes.lattice" : "Lattice",
-  "item.echoes.lucent_shard" : "Lucent Shard",
-  "item.echoes.crystal_core" : "Crystal Core",
-  "item.echoes.lucent_die" : "Lucent Die",
-
-
-  "item.echoes.timelost_helmet" : "Timelost Helmet",
-  "item.echoes.timelost_chestplate" : "Timelost Chestplate",
-  "item.echoes.timelost_leggings" : "Timelost Leggings",
-  "item.echoes.timelost_boots" : "Timelost Boots",
-  "item.echoes.forsaken_helmet" : "Forsaken Helmet",
-  "item.echoes.forsaken_chestplate" : "Forsaken Chestplate",
-  "item.echoes.forsaken_leggings" : "Forsaken Leggings",
-  "item.echoes.forsaken_boots" : "Forsaken Boots",
-  "item.echoes.queens_circlet" : "The Queen's Circlet",
-  "item.echoes.queens_kirtle" : "The Queen's Kirtle",
-  "item.echoes.queens_drapes" : "The Queen's Drapes",
-  "item.echoes.queens_heels" : "The Queen's Heels",
-
-
-
-
-
-
-  "echoes.rarity.common" : "<eccommon>§lCOMMON</eccommon>",
-  "echoes.rarity.uncommon" : "<ecuncommon>§lUNCOMMON</ecuncommon>",
-  "echoes.rarity.rare" : "<ecrare>§lRARE</ecrare>",
-  "echoes.rarity.epic" : "<ecepic>§lEPIC</ecepic>",
-  "echoes.rarity.legendary" : "<eclegendary>LEGENDARY</eclegendary>",
-
-  "echoes.rarity.common.simple" : "Common",
-  "echoes.rarity.uncommon.simple" : "Uncommon",
-  "echoes.rarity.rare.simple" : "Rare",
-  "echoes.rarity.epic.simple" : "Epic",
-  "echoes.rarity.legendary.simple" : "Legendary",
-
-  "echoes.restriction.depth.range" : "Depth %s to %s",
-  "echoes.restriction.depth.min" : "Depth %s or deeper",
-  "echoes.restriction.depth.max" : "Depth %s or shallower",
-  "echoes.restriction.depth_bias" : "Best at depth %s (±%s), +%s weight",
-  "echoes.restriction.advancement" : "Requires advancement %s",
-  "echoes.restriction.has_item" : "Requires %sx %s",
-  "echoes.restriction.killed_entity" : "Dropped by %s",
-
-  "echoes.jei.timeless_loot" : "Timeless Loot",
-  "echoes.jei.chest_loot" : "Timeless Chest Loot",
-  "emi.category.echoes.timeless_loot" : "Timeless Loot",
-  "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
-  "echoes.jei.blacksmith_trade" : "Blacksmith Trades",
-  "echoes.jei.blacksmith_upgrade" : "Blacksmith Upgrades",
-  "emi.category.echoes.blacksmith_trade" : "Blacksmith Trades",
-  "emi.category.echoes.blacksmith_upgrade" : "Blacksmith Upgrades",
-  "echoes.jei.weight" : "Weight: %s",
-  "echoes.jei.timeless_chance" : "Timeless: %s%%",
-  "echoes.jei.no_restrictions" : "No restrictions",
-  "echoes.jei.restrictions" : "Restrictions:",
-  "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
-  "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards.",
-
-  "echoes.damage_type.physical" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor>",
-  "echoes.damage_type.sculk" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor>",
-  "echoes.damage_type.prisma" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor>",
-  "echoes.damage_type.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
-  "echoes.damage_type.soul" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor>",
-
-  "echoes.keyword.physical_damage" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor> Damage",
-  "echoes.keyword.physical_damage.description" : "Unaligned damage.",
-
-  "echoes.keyword.sculk_damage" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor> Damage",
-  "echoes.keyword.sculk_damage.description" : "Sculk-aligned damage.",
-
-  "echoes.keyword.prisma_damage" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor> Damage",
-  "echoes.keyword.prisma_damage.description" : "Prisma-aligned damage.",
-
-  "echoes.keyword.lacerate_damage" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor> Damage",
-  "echoes.keyword.lacerate_damage.description" : "Lacerate-aligned damage.",
-
-  "echoes.keyword.soul_damage" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor> Damage",
-  "echoes.keyword.soul_damage.description" : "Soul-aligned damage.",
-
-  "echoes.keyword.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
-  "echoes.keyword.lacerate.description" : "Lacerated enemies explode upon death, damaging enemies around them.",
-
-  "echoes.keyword.totem" : "Totem",
-  "echoes.keyword.totem.description" : "Totems stay on the ground and affect the area around it.",
+  "_comment.death_messages" : "==================== DEATH MESSAGES ====================",
 
   "death.attack.echoes.echo" : "%1$s was struck down",
   "death.attack.echoes.echo.player" : "%1$s was struck down by %2$s",

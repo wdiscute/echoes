@@ -18,6 +18,17 @@ public interface ECKeywords
     //mechanics
     Keyword LACERATE = new Keyword("lacerate");
     Keyword TOTEM = new Keyword("totem");
+    Keyword SOULS = new Keyword("souls");
+
+    //effects, same id as the effect
+    Keyword RESONANCE = new Keyword("resonance");
+    Keyword REFRACTION = new Keyword("refraction");
+    Keyword HAUNTING = new Keyword("haunting");
+    Keyword DISSONANCE = new Keyword("dissonance");
+    Keyword FRACTURE = new Keyword("fracture");
+    Keyword SEVERANCE = new Keyword("severance");
+    Keyword HARVEST = new Keyword("harvest");
+    Keyword FAMINE = new Keyword("famine");
 
     //keyword for a damage type, e.g. echoes:soul -> soul_damage
     static Keyword damage(ResourceKey<EchoDamageType> type)

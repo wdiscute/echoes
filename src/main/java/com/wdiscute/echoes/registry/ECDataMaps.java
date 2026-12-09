@@ -12,10 +12,11 @@ import java.util.List;
 
 public interface ECDataMaps
 {
-    //perks a player has while the effect is active, data/echoes/data_maps/mob_effect/effect_perks.json
-    DataMapType<MobEffect, List<PerkInstance>> EFFECT_PERKS = DataMapType.builder(
-                    Echoes.rl("effect_perks"), Registries.MOB_EFFECT, PerkInstance.CODEC.listOf())
-            .synced(PerkInstance.CODEC.listOf(), false)
+    //perks a player has while the effect is active, one list per effect level
+    //data/echoes/data_maps/mob_effect/effect_perks.json
+    DataMapType<MobEffect, List<List<PerkInstance>>> EFFECT_PERKS = DataMapType.builder(
+                    Echoes.rl("effect_perks"), Registries.MOB_EFFECT, PerkInstance.CODEC.listOf().listOf())
+            .synced(PerkInstance.CODEC.listOf().listOf(), false)
             .build();
 
     static void register(IEventBus eventBus)

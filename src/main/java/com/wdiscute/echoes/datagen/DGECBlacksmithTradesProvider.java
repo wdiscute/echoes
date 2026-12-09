@@ -64,6 +64,20 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
 
         );
 
+        allRarities(context, ECItems.HAUNTING_TOTEM_ITEM.get(),
+                List.of(
+                        new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(1, 5, 15, 32, 64)),
+                        new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(0, 2, 5, 10, 25))
+                ),
+
+                new RaritifiedPerk(ECPerks.HAUNTING_TOTEM,
+                        new RarityValues(Perk.VALUE, 20, 20, 20, 20, 20),
+                        new RarityValues(Perk.DURATION, 300, 300, 300, 300, 300),
+                        new RarityValues(Perk.RANGE, 4, 4, 4, 4, 4)
+                )
+
+        );
+
 
         //
         //
@@ -164,8 +178,8 @@ public class DGECBlacksmithTradesProvider extends DatapackBuiltinEntriesProvider
                         new RaritifiedCost(Items.DIAMOND, new RarityValues(1, 1, 1, 1, 1))
                 ),
 
+                new RaritifiedPerk(ECPerks.EXTRA_PRISMA_DAMAGE, new RarityValues(Perk.DAMAGE, 2, 3, 4, 5, 6)),
                 new RaritifiedPerk(ECPerks.QUEENS_REQUIEM,
-                        new RarityValues(Perk.DAMAGE, 2, 3, 4, 5, 6),
                         new RarityValues(Perk.COOLDOWN, 200, 200, 200, 200, 200),
                         new RarityValues(QueensRequiemPerk.CHARGES, 4, 4, 4, 4, 4)
                 )

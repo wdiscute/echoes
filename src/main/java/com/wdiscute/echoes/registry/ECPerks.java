@@ -2,6 +2,7 @@ package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.generic.*;
+import com.wdiscute.echoes.perk.totem.HauntingTotemPerk;
 import com.wdiscute.echoes.perk.totem.RecoveryTotemPerk;
 import com.wdiscute.echoes.perk.unique.EchoBladePerk;
 import com.wdiscute.echoes.perk.unique.QueensFinalePerk;
@@ -25,6 +26,7 @@ public interface ECPerks
     DeferredHolder<Perk, Perk> EXTRA_PHYSICAL_DAMAGE = register("extra_psysical_damage", () -> new ExtraDamagePerk(ECDamageTypes.PHYSICAL));
     DeferredHolder<Perk, Perk> EXTRA_SCULK_DAMAGE = register("extra_sculk_damage", () -> new ExtraDamagePerk(ECDamageTypes.SCULK));
     DeferredHolder<Perk, Perk> EXTRA_PRISMA_DAMAGE = register("extra_prisma_damage", () -> new ExtraDamagePerk(ECDamageTypes.PRISMA));
+    DeferredHolder<Perk, Perk> EXTRA_SOUL_DAMAGE = register("extra_soul_damage", () -> new ExtraDamagePerk(ECDamageTypes.SOUL));
     DeferredHolder<Perk, Perk> PERCENT_PRISMA_DAMAGE = register("percent_prisma_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.PRISMA));
     DeferredHolder<Perk, Perk> PERCENT_SOUL_DAMAGE = register("percent_soul_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SOUL));
     DeferredHolder<Perk, Perk> PERCENT_SCULK_DAMAGE = register("percent_sculk_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SCULK));
@@ -40,10 +42,14 @@ public interface ECPerks
     //reduces every damage type
     DeferredHolder<Perk, Perk> FLAT_REDUCE_DAMAGE_TAKEN = register("flat_reduce_damage_taken", () -> new FlatReduceDamageTakenPerk(null));
     DeferredHolder<Perk, Perk> FLAT_INCREASE_DAMAGE_TAKEN = register("flat_increase_damage_taken", FlatIncreaseDamageTakenPerk::new);
+    DeferredHolder<Perk, Perk> PERCENT_SCULK_DAMAGE_TAKEN = register("percent_sculk_damage_taken", () -> new PercentDamageTakenPerk(ECDamageTypes.SCULK));
+    DeferredHolder<Perk, Perk> PERCENT_PRISMA_DAMAGE_TAKEN = register("percent_prisma_damage_taken", () -> new PercentDamageTakenPerk(ECDamageTypes.PRISMA));
+    DeferredHolder<Perk, Perk> PERCENT_SOUL_DAMAGE_TAKEN = register("percent_soul_damage_taken", () -> new PercentDamageTakenPerk(ECDamageTypes.SOUL));
     //DeferredHolder<Perk, Perk> INCREASE_TIME_ON_ENTERING_LEVEL = register("increase_time_on_entering_level", IncreaseTimeOnEnteringLevelPerk::new);
 
     //totem
     DeferredHolder<Perk, Perk> RECOVERY_TOTEM = register("recovery_totem", RecoveryTotemPerk::new);
+    DeferredHolder<Perk, Perk> HAUNTING_TOTEM = register("haunting_totem", HauntingTotemPerk::new);
 
 
     //fake perks
