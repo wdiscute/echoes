@@ -44,9 +44,11 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -111,6 +113,26 @@ public class ECEvents
     }
 
     @SubscribeEvent
+    public static void playerTick(PlayerTickEvent.Post event)
+    {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
+
+        sp.awardStat(ECStats.TIME_IN_TIMELESS.get());
+
+        //check time advancements once a second
+        if (sp.tickCount % 20 == 0)
+            ECTriggers.TIME_IN_TIMELESS.get().trigger(sp);
+    }
+
+    @SubscribeEvent
+    public static void itemPickup(ItemEntityPickupEvent.Post event)
+    {
+        if (event.getPlayer() instanceof ServerPlayer sp && event.getOriginalStack().has(ECDataComponents.TIMELESS))
+            ECTriggers.PICKED_UP_TIMELESS_LOOT.get().trigger(sp);
+    }
+
+    @SubscribeEvent
     public static void addCommand(RegisterCommandsEvent event)
     {
         ECCommands.register(event.getDispatcher(), event.getBuildContext());
@@ -149,6 +171,8 @@ public class ECEvents
             //if server side
             if (entityKilled instanceof ServerPlayer sp)
             {
+                sp.awardStat(ECStats.TIMELESS_DEATHS.get());
+                ECTriggers.DIED_IN_TIMELESS.get().trigger(sp);
                 //get closest timelessInstance
                 TimelessInstance closest = TimelessManager.getClosest(sp.level().getServer(), sp.blockPosition());
 
@@ -165,6 +189,9 @@ public class ECEvents
             TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), entityKilled.blockPosition());
             if (closest != null)
                 closest.addLoot(sl, killer instanceof Player killerPlayer ? killerPlayer : null, entityKilled);
+
+            if (killer instanceof ServerPlayer killerPlayer)
+                killerPlayer.awardStat(ECStats.TIMELESS_KILLS.get());
 
             //lacerate stacks explode and get claimed by the killer's weapons
             Lacerate.onDeath(entityKilled, killer instanceof Player killerPlayer ? killerPlayer : null);

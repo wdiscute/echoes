@@ -7,7 +7,8 @@ import com.wdiscute.echoes.damage.LacerateConsume;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
-import com.wdiscute.echoes.registry.ECPerkTags;
+import com.wdiscute.echoes.registry.ECDataMaps;
+import com.wdiscute.echoes.registry.ECKeywords;
 import com.wdiscute.echoes.perk.totem.TotemPerk;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.ChatFormatting;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +50,13 @@ public abstract class Perk
         //add all perks from armor
         perks.addAll(getArmorPerks(player));
 
-        //todo add off-hand item??? probably not
+        //add all perks from active effects
+        for (MobEffectInstance effect : player.getActiveEffects())
+        {
+            List<PerkInstance> effectPerks = effect.getEffect().getData(ECDataMaps.EFFECT_PERKS);
+            if (effectPerks != null)
+                perks.addAll(effectPerks);
+        }
 
         return perks;
     }
@@ -179,55 +187,52 @@ public abstract class Perk
         return 0;
     }
 
-    public abstract List<MutableComponent> getItemTooltip(ItemStack stack, PerkInstance instance);
-
-    public abstract List<MutableComponent> getShopTooltip(ItemStack stack, PerkInstance instance);
-
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
+    //ability name, null for perks that are only stats
+    @Nullable
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return List.of();
+        return null;
     }
+
+    //stat lines, or what the ability does when it has a title
+    public abstract List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance);
 
     //keywords explained next to the display, duplicates across perks are shown once
-    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    public List<Keyword> getKeywords(ItemStack stack, PerkInstance instance)
     {
-        //every totem gets the totem tag
+        //every totem gets the totem keyword
         if (this instanceof TotemPerk)
-            return List.of(ECPerkTags.TOTEM);
+            return List.of(ECKeywords.TOTEM);
 
         return List.of();
     }
 
-    //stat lines shown on hover, only for perks without an extended tooltip
+    //stat lines shown on hover, only for perks without a title
     public List<MutableComponent> getStatLines(ItemStack stack, PerkInstance instance)
     {
         List<MutableComponent> lines = new ArrayList<>();
-        if (!getShopExtendedTooltip(stack, instance).isEmpty())
+        if (getTitle(stack, instance) != null)
             return lines;
 
-        List<MutableComponent> stats = getItemTooltip(stack, instance);
-        if (stats != null)
-            for (MutableComponent stat : stats)
-                lines.add(stat.withStyle(ChatFormatting.GRAY));
+        for (MutableComponent stat : getDescription(stack, instance))
+            lines.add(stat.withStyle(ChatFormatting.GRAY));
 
         return lines;
     }
 
-    //ability lines shown on hover, the name first and the description below it when details is true
+    //ability lines shown on hover, the title first and the description below it when details is true
     public List<MutableComponent> getAbilityLines(ItemStack stack, PerkInstance instance, boolean details)
     {
         List<MutableComponent> lines = new ArrayList<>();
-        List<MutableComponent> extended = getShopExtendedTooltip(stack, instance);
-        if (extended.isEmpty())
+        MutableComponent title = getTitle(stack, instance);
+        if (title == null)
             return lines;
 
-        //first line is the ability name
-        MutableComponent name = extended.getFirst().copy().withStyle(s -> s.withBold(false));
-        lines.add(Component.literal("◆ ").append(name).withStyle(ChatFormatting.DARK_PURPLE));
+        lines.add(Component.literal("◆ ").append(title).withStyle(ChatFormatting.DARK_PURPLE));
 
         if (details)
-            for (int i = 1; i < extended.size(); i++)
-                lines.add(Component.literal("  ").append(extended.get(i)).withStyle(ChatFormatting.GRAY));
+            for (MutableComponent line : getDescription(stack, instance))
+                lines.add(Component.literal("  ").append(line).withStyle(ChatFormatting.GRAY));
 
         return lines;
     }

@@ -3,10 +3,8 @@ package com.wdiscute.echoes.perk.generic;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessManager;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -15,10 +13,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class ExtraDamageConsumesTimePerk extends SimplePerk
+public class ExtraDamageConsumesTimePerk extends Perk
 {
     @Override
     public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
@@ -36,9 +33,9 @@ public class ExtraDamageConsumesTimePerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return List.of(Component.literal("Temporal Decay").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("Temporal Decay");
     }
 
     @Override
@@ -48,13 +45,8 @@ public class ExtraDamageConsumesTimePerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        List<MutableComponent> list = new ArrayList<>();
-
-        list.add(Component.literal("Temporal Decay").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Spend %s seconds for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
-
-        return list;
+        return List.of(line("Spend %s seconds for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
     }
 }

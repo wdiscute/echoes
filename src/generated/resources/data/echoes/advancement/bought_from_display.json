@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:found_portal",
+  "criteria": {
+    "bought_from_display": {
+      "trigger": "echoes:bought_from_display"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.bought_from_display.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:display"
+    },
+    "title": {
+      "translate": "advancements.echoes.bought_from_display.title"
+    }
+  },
+  "requirements": [
+    [
+      "bought_from_display"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

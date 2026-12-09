@@ -4,6 +4,8 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.echoes.registry.ECDataComponents;
+import com.wdiscute.echoes.registry.ECStats;
+import com.wdiscute.echoes.registry.ECTriggers;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.utils.InventoryManagement;
 import com.wdiscute.utils.Utils;
@@ -17,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -100,6 +103,12 @@ public class DisplayBlockEntity extends BlockEntity
 
         //pay cost
         InventoryManagement.payItems(trade.first().cost(), player.getInventory());
+
+        if (player instanceof ServerPlayer sp)
+        {
+            sp.awardStat(ECStats.BLACKSMITH_PURCHASES.get());
+            ECTriggers.BOUGHT_FROM_DISPLAY.get().trigger(sp);
+        }
 
         //playSound
         level.playSound(null, getBlockPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 2);

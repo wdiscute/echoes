@@ -1,23 +1,20 @@
 package com.wdiscute.echoes.perk.unique;
 
-import com.wdiscute.echoes.registry.ECPerkTags;
-import com.wdiscute.echoes.perk.PerkTag;
+import com.wdiscute.echoes.registry.ECKeywords;
+import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class RamattraPerk extends SimplePerk
+public class RamattraPerk extends Perk
 {
     @Override
     public ResourceKey<EchoDamageType> getDamageType(ItemStack weapon, PerkInstance instance)
@@ -26,20 +23,15 @@ public class RamattraPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return List.of(Component.literal("Soul Unleash").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("Soul Unleash");
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        List<MutableComponent> list = new ArrayList<>();
-
-        list.add(Component.literal("Soul Unleash").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("[Use] to unleash souls that deal ").append(damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage")));
-
-        return list;
+        return List.of(line("[Use] to unleash souls that deal ").append(damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage")));
     }
 
     @Override
@@ -49,8 +41,8 @@ public class RamattraPerk extends SimplePerk
     }
 
     @Override
-    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    public List<Keyword> getKeywords(ItemStack stack, PerkInstance instance)
     {
-        return List.of(ECPerkTags.SOUL_DAMAGE);
+        return List.of(ECKeywords.SOUL_DAMAGE);
     }
 }

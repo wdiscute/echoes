@@ -5,10 +5,10 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-public class EmptyPerk extends SimplePerk
+public class EmptyPerk extends Perk
 {
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         return List.of();
     }

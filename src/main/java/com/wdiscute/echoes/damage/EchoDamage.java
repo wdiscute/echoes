@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDamageTypes;
+import com.wdiscute.echoes.registry.ECStats;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
@@ -222,12 +223,26 @@ public class EchoDamage
         APPLYING.push(this);
         try
         {
-            return target.hurt(source, total);
+            boolean hurt = target.hurt(source, total);
+
+            if (hurt && player != null)
+                awardDamageStats(player);
+
+            return hurt;
         }
         finally
         {
             APPLYING.pop();
         }
+    }
+
+    //damage dealt stats, times 10
+    private void awardDamageStats(Player player)
+    {
+        player.awardStat(ECStats.SCULK_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.SCULK, 0f) * 10));
+        player.awardStat(ECStats.PRISMA_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.PRISMA, 0f) * 10));
+        player.awardStat(ECStats.LACERATE_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.LACERATE, 0f) * 10));
+        player.awardStat(ECStats.SOUL_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.SOUL, 0f) * 10));
     }
 
     private DamageSource createSource(LivingEntity target)

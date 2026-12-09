@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:found_portal",
+  "criteria": {
+    "picked_up_timeless_loot": {
+      "trigger": "echoes:picked_up_timeless_loot"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.timeless_loot.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:time_keeper"
+    },
+    "title": {
+      "translate": "advancements.echoes.timeless_loot.title"
+    }
+  },
+  "requirements": [
+    [
+      "picked_up_timeless_loot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

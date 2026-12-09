@@ -7,7 +7,7 @@ import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.PerkTag;
+import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.InventoryManagement;
 import com.wdiscute.utils.MaybeStack;
@@ -161,46 +161,46 @@ public class DisplayGuiLayer implements LayeredDraw.Layer
                 //  `--'    `--`--' .`-  /  `----'
                 //                  `---'
 
-                Set<PerkTag> tags = new LinkedHashSet<>();
+                Set<Keyword> keywords = new LinkedHashSet<>();
                 for (PerkInstance perkInstance : perks)
-                    tags.addAll(perkInstance.perk().getTags(stack, perkInstance));
+                    keywords.addAll(perkInstance.perk().getKeywords(stack, perkInstance));
 
-                if (tags.isEmpty()) return;
+                if (keywords.isEmpty()) return;
 
-                int tagWidth = 150;
+                int keywordWidth = 150;
                 int padding = 6;
-                int tagSpacing = 8;
+                int keywordSpacing = 8;
 
-                //name line then the wrapped description for each tag
+                //name line then the wrapped description for each keyword
                 List<List<FormattedCharSequence>> descriptions = new ArrayList<>();
-                int tagsHeight = 0;
-                for (PerkTag tag : tags)
+                int keywordsHeight = 0;
+                for (Keyword keyword : keywords)
                 {
-                    List<FormattedCharSequence> description = font.split(tag.description().withStyle(ChatFormatting.GRAY), tagWidth);
+                    List<FormattedCharSequence> description = font.split(keyword.description().withStyle(ChatFormatting.GRAY), keywordWidth);
                     descriptions.add(description);
-                    tagsHeight += 11 + description.size() * 10;
+                    keywordsHeight += 11 + description.size() * 10;
                 }
-                tagsHeight += (tags.size() - 1) * tagSpacing;
+                keywordsHeight += (keywords.size() - 1) * keywordSpacing;
 
-                int tagX = width / 2 + 62;
-                int tagY = (height - tagsHeight) / 2;
+                int keywordX = width / 2 + 62;
+                int keywordY = (height - keywordsHeight) / 2;
 
                 //render background
-                ScreenUtils.fill(guiGraphics, tagX - padding, tagY - padding, tagWidth + padding * 2, tagsHeight + padding * 2, 0xAA000000);
+                ScreenUtils.fill(guiGraphics, keywordX - padding, keywordY - padding, keywordWidth + padding * 2, keywordsHeight + padding * 2, 0xAA000000);
 
                 int index = 0;
-                for (PerkTag tag : tags)
+                for (Keyword keyword : keywords)
                 {
-                    guiGraphics.drawString(font, tag.name().withStyle(ChatFormatting.BOLD), tagX, tagY, 0xffffffff, true);
-                    tagY += 11;
+                    guiGraphics.drawString(font, keyword.name().withStyle(ChatFormatting.BOLD), keywordX, keywordY, 0xffffffff, true);
+                    keywordY += 11;
 
                     for (FormattedCharSequence line : descriptions.get(index))
                     {
-                        guiGraphics.drawString(font, line, tagX, tagY, 0xffffffff, true);
-                        tagY += 10;
+                        guiGraphics.drawString(font, line, keywordX, keywordY, 0xffffffff, true);
+                        keywordY += 10;
                     }
 
-                    tagY += tagSpacing;
+                    keywordY += keywordSpacing;
                     index++;
                 }
             }

@@ -1,17 +1,15 @@
 package com.wdiscute.echoes.perk.unique;
 
+import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.registry.ECDataComponents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class EchoBladePerk extends SimplePerk
+public class EchoBladePerk extends Perk
 {
     public static final String ECHO_DAMAGE = "echo_damage";
     public static final String PRISMA_DAMAGE = "prisma_damage";
@@ -30,24 +28,17 @@ public class EchoBladePerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("A Timeless Fight").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("A Timeless Fight");
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance amplifiers)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        List<MutableComponent> list = new ArrayList<>();
-        boolean isPrisma = stack.getOrDefault(ECDataComponents.IS_PRISMA_BLADE, false);
+        if (stack.getOrDefault(ECDataComponents.IS_PRISMA_BLADE, false))
+            return List.of(Component.literal("[Use] to become the Echo Blade"));
 
-        list.add(Component.literal("A Timeless Fight").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-
-        if(isPrisma)
-            list.add(Component.literal("[Use] to become the Echo Blade"));
-        else
-            list.add(Component.literal("[Use] to become the Prisma Blade"));
-
-        return list;
+        return List.of(Component.literal("[Use] to become the Prisma Blade"));
     }
 }

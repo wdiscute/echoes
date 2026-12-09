@@ -4,10 +4,8 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessManager;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -16,10 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class ExtraTicksPerKillPerk extends SimplePerk
+public class ExtraTicksPerKillPerk extends Perk
 {
     @Override
     public void onEntityKilled(@NotNull EchoDamage killingBlow, PerkInstance instance)
@@ -34,9 +31,9 @@ public class ExtraTicksPerKillPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance value)
     {
-        return List.of(Component.literal("Timeless Souls").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("Timeless Souls");
     }
 
     @Override
@@ -46,14 +43,9 @@ public class ExtraTicksPerKillPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance amplifiers)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance amplifiers)
     {
-        List<MutableComponent> list = new ArrayList<>();
-
-        list.add(Component.literal("Timeless Souls").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Kills add %s seconds to the rift", num(amplifiers, Perk.VALUE)));
-
-        return list;
+        return List.of(line("Kills add %s seconds to the rift", num(amplifiers, Perk.VALUE)));
     }
 
     @Override

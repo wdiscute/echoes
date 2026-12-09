@@ -1,7 +1,7 @@
 package com.wdiscute.echoes.perk.unique;
 
-import com.wdiscute.echoes.registry.ECPerkTags;
-import com.wdiscute.echoes.perk.PerkTag;
+import com.wdiscute.echoes.registry.ECKeywords;
+import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
@@ -11,8 +11,9 @@ import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltEntity;
 import com.wdiscute.echoes.item.QueensRequiemItem;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.registry.ECDamageTypes;
+import com.wdiscute.echoes.registry.ECStats;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class QueensRequiemPerk extends SimplePerk
+public class QueensRequiemPerk extends Perk
 {
     //damage is the shot damage, cooldown is the ticks to refill a charge
     public static final String CHARGES = "charges";
@@ -36,7 +37,12 @@ public class QueensRequiemPerk extends SimplePerk
     {
         //only its own bolts lacerate, the bolt's damage itself is built by the item
         if (damage.directEntity instanceof RequiemBoltEntity)
+        {
             Lacerate.addStacks(damage.target, 1);
+
+            if (damage.getPlayer() != null)
+                damage.getPlayer().awardStat(ECStats.LACERATE_STACKS_APPLIED.get());
+        }
     }
 
     @Override
@@ -61,7 +67,13 @@ public class QueensRequiemPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
+    {
+        return Component.literal("Requiem");
+    }
+
+    @Override
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         return List.of(
                 damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage per shot"),
@@ -70,8 +82,8 @@ public class QueensRequiemPerk extends SimplePerk
     }
 
     @Override
-    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    public List<Keyword> getKeywords(ItemStack stack, PerkInstance instance)
     {
-        return List.of(ECPerkTags.PRISMA_DAMAGE, ECPerkTags.LACERATE);
+        return List.of(ECKeywords.PRISMA_DAMAGE, ECKeywords.LACERATE);
     }
 }

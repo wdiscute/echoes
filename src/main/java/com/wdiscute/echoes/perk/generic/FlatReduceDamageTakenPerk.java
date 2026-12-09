@@ -7,7 +7,6 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.NotNull;
@@ -17,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Set;
 
-public class FlatReduceDamageTakenPerk extends SimplePerk
+public class FlatReduceDamageTakenPerk extends Perk
 {
     //null reduces every type
     @Nullable
@@ -41,7 +40,7 @@ public class FlatReduceDamageTakenPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         String amount = "-" + Echoes.FORMAT.format(value.getValue());
 

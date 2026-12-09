@@ -54,6 +54,12 @@ public class Lacerate
         if (killer != null)
             claim(new LacerateConsume(killer, entity, stacks));
 
+        explode(entity, killer, stacks);
+    }
+
+    //damages everything around the entity, source may be null when no player caused it
+    public static void explode(LivingEntity entity, @Nullable Player source, int stacks)
+    {
         burstEffects(entity, stacks);
 
         //explosion doesn't trigger perks or knock back, it can kill and chain into other lacerated entities
@@ -65,7 +71,7 @@ public class Lacerate
             //full damage up close, down to nothing at 10 blocks
             float falloff = 1 - target.distanceTo(entity) / 10;
 
-            new EchoDamage(killer, null, ItemStack.EMPTY)
+            new EchoDamage(source, null, ItemStack.EMPTY)
                     .add(ECDamageTypes.LACERATE, 4 * stacks * falloff)
                     .noPerks()
                     .noKnockback()

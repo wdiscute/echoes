@@ -7,7 +7,6 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class ExtraSculkDamagePerk extends SimplePerk
+public class ExtraSculkDamagePerk extends Perk
 {
     @Override
     public ResourceKey<EchoDamageType> getDamageType(ItemStack weapon, PerkInstance instance)
@@ -36,7 +35,7 @@ public class ExtraSculkDamagePerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         return List.of(line("%s sculk-aligned damage", "+" + Echoes.FORMAT.format(value.getDamage())));
     }

@@ -3,6 +3,7 @@ package com.wdiscute.echoes.timeless;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.registry.ECDataAttachments;
+import com.wdiscute.echoes.registry.ECStats;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.Counter;
@@ -161,6 +162,7 @@ public record TimelessData(long timeToExit,
         if (newSouls >= 0)
         {
             player.setData(ECDataAttachments.TIMELESS_DATA, data.withSouls(newSouls));
+            player.awardStat(ECStats.SOULS_CONSUMED.get(), Math.round(souls * 10));
             return true;
         }
 

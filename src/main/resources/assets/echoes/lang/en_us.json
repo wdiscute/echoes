@@ -3,6 +3,48 @@
 
   "biome.echoes.timeless" : "Timeless",
 
+  "advancements.echoes.found_portal.title" : "In the World Below",
+  "advancements.echoes.found_portal.description" : "Find an out-of-place portal in the overworld",
+
+  "advancements.echoes.timeless_loot.title" : "What is it You Desire?",
+  "advancements.echoes.timeless_loot.description" : "Pick up your first piece of timeless loot",
+
+  "advancements.echoes.timeless_death.title" : "The Burden of an Endless Dream",
+  "advancements.echoes.timeless_death.description" : "Die in the timeless",
+
+  "advancements.echoes.timeless_deaths_10.title" : "Ancient Waters",
+  "advancements.echoes.timeless_deaths_10.description" : "Die 10 times in the timeless",
+
+  "advancements.echoes.timeless_deaths_50.title" : "Anamnesis",
+  "advancements.echoes.timeless_deaths_50.description" : "Die 50 times in the timeless",
+
+  "advancements.echoes.time_in_timeless_1h.title" : "A New Sense of Belonging",
+  "advancements.echoes.time_in_timeless_1h.description" : "Spend 1 hour in the timeless",
+
+  "advancements.echoes.time_in_timeless_5h.title" : "The Insight of Solitude",
+  "advancements.echoes.time_in_timeless_5h.description" : "Spend 5 hours in the timeless",
+
+  "advancements.echoes.time_in_timeless_15h.title" : "One Normally Awakes",
+  "advancements.echoes.time_in_timeless_15h.description" : "Spend 15 hours in the timeless",
+
+  "advancements.echoes.bought_from_display.title" : "A Guide Through the Eternal Dark",
+  "advancements.echoes.bought_from_display.description" : "Buy an item from a blacksmith display",
+
+  "advancements.echoes.upgraded_item.title" : "Asylum from the Transient Form",
+  "advancements.echoes.upgraded_item.description" : "Upgrade an item",
+
+  "stat.echoes.timeless_deaths" : "Timeless Deaths",
+  "stat.echoes.timeless_kills" : "Timeless Mobs Killed",
+  "stat.echoes.time_in_timeless" : "Time in the Timeless",
+  "stat.echoes.blacksmith_purchases" : "Blacksmith Purchases",
+  "stat.echoes.upgrades" : "Items Upgraded",
+  "stat.echoes.souls_consumed" : "Souls Consumed",
+  "stat.echoes.lacerate_stacks_applied" : "Lacerate Stacks Applied",
+  "stat.echoes.sculk_damage_dealt" : "Sculk Damage Dealt",
+  "stat.echoes.prisma_damage_dealt" : "Prisma Damage Dealt",
+  "stat.echoes.lacerate_damage_dealt" : "Lacerate Damage Dealt",
+  "stat.echoes.soul_damage_dealt" : "Soul Damage Dealt",
+
 
 
   "echoes.timeless" : "<ltcolor>c=FFAA00;c=FF55FF;c=FFFF55;c=FF55FF;c=55cdff;Timeless</ltcolor>",
@@ -213,20 +255,26 @@
   "echoes.damage_type.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
   "echoes.damage_type.soul" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor>",
 
-  "echoes.perk_tag.physical_damage" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor> Damage",
-  "echoes.perk_tag.physical_damage.description" : "Unaligned damage. Other perks can boost it.",
-  "echoes.perk_tag.sculk_damage" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor> Damage",
-  "echoes.perk_tag.sculk_damage.description" : "Sculk-aligned damage. Other perks can boost it.",
-  "echoes.perk_tag.prisma_damage" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor> Damage",
-  "echoes.perk_tag.prisma_damage.description" : "Prisma-aligned damage. Other perks can boost it.",
-  "echoes.perk_tag.lacerate_damage" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor> Damage",
-  "echoes.perk_tag.lacerate_damage.description" : "Lacerate-aligned damage. Other perks can boost it.",
-  "echoes.perk_tag.soul_damage" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor> Damage",
-  "echoes.perk_tag.soul_damage.description" : "Soul-aligned damage. Other perks can boost it.",
-  "echoes.perk_tag.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
-  "echoes.perk_tag.lacerate.description" : "Enemies get lacerated by perks, and others can consume it. Enemies that die while lacerated burst, hurting those nearby and setting off other lacerated enemies.",
-  "echoes.perk_tag.totem" : "Totem",
-  "echoes.perk_tag.totem.description" : "Stays on the ground and triggers on players inside its area.",
+  "echoes.keyword.physical_damage" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor> Damage",
+  "echoes.keyword.physical_damage.description" : "Unaligned damage.",
+
+  "echoes.keyword.sculk_damage" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor> Damage",
+  "echoes.keyword.sculk_damage.description" : "Sculk-aligned damage.",
+
+  "echoes.keyword.prisma_damage" : "<ltcolor>c=A2EFEB;c=FF9EE6;c=B5A2FF;c=A2EFEB;Prisma</ltcolor> Damage",
+  "echoes.keyword.prisma_damage.description" : "Prisma-aligned damage.",
+
+  "echoes.keyword.lacerate_damage" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor> Damage",
+  "echoes.keyword.lacerate_damage.description" : "Lacerate-aligned damage.",
+
+  "echoes.keyword.soul_damage" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Soul</ltcolor> Damage",
+  "echoes.keyword.soul_damage.description" : "Soul-aligned damage.",
+
+  "echoes.keyword.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
+  "echoes.keyword.lacerate.description" : "Lacerated enemies explode upon death, damaging enemies around them.",
+
+  "echoes.keyword.totem" : "Totem",
+  "echoes.keyword.totem.description" : "Totems stay on the ground and affect the area around it.",
 
   "death.attack.echoes.echo" : "%1$s was struck down",
   "death.attack.echoes.echo.player" : "%1$s was struck down by %2$s",

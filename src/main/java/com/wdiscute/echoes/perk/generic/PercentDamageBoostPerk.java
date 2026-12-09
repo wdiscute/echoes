@@ -1,13 +1,12 @@
 package com.wdiscute.echoes.perk.generic;
 
-import com.wdiscute.echoes.registry.ECPerkTags;
-import com.wdiscute.echoes.perk.PerkTag;
+import com.wdiscute.echoes.registry.ECKeywords;
+import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class PercentDamageBoostPerk extends SimplePerk
+public class PercentDamageBoostPerk extends Perk
 {
     private final ResourceKey<EchoDamageType> type;
 
@@ -44,15 +43,15 @@ public class PercentDamageBoostPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         String sign = value.getValue() < 0 ? "" : "+";
         return List.of(damageLine(stack, value, sign + Echoes.FORMAT.format(value.getValue()) + "%", " damage"));
     }
 
     @Override
-    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    public List<Keyword> getKeywords(ItemStack stack, PerkInstance instance)
     {
-        return List.of(ECPerkTags.damage(type));
+        return ECKeywords.forDamage(type);
     }
 }

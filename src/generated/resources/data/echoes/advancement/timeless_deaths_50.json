@@ -1,0 +1,49 @@
+{
+  "parent": "echoes:timeless_deaths_10",
+  "criteria": {
+    "died_in_timeless": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "stats": [
+                  {
+                    "type": "minecraft:custom",
+                    "stat": "echoes:timeless_deaths",
+                    "value": {
+                      "min": 50
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "echoes:died_in_timeless"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.timeless_deaths_50.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.echoes.timeless_deaths_50.title"
+    }
+  },
+  "requirements": [
+    [
+      "died_in_timeless"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

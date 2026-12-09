@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:found_portal",
+  "criteria": {
+    "died_in_timeless": {
+      "trigger": "echoes:died_in_timeless"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.timeless_death.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.echoes.timeless_death.title"
+    }
+  },
+  "requirements": [
+    [
+      "died_in_timeless"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

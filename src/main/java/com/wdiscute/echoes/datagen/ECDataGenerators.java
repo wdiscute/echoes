@@ -9,6 +9,7 @@ import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.data.AdvancementProvider;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -58,6 +59,9 @@ public class ECDataGenerators
 
         //entity tags
         gen.addProvider(event.includeServer(), new DGECEntityTypeTagsProvider(output, lookupProvider, existingFileHelper));
+
+        //advancements
+        gen.addProvider(event.includeServer(), new AdvancementProvider(output, lookupProvider, existingFileHelper, List.of(new DGECAdvancementProvider())));
 
         //loot table
         gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),

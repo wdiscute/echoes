@@ -17,7 +17,7 @@
             },
             {
               "amplifiers": {
-                "damage": 3.0
+                "damage": 8.0
               },
               "perk": "echoes:queens_finale"
             }
@@ -45,7 +45,7 @@
             },
             {
               "amplifiers": {
-                "damage": 4.0
+                "damage": 8.0
               },
               "perk": "echoes:queens_finale"
             }
@@ -73,7 +73,7 @@
             },
             {
               "amplifiers": {
-                "damage": 5.0
+                "damage": 8.0
               },
               "perk": "echoes:queens_finale"
             }
@@ -101,7 +101,7 @@
             },
             {
               "amplifiers": {
-                "damage": 6.0
+                "damage": 8.0
               },
               "perk": "echoes:queens_finale"
             }

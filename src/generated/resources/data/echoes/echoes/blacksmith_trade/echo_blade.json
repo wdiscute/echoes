@@ -13,7 +13,7 @@
               "amplifiers": {
                 "damage": 4.0
               },
-              "perk": "echoes:extra_damage"
+              "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
@@ -58,7 +58,7 @@
               "amplifiers": {
                 "damage": 5.0
               },
-              "perk": "echoes:extra_damage"
+              "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
@@ -103,7 +103,7 @@
               "amplifiers": {
                 "damage": 6.0
               },
-              "perk": "echoes:extra_damage"
+              "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
@@ -148,7 +148,7 @@
               "amplifiers": {
                 "damage": 7.0
               },
-              "perk": "echoes:extra_damage"
+              "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
@@ -193,7 +193,7 @@
               "amplifiers": {
                 "damage": 8.0
               },
-              "perk": "echoes:extra_damage"
+              "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {

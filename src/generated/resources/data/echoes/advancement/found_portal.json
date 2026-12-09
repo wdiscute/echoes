@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "found_portal": {
+      "trigger": "echoes:found_portal"
+    }
+  },
+  "display": {
+    "background": "echoes:textures/block/sculked_deepslate.png",
+    "description": {
+      "translate": "advancements.echoes.found_portal.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:portal"
+    },
+    "title": {
+      "translate": "advancements.echoes.found_portal.title"
+    }
+  },
+  "requirements": [
+    [
+      "found_portal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

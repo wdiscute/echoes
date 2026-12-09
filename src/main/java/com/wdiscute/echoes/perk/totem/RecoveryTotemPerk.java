@@ -3,9 +3,7 @@ package com.wdiscute.echoes.perk.totem;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.timeless.TimelessData;
-import net.minecraft.ChatFormatting;
 import com.wdiscute.echoes.registry.ECParticles;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
+public class RecoveryTotemPerk extends Perk implements TotemPerk
 {
     @Override
     public void onTick(TotemEntity entity, PerkInstance instance)
@@ -76,21 +74,18 @@ public class RecoveryTotemPerk extends SimplePerk implements TotemPerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return List.of(Component.literal("Recovery Aura").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("Recovery Aura");
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        List<MutableComponent> list = new ArrayList<>();
-
-        list.add(Component.literal("Recovery Aura").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Summon for %s souls, then %s souls per heal", num(instance, Perk.VALUE), num(instance, Perk.COST)));
-        list.add(line("Heals %s every %s ticks within %s blocks", num(instance, Perk.HEAL), num(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)));
-        list.add(line("Lasts %s ticks", num(instance, Perk.DURATION)));
-
-        return list;
+        return List.of(
+                line("Summon for %s souls, then %s souls per heal", num(instance, Perk.VALUE), num(instance, Perk.COST)),
+                line("Heals %s every %s ticks within %s blocks", num(instance, Perk.HEAL), num(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)),
+                line("Lasts %s ticks", num(instance, Perk.DURATION))
+        );
     }
 }

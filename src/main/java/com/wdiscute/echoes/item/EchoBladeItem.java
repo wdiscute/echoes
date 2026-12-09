@@ -76,7 +76,7 @@ public class EchoBladeItem extends TimelessWeaponItem
             else
             {
                 entity.playSound(SoundEvents.BEACON_DEACTIVATE, 1, 2);
-                newPerks.add(new PerkInstance(ECPerks.EXTRA_DAMAGE, Perk.DAMAGE, instance.get(EchoBladePerk.ECHO_DAMAGE)));
+                newPerks.add(new PerkInstance(ECPerks.EXTRA_SCULK_DAMAGE, Perk.DAMAGE, instance.get(EchoBladePerk.ECHO_DAMAGE)));
                 newPerks.add(new PerkInstance(ECPerks.EXTRA_DAMAGE_CONSUMES_SOULS, Map.of(
                         Perk.COST, instance.get(EchoBladePerk.ECHO_SOULS_COST),
                         Perk.DAMAGE, instance.get(EchoBladePerk.ECHO_EXTRA_DAMAGE)

@@ -36,7 +36,7 @@ import java.util.Map;
  * Renders the timeless portal as a solid slab whose front outline comes from an image.
  *
  * Shape images: the list comes from the {@link ECDataEntries#PORTAL_SHAPES} data entry (full texture paths including
- * .png, data/<any>/echoes/portal_shapes.json, add/remove so datapacks and modpacks can add their own). It's synced to
+ * .png, data/'any'/echoes/portal_shapes.json, add/remove so datapacks and modpacks can add their own). It's synced to
  * clients; each portal picks one by its UUID (same for everyone, new pick each time it opens). Images are read lazily
  * on first use and cached per renderer (the renderer is rebuilt on resource reload, so F3+T picks up image edits).
  * Each pixel is one {@link #CELL}-block cell: dark opaque pixels are

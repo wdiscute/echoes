@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:bought_from_display",
+  "criteria": {
+    "upgraded_item": {
+      "trigger": "echoes:upgraded_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.upgraded_item.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:upgrader"
+    },
+    "title": {
+      "translate": "advancements.echoes.upgraded_item.title"
+    }
+  },
+  "requirements": [
+    [
+      "upgraded_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

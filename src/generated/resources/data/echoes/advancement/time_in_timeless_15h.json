@@ -1,0 +1,49 @@
+{
+  "parent": "echoes:time_in_timeless_5h",
+  "criteria": {
+    "time_in_timeless": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "stats": [
+                  {
+                    "type": "minecraft:custom",
+                    "stat": "echoes:time_in_timeless",
+                    "value": {
+                      "min": 1080000
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "echoes:time_in_timeless"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.time_in_timeless_15h.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.echoes.time_in_timeless_15h.title"
+    }
+  },
+  "requirements": [
+    [
+      "time_in_timeless"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -5,12 +5,15 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.echoes.registry.ECDataComponents;
+import com.wdiscute.echoes.registry.ECStats;
+import com.wdiscute.echoes.registry.ECTriggers;
 import com.wdiscute.utils.InventoryManagement;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -116,6 +119,12 @@ public class UpgraderBlock extends HorizontalDirectionalBlock implements EntityB
 
                 //pay cost
                 InventoryManagement.payItems(dbe.nextItem.cost(), player.getInventory());
+
+                if (player instanceof ServerPlayer sp)
+                {
+                    sp.awardStat(ECStats.UPGRADES.get());
+                    ECTriggers.UPGRADED_ITEM.get().trigger(sp);
+                }
 
                 //playSound
                 level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 2);

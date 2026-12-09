@@ -5,11 +5,9 @@ import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.damage.Lacerate;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.PerkTag;
-import com.wdiscute.echoes.perk.SimplePerk;
+import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.registry.ECDamageTypes;
-import com.wdiscute.echoes.registry.ECPerkTags;
-import net.minecraft.ChatFormatting;
+import com.wdiscute.echoes.registry.ECKeywords;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -17,10 +15,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class QueensFinalePerk extends SimplePerk
+public class QueensFinalePerk extends Perk
 {
     //damage is dealt per lacerate stack consumed
 
@@ -48,25 +45,22 @@ public class QueensFinalePerk extends SimplePerk
         //bursting doubles all lacerate damage of this hit
         damage.amounts.computeIfPresent(ECDamageTypes.LACERATE, (k, v) -> v * 2);
 
-        Lacerate.burstEffects(damage.target, stacks);
+        Lacerate.explode(damage.target, player, stacks);
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance instance)
+    public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return List.of(Component.literal("Finale").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
+        return Component.literal("Finale");
     }
 
     @Override
-    public List<MutableComponent> getShopExtendedTooltip(ItemStack stack, PerkInstance instance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        List<MutableComponent> list = new ArrayList<>();
-
-        list.add(Component.literal("Finale").withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.BOLD));
-        list.add(line("Hits burst all lacerate stacks for ").append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage each")));
-        list.add(line("Bursting doubles the hit's Lacerate damage"));
-
-        return list;
+        return List.of(
+                line("Bursts all lacerate stacks for ")
+                        .append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage each"))
+        );
     }
 
     @Override
@@ -76,8 +70,8 @@ public class QueensFinalePerk extends SimplePerk
     }
 
     @Override
-    public List<PerkTag> getTags(ItemStack stack, PerkInstance instance)
+    public List<Keyword> getKeywords(ItemStack stack, PerkInstance instance)
     {
-        return List.of(ECPerkTags.LACERATE_DAMAGE, ECPerkTags.LACERATE);
+        return List.of(ECKeywords.LACERATE_DAMAGE, ECKeywords.LACERATE);
     }
 }

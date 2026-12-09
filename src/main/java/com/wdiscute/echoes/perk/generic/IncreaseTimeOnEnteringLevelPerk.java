@@ -3,7 +3,6 @@ package com.wdiscute.echoes.perk.generic;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.perk.SimplePerk;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -12,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-public class IncreaseTimeOnEnteringLevelPerk extends SimplePerk
+public class IncreaseTimeOnEnteringLevelPerk extends Perk
 {
     @Override
     public void onNewInstanceEntered(ServerPlayer player, PerkInstance amplifiers, TimelessInstance instance)
@@ -27,7 +26,7 @@ public class IncreaseTimeOnEnteringLevelPerk extends SimplePerk
     }
 
     @Override
-    public List<MutableComponent> getTooltip(ItemStack stack, PerkInstance value)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         return List.of(line("%s seconds", "+" + Echoes.FORMAT.format(value.getValue() / 20)));
     }
