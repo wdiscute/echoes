@@ -25,13 +25,13 @@ public class RamattraPerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Soul Unleash");
+        return Component.translatable("echoes.perk.ramattra.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("[Use] to unleash souls that deal ").append(damageLine(stack, instance, Echoes.FORMAT.format(instance.getDamage()), " damage")));
+        return List.of(line("echoes.perk.ramattra.description", Echoes.FORMAT.format(instance.getDamage()), EchoDamageType.name(getDamageType(stack, instance))));
     }
 
     @Override

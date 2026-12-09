@@ -51,15 +51,14 @@ public class QueensFinalePerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Finale");
+        return Component.translatable("echoes.perk.queens_finale.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         return List.of(
-                line("Bursts all lacerate stacks for ")
-                        .append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage each"))
+                line("echoes.perk.queens_finale.description", num(instance, Perk.DAMAGE), EchoDamageType.name(getDamageType(stack, instance)))
         );
     }
 

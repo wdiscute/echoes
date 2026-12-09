@@ -7,7 +7,6 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,11 +45,8 @@ public class FlatReduceDamageTakenPerk extends Perk
 
         //single type names it, several or all is just damage taken
         if (types != null && types.size() == 1)
-            return List.of(Component.empty()
-                    .append(line("%s ", amount))
-                    .append(EchoDamageType.name(types.iterator().next()))
-                    .append(" damage taken"));
+            return List.of(line("echoes.perk.flat_reduce_damage_taken.description.typed", amount, EchoDamageType.name(types.iterator().next())));
 
-        return List.of(line("%s damage taken", amount));
+        return List.of(line("echoes.perk.flat_reduce_damage_taken.description", amount));
     }
 }

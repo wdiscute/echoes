@@ -46,7 +46,7 @@ public class ExtraDamagePerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
-        return List.of(damageLine(stack, value, "+" + Echoes.FORMAT.format(value.getDamage()), " damage"));
+        return List.of(line("echoes.perk.extra_damage.description", "+" + Echoes.FORMAT.format(value.getDamage()), EchoDamageType.name(getDamageType(stack, value))));
     }
 
     @Override

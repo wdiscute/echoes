@@ -46,7 +46,7 @@ public class PercentDamageBoostPerk extends Perk
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         String sign = value.getValue() < 0 ? "" : "+";
-        return List.of(damageLine(stack, value, sign + Echoes.FORMAT.format(value.getValue()) + "%", " damage"));
+        return List.of(line("echoes.perk.percent_damage.description", sign + Echoes.FORMAT.format(value.getValue()) + "%", EchoDamageType.name(getDamageType(stack, value))));
     }
 
     @Override

@@ -5,9 +5,9 @@ import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECKeywords;
+import com.wdiscute.echoes.registry.ECParticles;
 import com.wdiscute.echoes.registry.ECMobEffects;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,13 +32,7 @@ public class HauntingTotemPerk extends Perk implements TotemPerk
     @Override
     public ParticleOptions getAreaParticle()
     {
-        return ParticleTypes.SCULK_SOUL;
-    }
-
-    @Override
-    public ParticleOptions getTriggerParticle()
-    {
-        return ParticleTypes.SOUL;
+        return ECParticles.SCULK_SOUL.get();
     }
 
     @Override
@@ -50,16 +44,16 @@ public class HauntingTotemPerk extends Perk implements TotemPerk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Haunting Aura");
+        return Component.translatable("echoes.perk.haunting_totem.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         return List.of(
-                line("Summon for %s souls", num(instance, Perk.VALUE)),
-                line("Grants Haunting and Famine within %s blocks", num(instance, Perk.RANGE)),
-                line("Lasts %s ticks", num(instance, Perk.DURATION))
+                line("echoes.perk.haunting_totem.description.1", num(instance, Perk.VALUE)),
+                line("echoes.perk.haunting_totem.description.2", num(instance, Perk.RANGE)),
+                line("echoes.perk.haunting_totem.description.3", seconds(instance, Perk.DURATION))
         );
     }
 

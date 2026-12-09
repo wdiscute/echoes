@@ -7,7 +7,6 @@ import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECKeywords;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
@@ -41,10 +40,7 @@ public class PercentDamageTakenPerk extends Perk
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
         String sign = value.getValue() < 0 ? "" : "+";
-        return List.of(Component.empty()
-                .append(line("%s ", sign + Echoes.FORMAT.format(value.getValue()) + "%"))
-                .append(EchoDamageType.name(type))
-                .append(" damage taken"));
+        return List.of(line("echoes.perk.percent_damage_taken.description", sign + Echoes.FORMAT.format(value.getValue()) + "%", EchoDamageType.name(type)));
     }
 
     @Override

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -53,7 +54,7 @@ public class TimelessProcessor
     public static void addDefaultProcessors()
     {
         //remove structure blocks
-        add(Blocks.STRUCTURE_BLOCK, (t, sl, state, bp, b) ->
+        add(Blocks.STRUCTURE_BLOCK, (t, sl, state, bp, b, player) ->
         {
             //remove structure block
             if (state.is(Blocks.STRUCTURE_BLOCK))
@@ -62,7 +63,7 @@ public class TimelessProcessor
         });
 
         //timeless marker processor
-        add(ECBlocks.TIMELESS_MARKER, (instance, sl, state, bp, b) ->
+        add(ECBlocks.TIMELESS_MARKER, (instance, sl, state, bp, b, player) ->
         {
             sl.setBlock(bp, Blocks.AIR.defaultBlockState(), TimelessInstance.FLAGS);
 
@@ -133,15 +134,15 @@ public class TimelessProcessor
 
             //spawn ground melee enemy
             if (type.equals(TimelessMarkerBlock.Type.GROUND_MELEE_ENEMY))
-                spawnEnemy(sl, bp, instance, ECDataEntries.GROUND_MELEE_ENEMIES.get(), MobSpawnType.SPAWNER);
+                spawnEnemy(sl, bp, instance, player, ECDataEntries.GROUND_MELEE_ENEMIES.get(), MobSpawnType.SPAWNER);
 
             //spawn ground ranged enemy
             if (type.equals(TimelessMarkerBlock.Type.GROUND_RANGED_ENEMY))
-                spawnEnemy(sl, bp, instance, ECDataEntries.GROUND_RANGED_ENEMIES.get(), MobSpawnType.STRUCTURE);
+                spawnEnemy(sl, bp, instance, player, ECDataEntries.GROUND_RANGED_ENEMIES.get(), MobSpawnType.STRUCTURE);
 
             //spawn flying enemy
             if (type.equals(TimelessMarkerBlock.Type.FLYING_ENEMY))
-                spawnEnemy(sl, bp, instance, ECDataEntries.FLYING_ENEMIES.get(), MobSpawnType.SPAWNER);
+                spawnEnemy(sl, bp, instance, player, ECDataEntries.FLYING_ENEMIES.get(), MobSpawnType.SPAWNER);
 
             //spawn blacksmith npc
             if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_NPC))
@@ -157,7 +158,9 @@ public class TimelessProcessor
                 sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
                 if (sl.getBlockEntity(bp) instanceof DisplayBlockEntity dbe)
                 {
-                    dbe.trade = BlacksmithTrade.getRandomTradeForDisplay(sl);
+                    dbe.trade = BlacksmithTrade.getRandomTradeForDisplay(sl, instance, player, instance.rolledTrades);
+                    if (dbe.trade != null)
+                        instance.rolledTrades.add(dbe.trade.second());
                     dbe.setChanged();
 
                     sl.setBlockAndUpdate(bp, ECBlocks.DISPLAY.get().defaultBlockState()
@@ -197,7 +200,7 @@ public class TimelessProcessor
         });
 
         //sculk structure processor
-        add((instance, sl, state, bp, isSculk) ->
+        add((instance, sl, state, bp, isSculk, player) ->
         {
             //only run for sculk
             if (!isSculk) return;
@@ -211,9 +214,9 @@ public class TimelessProcessor
         });
     }
 
-    private static void spawnEnemy(ServerLevel sl, BlockPos bp, TimelessInstance instance, List<TimelessEnemyEntry> pool, MobSpawnType spawnType)
+    private static void spawnEnemy(ServerLevel sl, BlockPos bp, TimelessInstance instance, Player player, List<TimelessEnemyEntry> pool, MobSpawnType spawnType)
     {
-        TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, pool, instance, null);
+        TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, pool, instance, player);
         if (randomEnemy == null) return;
 
         Entity entity = sl.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, randomEnemy.id()))
@@ -257,21 +260,21 @@ public class TimelessProcessor
         PROCESSORS.add(new Utils.Duo<>(null, processor));
     }
 
-    public static void process(TimelessInstance instance, ServerLevel sl, BlockState state, BlockPos bp, boolean isSculk)
+    public static void process(TimelessInstance instance, ServerLevel sl, BlockState state, BlockPos bp, boolean isSculk, Player player)
     {
         for (Utils.Duo<Either<Holder<Block>, Block>, Processor> p : PROCESSORS)
         {
             Block block = p.first() == null ? null : p.first().map(Holder::value, o -> o);
             //process if processor's block is null, or block matches requested block
             if (block == null)
-                p.second().process(instance, sl, state, bp, isSculk);
+                p.second().process(instance, sl, state, bp, isSculk, player);
             else if (state.is(block))
-                p.second().process(instance, sl, state, bp, isSculk);
+                p.second().process(instance, sl, state, bp, isSculk, player);
         }
     }
 
     public interface Processor
     {
-        void process(TimelessInstance instance, ServerLevel sl, BlockState state, BlockPos bp, boolean isSculk);
+        void process(TimelessInstance instance, ServerLevel sl, BlockState state, BlockPos bp, boolean isSculk, Player player);
     }
 }

@@ -33,7 +33,7 @@ public class ExtraTicksPerKillPerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance value)
     {
-        return Component.literal("Timeless Souls");
+        return Component.translatable("echoes.perk.extra_ticks_per_kill.title");
     }
 
     @Override
@@ -45,7 +45,7 @@ public class ExtraTicksPerKillPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance amplifiers)
     {
-        return List.of(line("Kills add %s seconds to the rift", num(amplifiers, Perk.VALUE)));
+        return List.of(line("echoes.perk.extra_ticks_per_kill.description", num(amplifiers, Perk.VALUE)));
     }
 
     @Override

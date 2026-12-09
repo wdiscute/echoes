@@ -222,6 +222,8 @@ public class TimelessInstance
 
     public int grace = 2000;
 
+    public final Set<ResourceLocation> rolledTrades = new HashSet<>();
+
     List<Pair<Vec3, Float>> auras = new ArrayList<>();
     List<Pair<Vec3, Float>> oldAuras = new ArrayList<>();
     List<Utils.Trio<Vec3, Float, Float>> rings = new ArrayList<>();
@@ -239,7 +241,7 @@ public class TimelessInstance
         this.portalDimension = portalDimension;
         this.portalPos = portalPos;
 
-        spawnStructure(sl, TimelessData.get(player).levelsCompleted());
+        spawnStructure(sl, player);
 
         //set time to exit to ticks from json + config
         //this.timeToExit = sl.getGameTime() + (entry == null ? 1200 : entry.ticks()) + ECConfig.GLOBAL_EXTRA_TIMELESS_DURATION.get();
@@ -770,7 +772,7 @@ public class TimelessInstance
         auras.add(Pair.of(pos, radius));
     }
 
-    private TimelessLevelEntry spawnStructure(ServerLevel sl, Counter<ResourceLocation> levelsCompleted)
+    private TimelessLevelEntry spawnStructure(ServerLevel sl, ServerPlayer player)
     {
         if (timelessLevel == TimelessLevelEntry.HUB && !isHub())
         {
@@ -778,7 +780,7 @@ public class TimelessInstance
             TimelessLevelEntry randomLevel = TimelessLevelEntry.HUB;
             if (!isHub())
             {
-                randomLevel = TimelessLevelEntry.getRandomLevel(sl, levelsCompleted, this, null);
+                randomLevel = TimelessLevelEntry.getRandomLevel(sl, TimelessData.get(player).levelsCompleted(), this, player);
 
                 if (randomLevel == null)
                     return null;
@@ -787,12 +789,12 @@ public class TimelessInstance
         }
 
         //actually spawn structure
-        doSpawnStructure(sl, timelessLevel.id().withSuffix("/sculk_"), true);
-        doSpawnStructure(sl, timelessLevel.id().withSuffix("/prisma_"), false);
+        doSpawnStructure(sl, timelessLevel.id().withSuffix("/sculk_"), true, player);
+        doSpawnStructure(sl, timelessLevel.id().withSuffix("/prisma_"), false, player);
         return timelessLevel;
     }
 
-    private void doSpawnStructure(ServerLevel sl, ResourceLocation template, boolean sculk)
+    private void doSpawnStructure(ServerLevel sl, ResourceLocation template, boolean sculk, ServerPlayer player)
     {
         StructureTemplateManager manager = sl.getStructureManager();
         StructurePlaceSettings placeSettings = new StructurePlaceSettings().setKnownShape(false);
@@ -821,7 +823,7 @@ public class TimelessInstance
                     for (int x = placementBP.getX(); x < placementBP.getX() + 48; x++)
                         for (int y = placementBP.getY(); y < placementBP.getY() + 48; y++)
                             for (int z = placementBP.getZ(); z < placementBP.getZ() + 48; z++)
-                                TimelessProcessor.process(this, sl, sl.getBlockState(new BlockPos(x, y, z)), new BlockPos(x, y, z), sculk);
+                                TimelessProcessor.process(this, sl, sl.getBlockState(new BlockPos(x, y, z)), new BlockPos(x, y, z), sculk, player);
                 }
             }
         }

@@ -28,6 +28,6 @@ public class IncreaseTimeOnEnteringLevelPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
-        return List.of(line("%s seconds", "+" + Echoes.FORMAT.format(value.getValue() / 20)));
+        return List.of(line("echoes.perk.increase_time_on_entering_level.description", "+" + Echoes.FORMAT.format(value.getValue() / 20)));
     }
 }

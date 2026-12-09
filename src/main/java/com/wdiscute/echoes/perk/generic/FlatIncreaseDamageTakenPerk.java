@@ -28,6 +28,6 @@ public class FlatIncreaseDamageTakenPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
-        return List.of(line("%s damage taken", "+" + Echoes.FORMAT.format(value.getValue())));
+        return List.of(line("echoes.perk.flat_increase_damage_taken.description", "+" + Echoes.FORMAT.format(value.getValue())));
     }
 }

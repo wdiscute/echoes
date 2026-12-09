@@ -73,15 +73,15 @@ public class EchoBladePerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance value)
     {
-        return Component.literal("A Timeless Fight");
+        return Component.translatable("echoes.perk.echo_blade.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         if (stack.getOrDefault(ECDataComponents.IS_PRISMA_BLADE, false))
-            return List.of(Component.literal("Kills turn it into the Echo Blade"));
+            return List.of(Component.translatable("echoes.perk.echo_blade.description.echo"));
 
-        return List.of(Component.literal("Kills turn it into the Prisma Blade"));
+        return List.of(Component.translatable("echoes.perk.echo_blade.description.prisma"));
     }
 }

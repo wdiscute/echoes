@@ -23,6 +23,9 @@ public interface ECParticles
     Supplier<SimpleParticleType> SCULK_STAR =
             PARTICLE_TYPES.register("sculk_star", () -> new SimpleParticleType(true));
 
+    Supplier<SimpleParticleType> SCULK_SOUL =
+            PARTICLE_TYPES.register("sculk_soul", () -> new SimpleParticleType(true));
+
     Supplier<SimpleParticleType> LACERATE_NEEDLE =
             PARTICLE_TYPES.register("lacerate_needle", () -> new SimpleParticleType(true));
 

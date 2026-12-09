@@ -35,8 +35,6 @@ public class ExtraPercentageSoulsPerk extends Perk
             return List.of();
 
         String sign = value < 0 ? "" : "+";
-        return List.of(line("%s ", sign + Echoes.FORMAT.format(value * 100) + "%")
-                .append(ECKeywords.SOULS.name())
-                .append(" gathered"));
+        return List.of(line("echoes.perk.extra_percentage_souls.description", sign + Echoes.FORMAT.format(value * 100) + "%", ECKeywords.SOULS.name()));
     }
 }

@@ -35,7 +35,7 @@ public class ExtraDamageConsumesTimePerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Temporal Decay");
+        return Component.translatable("echoes.perk.extra_damage_consumes_time.title");
     }
 
     @Override
@@ -47,6 +47,6 @@ public class ExtraDamageConsumesTimePerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("Spend %s seconds for %s damage", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
+        return List.of(line("echoes.perk.extra_damage_consumes_time.description", num(instance, Perk.COST), num(instance, Perk.DAMAGE)));
     }
 }

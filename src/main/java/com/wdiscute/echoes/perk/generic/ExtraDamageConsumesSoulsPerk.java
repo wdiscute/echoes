@@ -38,7 +38,7 @@ public class ExtraDamageConsumesSoulsPerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Soulrend");
+        return Component.translatable("echoes.perk.extra_damage_consumes_souls.title");
     }
 
     @Override
@@ -50,7 +50,7 @@ public class ExtraDamageConsumesSoulsPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("Spend %s souls for ", num(instance, Perk.COST)).append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage")));
+        return List.of(line("echoes.perk.extra_damage_consumes_souls.description", num(instance, Perk.COST), num(instance, Perk.DAMAGE), EchoDamageType.name(getDamageType(stack, instance))));
     }
 
     @Override

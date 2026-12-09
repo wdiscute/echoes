@@ -90,31 +90,26 @@ public abstract class Perk
         return Echoes.FORMAT.format(instance.get(id));
     }
 
-    //tooltip line where every %s is replaced by a value in white, the rest keeps the color of wherever it's drawn
-    public MutableComponent line(String text, String... values)
+    //formats a value stored in ticks as seconds
+    public String seconds(PerkInstance instance, String id)
     {
-        MutableComponent line = Component.empty();
-        String[] parts = text.split("%s", -1);
-
-        for (int i = 0; i < parts.length; i++)
-        {
-            line.append(parts[i]);
-
-            if (i < values.length)
-                line.append(Component.literal(values[i]).withStyle(ChatFormatting.WHITE));
-        }
-
-        return line;
+        return Echoes.FORMAT.format(instance.get(id) / 20);
     }
 
-    //tooltip line for damage of this perk's type, e.g. "+4 Sculk damage"
-    public MutableComponent damageLine(ItemStack stack, PerkInstance instance, String value, String suffix)
+    //translated tooltip line, string args are values drawn in white, component args keep their own style
+    public MutableComponent line(String key, Object... args)
     {
-        return Component.empty()
-                .append(Component.literal(value).withStyle(ChatFormatting.WHITE))
-                .append(" ")
-                .append(EchoDamageType.name(getDamageType(stack, instance)))
-                .append(suffix);
+        Object[] styled = new Object[args.length];
+
+        for (int i = 0; i < args.length; i++)
+        {
+            if (args[i] instanceof String value)
+                styled[i] = Component.literal(value).withStyle(ChatFormatting.WHITE);
+            else
+                styled[i] = args[i];
+        }
+
+        return Component.translatable(key, styled);
     }
 
     //type of the damage this perk deals or adds

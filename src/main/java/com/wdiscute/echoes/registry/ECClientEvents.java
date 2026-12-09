@@ -49,6 +49,7 @@ import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
 import com.wdiscute.echoes.particles.LacerateNeedleParticle;
 import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
+import com.wdiscute.echoes.particles.SculkSoulParticle;
 import com.wdiscute.echoes.particles.SculkStarParticle;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
@@ -58,6 +59,7 @@ import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
@@ -70,9 +72,11 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -80,8 +84,10 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @EventBusSubscriber(modid = Echoes.MOD_ID, value = Dist.CLIENT)
@@ -110,6 +116,54 @@ public class ECClientEvents
         for (PerkInstance instance : Perk.getEffectPerks(event.getEffectInstance()))
             for (MutableComponent line : instance.perk().getDescription(ItemStack.EMPTY, instance))
                 event.getTooltip().add(line.withStyle(ChatFormatting.GRAY));
+    }
+
+    private static ScreenEvent.RenderInventoryMobEffects effectsLayout;
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void effectsLayout(ScreenEvent.RenderInventoryMobEffects event)
+    {
+        effectsLayout = event;
+    }
+
+    @SubscribeEvent
+    public static void wideEffectTooltip(ScreenEvent.Render.Post event)
+    {
+        ScreenEvent.RenderInventoryMobEffects layout = effectsLayout;
+        effectsLayout = null;
+
+        if (layout == null || layout.isCanceled() || layout.isCompact()) return;
+        if (!(event.getScreen() instanceof EffectRenderingInventoryScreen<?> screen)) return;
+
+        int left = layout.getHorizontalOffset();
+        if (event.getMouseX() < left || event.getMouseX() > left + 120) return;
+
+        Collection<MobEffectInstance> effects = Minecraft.getInstance().player.getActiveEffects();
+        int height = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
+
+        //same order and filter vanilla draws the panel with
+        List<MobEffectInstance> shown = effects.stream().filter(ClientHooks::shouldRenderEffect).sorted().toList();
+
+        int top = screen.getGuiTop();
+        for (MobEffectInstance effect : shown)
+        {
+            if (event.getMouseY() >= top && event.getMouseY() <= top + height)
+            {
+                MutableComponent name = effect.getEffect().value().getDisplayName().copy();
+                if (effect.getAmplifier() >= 1 && effect.getAmplifier() <= 9)
+                    name.append(" ").append(Component.translatable("enchantment.level." + (effect.getAmplifier() + 1)));
+
+                List<Component> tooltip = ClientHooks.getEffectTooltip(screen, effect, new ArrayList<>(List.of(name)));
+
+                //the name alone is already on the panel
+                if (tooltip.size() > 1)
+                    event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, tooltip, Optional.empty(), event.getMouseX(), event.getMouseY());
+
+                return;
+            }
+
+            top += height;
+        }
     }
 
     @SubscribeEvent
@@ -313,6 +367,7 @@ public class ECClientEvents
         event.registerSpriteSet(ECParticles.SCULK.get(), SculkParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_PULL.get(), SculkPullParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_STAR.get(), SculkStarParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.SCULK_SOUL.get(), SculkSoulParticle.Provider::new);
         event.registerSpriteSet(ECParticles.LACERATE_NEEDLE.get(), LacerateNeedleParticle.Provider::new);
     }
 

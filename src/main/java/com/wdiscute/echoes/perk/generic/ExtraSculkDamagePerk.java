@@ -37,6 +37,6 @@ public class ExtraSculkDamagePerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance value)
     {
-        return List.of(line("%s sculk-aligned damage", "+" + Echoes.FORMAT.format(value.getDamage())));
+        return List.of(line("echoes.perk.extra_sculk_damage.description", "+" + Echoes.FORMAT.format(value.getDamage())));
     }
 }

@@ -2,7 +2,6 @@ package com.wdiscute.echoes.blocks.prismastorage;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.echoes.registry.ECDataAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -89,8 +88,7 @@ public class PrismaStorageBlock extends AbstractChestBlock<PrismaStorageBlockEnt
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
 
-        PrismaStorageContainer container = player.getData(ECDataAttachments.PRISMA_STORAGE);
-        container.setActiveChest(chest);
+        PrismaStorageContainer container = new PrismaStorageContainer(player, chest);
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, container),
                 Component.translatable("container.echoes.prisma_storage")));
 

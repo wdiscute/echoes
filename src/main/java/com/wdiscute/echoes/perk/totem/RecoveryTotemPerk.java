@@ -48,7 +48,7 @@ public class RecoveryTotemPerk extends Perk implements TotemPerk
             for (Player player : players)
             {
                 player.heal(instance.getHeal());
-                entity.showTrigger(getTriggerParticle(), player);
+                entity.showTrigger(player);
             }
 
             entity.cooldown = (int) instance.getCooldown();
@@ -76,16 +76,16 @@ public class RecoveryTotemPerk extends Perk implements TotemPerk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Recovery Aura");
+        return Component.translatable("echoes.perk.recovery_totem.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
         return List.of(
-                line("Summon for %s souls, then %s souls per heal", num(instance, Perk.VALUE), num(instance, Perk.COST)),
-                line("Heals %s every %s ticks within %s blocks", num(instance, Perk.HEAL), num(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)),
-                line("Lasts %s ticks", num(instance, Perk.DURATION))
+                line("echoes.perk.recovery_totem.description.1", num(instance, Perk.VALUE), num(instance, Perk.COST)),
+                line("echoes.perk.recovery_totem.description.2", num(instance, Perk.HEAL), seconds(instance, Perk.COOLDOWN), num(instance, Perk.RANGE)),
+                line("echoes.perk.recovery_totem.description.3", seconds(instance, Perk.DURATION))
         );
     }
 }

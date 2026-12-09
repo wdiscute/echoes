@@ -44,13 +44,13 @@ public class QueensRequiemPerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("Requiem");
+        return Component.translatable("echoes.perk.queens_requiem.title");
     }
 
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("Hits lacerate, lacerated kills refill charges"));
+        return List.of(line("echoes.perk.queens_requiem.description"));
     }
 
     @Override

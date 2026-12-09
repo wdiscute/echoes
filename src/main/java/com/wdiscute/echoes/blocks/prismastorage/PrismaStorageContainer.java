@@ -1,27 +1,29 @@
 package com.wdiscute.echoes.blocks.prismastorage;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import com.wdiscute.echoes.registry.ECDataAttachments;
+import com.wdiscute.utils.MaybeStack;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import org.jetbrains.annotations.Nullable;
 
-public class PrismaStorageContainer extends SimpleContainer implements INBTSerializable<CompoundTag>
+import java.util.List;
+
+public class PrismaStorageContainer extends SimpleContainer
 {
-    @Nullable
-    private PrismaStorageBlockEntity activeChest;
+    public static final int SIZE = 27;
 
-    public PrismaStorageContainer()
-    {
-        super(27);
-    }
+    private final Player owner;
+    private final PrismaStorageBlockEntity activeChest;
 
-    public void setActiveChest(PrismaStorageBlockEntity chest)
+    public PrismaStorageContainer(Player owner, PrismaStorageBlockEntity activeChest)
     {
-        activeChest = chest;
+        super(SIZE);
+        this.owner = owner;
+        this.activeChest = activeChest;
+
+        List<MaybeStack> stored = owner.getData(ECDataAttachments.PRISMA_STORAGE);
+        for (int i = 0; i < Math.min(SIZE, stored.size()); i++)
+            getItems().set(i, stored.get(i).toStack());
     }
 
     public boolean isActiveChest(PrismaStorageBlockEntity chest)
@@ -29,10 +31,18 @@ public class PrismaStorageContainer extends SimpleContainer implements INBTSeria
         return activeChest == chest;
     }
 
+    //writes the items back to the player's attachment
+    @Override
+    public void setChanged()
+    {
+        super.setChanged();
+        owner.setData(ECDataAttachments.PRISMA_STORAGE, getItems().stream().map(MaybeStack::new).toList());
+    }
+
     @Override
     public boolean stillValid(Player player)
     {
-        if (activeChest != null && !Container.stillValidBlockEntity(activeChest, player))
+        if (!Container.stillValidBlockEntity(activeChest, player))
             return false;
 
         return super.stillValid(player);
@@ -41,31 +51,15 @@ public class PrismaStorageContainer extends SimpleContainer implements INBTSeria
     @Override
     public void startOpen(Player player)
     {
-        if (activeChest != null)
-            activeChest.startOpen(player);
-
+        activeChest.startOpen(player);
         super.startOpen(player);
     }
 
     @Override
     public void stopOpen(Player player)
     {
-        if (activeChest != null)
-            activeChest.stopOpen(player);
-
+        activeChest.stopOpen(player);
         super.stopOpen(player);
-        activeChest = null;
-    }
-
-    @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider)
-    {
-        return ContainerHelper.saveAllItems(new CompoundTag(), getItems(), provider);
-    }
-
-    @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag)
-    {
-        ContainerHelper.loadAllItems(tag, getItems(), provider);
+        setChanged();
     }
 }

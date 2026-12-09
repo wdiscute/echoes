@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.perk.generic;
 
 import com.wdiscute.echoes.damage.EchoDamage;
+import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
@@ -35,7 +36,7 @@ public class ExtraDamageConsumesHealthPerk extends Perk
     @Override
     public MutableComponent getTitle(ItemStack stack, PerkInstance instance)
     {
-        return Component.literal("A price to pay");
+        return Component.translatable("echoes.perk.extra_damage_consumes_health.title");
     }
 
     @Override
@@ -47,6 +48,6 @@ public class ExtraDamageConsumesHealthPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("Spend %s health for ", num(instance, Perk.COST)).append(damageLine(stack, instance, num(instance, Perk.DAMAGE), " damage")));
+        return List.of(line("echoes.perk.extra_damage_consumes_health.description", num(instance, Perk.COST), num(instance, Perk.DAMAGE), EchoDamageType.name(getDamageType(stack, instance))));
     }
 }

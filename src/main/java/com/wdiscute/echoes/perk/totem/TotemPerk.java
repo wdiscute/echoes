@@ -23,6 +23,9 @@ public interface TotemPerk
     //particle used for the area ring
     ParticleOptions getAreaParticle();
 
-    //particle shown on whatever the totem affected, see TotemEntity.showTrigger
-    ParticleOptions getTriggerParticle();
+    //particle shown on whatever the totem affected, see TotemEntity.showTrigger, null shows nothing
+    default ParticleOptions getTriggerParticle()
+    {
+        return null;
+    }
 }

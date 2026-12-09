@@ -6,6 +6,7 @@ import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECStats;
 import com.wdiscute.echoes.registry.ECTriggers;
+import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.echoes.upgrades.BlacksmithTrade;
 import com.wdiscute.utils.InventoryManagement;
 import com.wdiscute.utils.Utils;
@@ -76,7 +77,7 @@ public class DisplayBlockEntity extends BlockEntity
                 List<BlacksmithTrade> list = registry.stream().toList();
 
                 if (!list.isEmpty())
-                    dbe.trade = BlacksmithTrade.getRandomTradeForDisplay(sl);
+                    dbe.trade = BlacksmithTrade.getRandomTradeForDisplay(sl, TimelessManager.getClosest(sl.getServer(), getBlockPos()), player, Set.of());
 
                 dbe.setChanged();
             }

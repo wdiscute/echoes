@@ -1,5 +1,5 @@
 {
-  "_comment.general" : "==================== GENERAL ====================",
+  "_comment.general" : "GENERAL",
 
   "itemGroup.echoes.echoes" : "Timeless Echoes",
   "biome.echoes.timeless" : "Timeless",
@@ -7,7 +7,7 @@
 
 
 
-  "_comment.creative_tab_sections" : "==================== CREATIVE TAB SECTIONS ====================",
+  "_comment.creative_tab_sections" : "CREATIVE TAB SECTIONS",
 
   "section.echoes.general" : "Must Have",
   "section.echoes.blacksmith_trades" : "Blacksmith Trades",
@@ -19,7 +19,7 @@
 
 
 
-  "_comment.keybinds" : "==================== KEYBINDS ====================",
+  "_comment.keybinds" : "KEYBINDS",
 
   "key.categories.echoes" : "Timeless Echoes",
   "key.echoes.emote" : "Emote Wheel",
@@ -27,7 +27,7 @@
 
 
 
-  "_comment.timeless_levels" : "==================== TIMELESS LEVELS ====================",
+  "_comment.timeless_levels" : "TIMELESS LEVELS",
 
   "echoes.echoes.timeless/starter" : "Somewhere in-between",
   "echoes.echoes.timeless/first" : "The Outskirts",
@@ -39,7 +39,7 @@
 
 
 
-  "_comment.blocks" : "==================== BLOCKS ====================",
+  "_comment.blocks" : "BLOCKS",
 
   "block.echoes.portal" : "Timeless Portal",
   "block.echoes.timeless_marker" : "Timeless Marker",
@@ -52,7 +52,7 @@
 
 
 
-  "_comment.sculk_blocks" : "==================== SCULK BLOCKS ====================",
+  "_comment.sculk_blocks" : "SCULK BLOCKS",
 
   "block.echoes.sculk_tendril" : "Sculk Tendril",
   "block.echoes.sculk_pillar" : "Sculk Pillar",
@@ -70,7 +70,7 @@
 
 
 
-  "_comment.prisma_blocks" : "==================== PRISMA BLOCKS ====================",
+  "_comment.prisma_blocks" : "PRISMA BLOCKS",
 
   "block.echoes.prisma_pane" : "Prisma Pane",
 
@@ -101,7 +101,7 @@
 
 
 
-  "_comment.weapons" : "==================== WEAPONS ====================",
+  "_comment.weapons" : "WEAPONS",
 
   "item.echoes.echo_blade" : "Echo Blade",
   "item.echoes.prisma_blade" : "Prisma Blade",
@@ -115,14 +115,14 @@
 
 
 
-  "_comment.totems" : "==================== TOTEMS ====================",
+  "_comment.totems" : "TOTEMS",
 
   "item.echoes.recovery_totem_item" : "Recovery Totem",
   "item.echoes.haunting_totem_item" : "Haunting Totem",
 
 
 
-  "_comment.armor" : "==================== ARMOR ====================",
+  "_comment.armor" : "ARMOR",
 
   "item.echoes.timelost_helmet" : "Timelost Helmet",
   "item.echoes.timelost_chestplate" : "Timelost Chestplate",
@@ -141,7 +141,7 @@
 
 
 
-  "_comment.materials" : "==================== MATERIALS ====================",
+  "_comment.materials" : "MATERIALS",
 
   "item.echoes.sculk_spawn" : "Sculk Spawn",
   "item.echoes.hollowed_spine" : "Hollowed Spine",
@@ -159,7 +159,7 @@
 
 
 
-  "_comment.spawn_eggs" : "==================== SPAWN EGGS ====================",
+  "_comment.spawn_eggs" : "SPAWN EGGS",
 
   "item.echoes.sculked_spawn_egg" : "Sculked Spawn Egg",
   "item.echoes.hollowed_spawn_egg" : "Hollowed Spawn Egg",
@@ -168,7 +168,7 @@
 
 
 
-  "_comment.entities" : "==================== ENTITIES ====================",
+  "_comment.entities" : "ENTITIES",
 
   "entity.echoes.sculked" : "Sculked",
   "entity.echoes.hollowed" : "Hollowed",
@@ -192,7 +192,7 @@
 
 
 
-  "_comment.mob_effects_potions" : "==================== MOB EFFECTS & POTIONS ====================",
+  "_comment.mob_effects_potions" : "MOB EFFECTS & POTIONS",
 
   "effect.echoes.resonance" : "Resonance",
   "effect.echoes.refraction" : "Refraction",
@@ -207,7 +207,7 @@
 
 
 
-  "_comment.damage_types" : "==================== DAMAGE TYPES ====================",
+  "_comment.damage_types" : "DAMAGE TYPES",
 
   "echoes.damage_type.physical" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor>",
   "echoes.damage_type.sculk" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Sculk</ltcolor>",
@@ -217,7 +217,7 @@
 
 
 
-  "_comment.keywords" : "==================== KEYWORDS ====================",
+  "_comment.keywords" : "KEYWORDS",
 
   "echoes.keyword.physical_damage" : "<ltcolor>c=E0E0E0;c=9A9A9A;Physical</ltcolor> Damage",
   "echoes.keyword.physical_damage.description" : "Unaligned damage.",
@@ -269,7 +269,57 @@
 
 
 
-  "_comment.rarities" : "==================== RARITIES ====================",
+  "_comment.perks" : "PERKS",
+
+  "echoes.perk.extra_damage.description" : "%1$s %2$s damage",
+  "echoes.perk.percent_damage.description" : "%1$s %2$s damage",
+  "echoes.perk.extra_sculk_damage.description" : "%1$s sculk-aligned damage",
+  "echoes.perk.flat_increase_damage_taken.description" : "%1$s damage taken",
+  "echoes.perk.flat_reduce_damage_taken.description" : "%1$s damage taken",
+  "echoes.perk.flat_reduce_damage_taken.description.typed" : "%1$s %2$s damage taken",
+  "echoes.perk.percent_damage_taken.description" : "%1$s %2$s damage taken",
+  "echoes.perk.extra_flat_souls.description" : "%1$s %2$s per kill",
+  "echoes.perk.extra_percentage_souls.description" : "%1$s %2$s gathered",
+  "echoes.perk.increase_time_on_entering_level.description" : "%1$s seconds",
+
+  "echoes.perk.extra_damage_consumes_health.title" : "A price to pay",
+  "echoes.perk.extra_damage_consumes_health.description" : "Spend %1$s health for %2$s %3$s damage",
+
+  "echoes.perk.extra_damage_consumes_souls.title" : "Soulrend",
+  "echoes.perk.extra_damage_consumes_souls.description" : "Spend %1$s souls for %2$s %3$s damage",
+
+  "echoes.perk.extra_damage_consumes_time.title" : "Temporal Decay",
+  "echoes.perk.extra_damage_consumes_time.description" : "Spend %1$s seconds for %2$s damage",
+
+  "echoes.perk.extra_ticks_per_kill.title" : "Timeless Souls",
+  "echoes.perk.extra_ticks_per_kill.description" : "Kills add %1$s seconds to the rift",
+
+  "echoes.perk.recovery_totem.title" : "Recovery Aura",
+  "echoes.perk.recovery_totem.description.1" : "Summon for %1$s souls, then %2$s souls per heal",
+  "echoes.perk.recovery_totem.description.2" : "Heals %1$s every %2$s seconds within %3$s blocks",
+  "echoes.perk.recovery_totem.description.3" : "Lasts %1$s seconds",
+
+  "echoes.perk.haunting_totem.title" : "Haunting Aura",
+  "echoes.perk.haunting_totem.description.1" : "Summon for %1$s souls",
+  "echoes.perk.haunting_totem.description.2" : "Grants Haunting and Famine within %1$s blocks",
+  "echoes.perk.haunting_totem.description.3" : "Lasts %1$s seconds",
+
+  "echoes.perk.ramattra.title" : "Soul Unleash",
+  "echoes.perk.ramattra.description" : "[Use] to unleash souls that deal %1$s %2$s damage",
+
+  "echoes.perk.echo_blade.title" : "A Timeless Fight",
+  "echoes.perk.echo_blade.description.echo" : "Kills turn it into the Echo Blade",
+  "echoes.perk.echo_blade.description.prisma" : "Kills turn it into the Prisma Blade",
+
+  "echoes.perk.queens_requiem.title" : "Requiem",
+  "echoes.perk.queens_requiem.description" : "Hits lacerate, lacerated kills refill ammo",
+
+  "echoes.perk.queens_finale.title" : "Finale",
+  "echoes.perk.queens_finale.description" : "Bursts all lacerate stacks for %1$s %2$s damage each",
+
+
+
+  "_comment.rarities" : "RARITIES",
 
   "echoes.rarity.common" : "<eccommon>§lCOMMON</eccommon>",
   "echoes.rarity.uncommon" : "<ecuncommon>§lUNCOMMON</ecuncommon>",
@@ -285,7 +335,7 @@
 
 
 
-  "_comment.tooltips_hud" : "==================== TOOLTIPS & HUD ====================",
+  "_comment.tooltips_hud" : "TOOLTIPS & HUD",
 
   "echoes.tooltip.keywords" : "[%s] for keywords",
 
@@ -297,7 +347,7 @@
 
 
 
-  "_comment.loot_restrictions" : "==================== RESTRICTIONS ====================",
+  "_comment.loot_restrictions" : "RESTRICTIONS",
 
   "echoes.restriction.depth.range" : "Depth %s to %s",
   "echoes.restriction.depth.min" : "Depth %s or deeper",
@@ -309,7 +359,7 @@
 
 
 
-  "_comment.recipe_viewers_jei_emi" : "==================== RECIPE VIEWERS (JEI / EMI) ====================",
+  "_comment.recipe_viewers_jei_emi" : "RECIPE VIEWERS (JEI / EMI)",
 
   "emi.category.echoes.timeless_loot" : "Timeless Loot",
   "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
@@ -325,7 +375,7 @@
 
 
 
-  "_comment.advancements" : "==================== ADVANCEMENTS ====================",
+  "_comment.advancements" : "ADVANCEMENTS",
 
   "advancements.echoes.found_portal.title" : "In the World Below",
   "advancements.echoes.found_portal.description" : "Find an out-of-place portal in the overworld",
@@ -359,7 +409,7 @@
 
 
 
-  "_comment.stats" : "==================== STATS ====================",
+  "_comment.stats" : "STATS",
 
   "stat.echoes.timeless_deaths" : "Timeless Deaths",
   "stat.echoes.timeless_kills" : "Timeless Mobs Killed",
@@ -375,7 +425,7 @@
 
 
 
-  "_comment.death_messages" : "==================== DEATH MESSAGES ====================",
+  "_comment.death_messages" : "DEATH MESSAGES",
 
   "death.attack.echoes.echo" : "%1$s was struck down",
   "death.attack.echoes.echo.player" : "%1$s was struck down by %2$s",

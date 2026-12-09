@@ -9,7 +9,6 @@ import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -18,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TotemEntity extends Entity implements SyncedSavedDataEntity
@@ -38,6 +38,8 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
     public Rarity rarity = Rarity.COMMON;
     //item it was summoned from, rendered floating over the totem
     public ItemStack item = ItemStack.EMPTY;
+    //ids of entities affected this tick, sent to the client for particles
+    public List<Integer> triggered = new ArrayList<>();
 
     public TotemEntity(EntityType<?> entityType, Level level)
     {
@@ -84,6 +86,12 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
 
             age++;
             perk.onTick(this, perkInstance);
+
+            if (!triggered.isEmpty())
+            {
+                syncSavedData();
+                triggered.clear();
+            }
         }
 
         super.tick();
@@ -124,13 +132,48 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
         }
     }
 
-    //burst on an entity the totem just affected
-    public void showTrigger(ParticleOptions particle, Entity target)
+    //marks an entity the totem just affected, the client shows a burst on it after the next sync
+    public void showTrigger(Entity target)
     {
-        if (!(level() instanceof ServerLevel sl)) return;
+        triggered.add(target.getId());
+    }
 
-        sl.sendParticles(particle, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(),
-                2, target.getBbWidth() / 2, target.getBbHeight() / 4, target.getBbWidth() / 2, 0);
+    @Override
+    public void writeSyncedSavedData(CompoundTag tag)
+    {
+        SyncedSavedDataEntity.super.writeSyncedSavedData(tag);
+        tag.putIntArray("triggered", triggered);
+    }
+
+    @Override
+    public void readSyncedSavedData(CompoundTag tag)
+    {
+        SyncedSavedDataEntity.super.readSyncedSavedData(tag);
+        for (int id : tag.getIntArray("triggered"))
+            triggered.add(id);
+    }
+
+    //burst on every entity the server marked as triggered
+    @Override
+    public void onSavedDataSynced()
+    {
+        if (perkInstance != null && perkInstance.perk() instanceof TotemPerk perk && perk.getTriggerParticle() != null)
+        {
+            for (int id : triggered)
+            {
+                Entity target = level().getEntity(id);
+                if (target == null) continue;
+
+                for (int i = 0; i < 2; i++)
+                    level().addParticle(perk.getTriggerParticle(),
+                            target.getX() + random.nextGaussian() * target.getBbWidth() / 2,
+                            target.getY() + target.getBbHeight() / 2 + random.nextGaussian() * target.getBbHeight() / 4,
+                            target.getZ() + random.nextGaussian() * target.getBbWidth() / 2,
+                            0, 0, 0);
+            }
+        }
+
+        triggered.clear();
     }
 
     @Override

@@ -16,6 +16,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -77,8 +78,9 @@ public interface ECDataAttachments
     );
 
     //per player prisma storage inventory
-    Supplier<AttachmentType<PrismaStorageContainer>> PRISMA_STORAGE = ATTACHMENT_TYPES.register(
-            "prisma_storage", () -> AttachmentType.serializable(PrismaStorageContainer::new)
+    Supplier<AttachmentType<List<MaybeStack>>> PRISMA_STORAGE = ATTACHMENT_TYPES.register(
+            "prisma_storage", () -> AttachmentType.builder(() -> Collections.nCopies(PrismaStorageContainer.SIZE, MaybeStack.EMPTY))
+                    .serialize(MaybeStack.CODEC.listOf())
                     .copyOnDeath()
                     .build()
     );

@@ -1,11 +1,11 @@
 package com.wdiscute.echoes.blocks.prismastorage;
 
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.echoes.registry.ECDataAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestLidController;
@@ -45,7 +45,9 @@ public class PrismaStorageBlockEntity extends BlockEntity implements LidBlockEnt
         @Override
         protected boolean isOwnContainer(Player player)
         {
-            return player.getData(ECDataAttachments.PRISMA_STORAGE).isActiveChest(PrismaStorageBlockEntity.this);
+            return player.containerMenu instanceof ChestMenu menu
+                   && menu.getContainer() instanceof PrismaStorageContainer container
+                   && container.isActiveChest(PrismaStorageBlockEntity.this);
         }
     };
 
