@@ -33,7 +33,7 @@ public class ECDataGenerators
         ECDGDataEntriesProvider.start(gen, output, lookupProvider);
 
         //blacksmith entries
-        event.createProvider(DGECBlacksmithTradesProvider::new);
+        event.createProvider(DGECBlacksmithEntriesProvider::new);
 
         //damage types, the tags need the lookup with the new vanilla damage types in it
         DGECDamageTypesProvider damageTypes = new DGECDamageTypesProvider(output, lookupProvider);

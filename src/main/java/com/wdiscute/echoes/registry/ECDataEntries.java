@@ -2,6 +2,7 @@ package com.wdiscute.echoes.registry;
 
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessEnemyEntry;
 import com.wdiscute.echoes.timeless.TimelessLootEntry;
@@ -24,6 +25,10 @@ public interface ECDataEntries
 
     DataEntry.MultiEntry<Utils.Duo<ResourceLocation, Float>> SOULS = DataEntry.MultiEntry.register(Echoes.rl("souls_per_entity"),
             Utils.Duo.codec(ResourceLocation.CODEC, "entity", Codec.FLOAT, "souls"));
+
+    //perks every player has, before their own perks
+    DataEntry.MultiEntry<PerkInstance> DEFAULT_PERKS = DataEntry.MultiEntry.register(Echoes.rl("default_perks"),
+            PerkInstance.CODEC).sync(PerkInstance.STREAM_CODEC);
 
     DataEntry.MultiEntry<TimelessEnemyEntry> GROUND_MELEE_ENEMIES = DataEntry.MultiEntry.register(Echoes.rl("ground_melee_enemies"),
             TimelessEnemyEntry.CODEC);

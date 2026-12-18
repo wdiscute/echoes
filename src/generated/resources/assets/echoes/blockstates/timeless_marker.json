@@ -1,14 +1,14 @@
 {
   "variants": {
-    "facing=east,type=blacksmith_npc": {
-      "model": "echoes:block/timeless_marker",
-      "y": 90
-    },
-    "facing=east,type=blacksmith_stand": {
+    "facing=east,type=anomaly": {
       "model": "echoes:block/timeless_marker",
       "y": 90
     },
     "facing=east,type=blacksmith_upgrader": {
+      "model": "echoes:block/timeless_marker",
+      "y": 90
+    },
+    "facing=east,type=boss": {
       "model": "echoes:block/timeless_marker",
       "y": 90
     },
@@ -48,13 +48,13 @@
       "model": "echoes:block/timeless_marker",
       "y": 90
     },
-    "facing=north,type=blacksmith_npc": {
-      "model": "echoes:block/timeless_marker"
-    },
-    "facing=north,type=blacksmith_stand": {
+    "facing=north,type=anomaly": {
       "model": "echoes:block/timeless_marker"
     },
     "facing=north,type=blacksmith_upgrader": {
+      "model": "echoes:block/timeless_marker"
+    },
+    "facing=north,type=boss": {
       "model": "echoes:block/timeless_marker"
     },
     "facing=north,type=chest": {
@@ -84,15 +84,15 @@
     "facing=north,type=timeless_corpse": {
       "model": "echoes:block/timeless_marker"
     },
-    "facing=south,type=blacksmith_npc": {
-      "model": "echoes:block/timeless_marker",
-      "y": 180
-    },
-    "facing=south,type=blacksmith_stand": {
+    "facing=south,type=anomaly": {
       "model": "echoes:block/timeless_marker",
       "y": 180
     },
     "facing=south,type=blacksmith_upgrader": {
+      "model": "echoes:block/timeless_marker",
+      "y": 180
+    },
+    "facing=south,type=boss": {
       "model": "echoes:block/timeless_marker",
       "y": 180
     },
@@ -132,15 +132,15 @@
       "model": "echoes:block/timeless_marker",
       "y": 180
     },
-    "facing=west,type=blacksmith_npc": {
-      "model": "echoes:block/timeless_marker",
-      "y": 270
-    },
-    "facing=west,type=blacksmith_stand": {
+    "facing=west,type=anomaly": {
       "model": "echoes:block/timeless_marker",
       "y": 270
     },
     "facing=west,type=blacksmith_upgrader": {
+      "model": "echoes:block/timeless_marker",
+      "y": 270
+    },
+    "facing=west,type=boss": {
       "model": "echoes:block/timeless_marker",
       "y": 270
     },

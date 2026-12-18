@@ -7,9 +7,11 @@ import com.wdiscute.echoes.damage.LacerateConsume;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
+import com.wdiscute.echoes.registry.ECDataEntries;
 import com.wdiscute.echoes.registry.ECDataMaps;
 import com.wdiscute.echoes.registry.ECKeywords;
 import com.wdiscute.echoes.perk.totem.TotemPerk;
+import com.wdiscute.echoes.souls.SoulReceive;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -41,18 +43,21 @@ public abstract class Perk
     {
         List<PerkInstance> perks = new ArrayList<>();
 
+        //add all default perks every player has
+        perks.addAll(ECDataEntries.DEFAULT_PERKS.get());
+
         //add all permanent perks (data attachments)
         perks.addAll(player.getData(ECDataAttachments.PERKS));
+
+        //add all perks from active effects
+        for (MobEffectInstance effect : player.getActiveEffects())
+            perks.addAll(getEffectPerks(effect));
 
         //add all perks from weapon data component
         perks.addAll(weaponItem.getOrDefault(ECDataComponents.PERKS, List.of()));
 
         //add all perks from armor
         perks.addAll(getArmorPerks(player));
-
-        //add all perks from active effects
-        for (MobEffectInstance effect : player.getActiveEffects())
-            perks.addAll(getEffectPerks(effect));
 
         return perks;
     }
@@ -150,6 +155,12 @@ public abstract class Perk
     public float addPercentSouls(Player player, ItemStack weapon, @Nullable LivingEntity entityKilled, PerkInstance instance, float currentSouls)
     {
         return 0;
+    }
+
+    //souls reaching the player, perks claim from it in order and the rest goes to the player's souls
+    public void onSoulsReceived(SoulReceive receive, PerkInstance instance)
+    {
+
     }
 
     public float addFlatSoulsReduction(Player player, PerkInstance instance, float soulsToBeConsumed)

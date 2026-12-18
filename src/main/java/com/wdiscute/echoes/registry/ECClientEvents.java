@@ -2,23 +2,25 @@ package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.blocks.forge.PrismaForgeRenderer;
+import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
 import com.wdiscute.echoes.damage.LacerateRenderer;
+import com.wdiscute.echoes.item.buildingstick.BuildingStickLayer;
+import com.wdiscute.echoes.item.buildingstick.BuildingStickPreview;
+import com.wdiscute.echoes.item.buildingstick.BuildingStickScreen;
 import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltRenderer;
 import com.wdiscute.echoes.item.requiem.RequiemItemRenderer;
 import com.wdiscute.echoes.item.requiem.RequiemModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import com.wdiscute.echoes.blocks.casket.CasketModel;
 import com.wdiscute.echoes.blocks.casket.CasketRenderer;
-import com.wdiscute.echoes.blocks.display.DisplayGuiLayer;
-import com.wdiscute.echoes.blocks.display.DisplayRenderer;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockRenderer;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerRenderer;
+import com.wdiscute.echoes.blocks.lantern.PrismaLanternRenderer;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneRenderer;
-import com.wdiscute.echoes.blocks.upgrader.UpgraderGuiLayer;
-import com.wdiscute.echoes.blocks.upgrader.UpgraderRenderer;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderModel;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
@@ -37,15 +39,17 @@ import com.wdiscute.echoes.entity.misc.heart.SculkHeartRenderer;
 import com.wdiscute.echoes.entity.misc.lantern.LanternModel;
 import com.wdiscute.echoes.entity.misc.lantern.LanternRenderer;
 import com.wdiscute.echoes.ECPostProcessing;
-import com.wdiscute.echoes.entity.misc.soul.SoulModel;
+import com.wdiscute.echoes.souls.LingeringSoulsRenderer;
+import com.wdiscute.echoes.souls.SoulModel;
+import com.wdiscute.echoes.souls.SoulParticle;
 import com.wdiscute.echoes.entity.misc.totem.TotemRenderer;
-import com.wdiscute.echoes.entity.misc.soul.SoulRenderer;
 import com.wdiscute.echoes.entity.misc.specter.SpecterModel;
 import com.wdiscute.echoes.entity.misc.specter.SpecterRenderer;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderModel;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderRenderer;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulModel;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
+import com.wdiscute.echoes.particles.ForgeSparkParticle;
 import com.wdiscute.echoes.particles.LacerateNeedleParticle;
 import com.wdiscute.echoes.particles.SculkParticle;
 import com.wdiscute.echoes.particles.SculkPullParticle;
@@ -97,9 +101,8 @@ public class ECClientEvents
     public static void registerHUD(RegisterGuiLayersEvent event)
     {
         event.registerAboveAll(Echoes.rl("echoes_gui"), new TimelessGUILayer());
-        event.registerAboveAll(Echoes.rl("display_gui"), new DisplayGuiLayer());
-        event.registerAboveAll(Echoes.rl("upgrader_gui"), new UpgraderGuiLayer());
         event.registerAboveAll(Echoes.rl("post_processing"), new ECPostProcessing());
+        event.registerAboveAll(Echoes.rl("building_stick"), new BuildingStickLayer());
     }
 
     @SubscribeEvent
@@ -179,7 +182,7 @@ public class ECClientEvents
         //rarity and timeless share one line under the name
         MutableComponent header = Component.empty();
 
-        var tradeInfo = stack.get(ECDataComponents.TRADE_INFO);
+        var tradeInfo = stack.get(ECDataComponents.BLACKSMITH_ENTRY);
         if (tradeInfo != null)
             header.append(Tooltips.resolveTagsToComponentFromTranslationKey(tradeInfo.first().toTranslationKeySimple()).withStyle(ChatFormatting.DARK_GRAY));
 
@@ -237,7 +240,7 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SCULK_HEART.get(), SculkHeartRenderer::new);
         EntityRenderers.register(ECEntities.LANTERN.get(), LanternRenderer::new);
         EntityRenderers.register(ECEntities.TIMELESS_CORPSE.get(), TimelessCorpseRenderer::new);
-        EntityRenderers.register(ECEntities.SOUL.get(), SoulRenderer::new);
+        EntityRenderers.register(ECEntities.LINGERING_SOULS.get(), LingeringSoulsRenderer::new);
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
         EntityRenderers.register(ECEntities.REQUIEM_BOLT.get(), RequiemBoltRenderer::new);
@@ -339,6 +342,8 @@ public class ECClientEvents
     {
         event.register(ECMenus.FLOATER.get(), com.wdiscute.echoes.blocks.floater.FloaterScreen::new);
         event.register(ECMenus.TIMELESS_MARKER.get(), com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen::new);
+        event.register(ECMenus.PRISMA_FORGE.get(), PrismaForgeScreen::new);
+        event.register(ECMenus.BUILDING_STICK.get(), BuildingStickScreen::new);
     }
 
     @SubscribeEvent
@@ -347,9 +352,9 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.FLOATER.get(), FloaterBlockRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.TIMELESS_MARKER.get(), TimelessMarkerRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_PANE.get(), PrismaPaneRenderer::new);
-        event.registerBlockEntityRenderer(ECBlockEntities.DISPLAY.get(), DisplayRenderer::new);
-        event.registerBlockEntityRenderer(ECBlockEntities.UPGRADER.get(), UpgraderRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_LANTERN.get(), PrismaLanternRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_FORGE.get(), PrismaForgeRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
     }
 
@@ -359,6 +364,10 @@ public class ECClientEvents
         //draw all prisma panes batched together
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
             PrismaPaneRenderer.flush();
+
+        //building stick preview
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES)
+            BuildingStickPreview.render(event);
     }
 
     @SubscribeEvent
@@ -369,6 +378,9 @@ public class ECClientEvents
         event.registerSpriteSet(ECParticles.SCULK_STAR.get(), SculkStarParticle.Provider::new);
         event.registerSpriteSet(ECParticles.SCULK_SOUL.get(), SculkSoulParticle.Provider::new);
         event.registerSpriteSet(ECParticles.LACERATE_NEEDLE.get(), LacerateNeedleParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.FORGE_SPARK.get(), ForgeSparkParticle.Provider::new);
+        event.registerSpriteSet(ECParticles.CONFETTI.get(), ForgeSparkParticle.ConfettiProvider::new);
+        event.registerSpecial(ECParticles.SOUL.get(), new SoulParticle.Provider());
     }
 
     public static final int[] RAINBOW = {0xaaFFAA00, 0xaaFF55FF, 0xaaFF55FF, 0xaa55cdff};

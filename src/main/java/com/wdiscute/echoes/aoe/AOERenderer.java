@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +29,7 @@ public abstract class AOERenderer<T extends AbstractAOE<T>>
             ps.translate(target.x - entityPos.x, target.y - entityPos.y, target.z - entityPos.z);
         }
 
-        VertexConsumer buffer = bufferSource.getBuffer(RenderType.translucent());
+        VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/misc/white.png")));
         float progress = aoe.getProgress(partial);
 
         //move up to avoid z fighting with the ground

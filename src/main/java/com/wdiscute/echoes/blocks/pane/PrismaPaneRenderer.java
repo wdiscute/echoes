@@ -89,7 +89,7 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         return new float[]{rotationX + 0.5F, rotationZ + 0.5F};
     }
 
-    private static int[] getVertexColor(double worldX, double worldY, double worldZ, int color1, int color2)
+    public static int[] getVertexColor(double worldX, double worldY, double worldZ, int color1, int color2)
     {
         double time = Util.getMillis() / 60000.0d;
 
@@ -117,10 +117,10 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
 
     private static final float ATLAS_SIZE = 128.0F;
     private static final float CROP_SIZE = 16.0F;
-    private static final float CROP_SCALE = CROP_SIZE / ATLAS_SIZE; // 0.25
+    public static final float CROP_SCALE = CROP_SIZE / ATLAS_SIZE; // 0.25
     private static final int ATLAS_CELLS = 8; // 64 / 16
 
-    private static float cellOffset(int worldCoord)
+    public static float cellOffset(int worldCoord)
     {
         return Math.floorMod(worldCoord, ATLAS_CELLS) * CROP_SCALE;
     }
@@ -131,7 +131,7 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
     }
 
     // direction: +1 or -1. speedMs: ms per full cycle.
-    private static float drift(float speedMs, float direction)
+    public static float drift(float speedMs, float direction)
     {
         if (speedMs <= 0f) return 0f;
         return direction * fract(Util.getMillis() / speedMs);

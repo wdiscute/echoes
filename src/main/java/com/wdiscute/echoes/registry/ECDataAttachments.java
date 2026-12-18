@@ -16,6 +16,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,28 @@ public interface ECDataAttachments
                     .build()
     );
 
+    Supplier<AttachmentType<Float>> SOULS = ATTACHMENT_TYPES.register(
+            "souls", () -> AttachmentType.builder(() -> 0f)
+                    .sync(ByteBufCodecs.FLOAT)
+                    .serialize(Codec.FLOAT)
+                    .copyOnDeath()
+                    .build()
+    );
+
+    Supplier<AttachmentType<Float>> MAX_SOULS = ATTACHMENT_TYPES.register(
+            "max_souls", () -> AttachmentType.builder(() -> 100f)
+                    .sync(ByteBufCodecs.FLOAT)
+                    .serialize(Codec.FLOAT)
+                    .copyOnDeath()
+                    .build()
+    );
+
+    //ticks left for each soul flying to the player, rewarded when it reaches 0
+    Supplier<AttachmentType<List<Integer>>> PENDING_SOULS = ATTACHMENT_TYPES.register(
+            "pending_souls", () -> AttachmentType.<List<Integer>>builder(() -> new ArrayList<>())
+                    .build()
+    );
+
     //used for checking if an entity can pick up a lantern of if it already has one
     //lacerate stacks on an entity, synced so clients can show them
     Supplier<AttachmentType<Integer>> LACERATE = ATTACHMENT_TYPES.register(
@@ -81,6 +104,15 @@ public interface ECDataAttachments
     Supplier<AttachmentType<List<MaybeStack>>> PRISMA_STORAGE = ATTACHMENT_TYPES.register(
             "prisma_storage", () -> AttachmentType.builder(() -> Collections.nCopies(PrismaStorageContainer.SIZE, MaybeStack.EMPTY))
                     .serialize(MaybeStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build()
+    );
+
+    //blacksmith entries the player learned from blueprints
+    Supplier<AttachmentType<List<ResourceLocation>>> UNLOCKED_BLUEPRINTS = ATTACHMENT_TYPES.register(
+            "unlocked_blueprints", () -> AttachmentType.builder(() -> List.<ResourceLocation>of())
+                    .serialize(ResourceLocation.CODEC.listOf())
+                    .sync(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()))
                     .copyOnDeath()
                     .build()
     );

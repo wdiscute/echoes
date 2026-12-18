@@ -8,8 +8,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 
-public record TimelessHearts(int soulHearts, int soulHP
-)
+public record TimelessHearts(int soulHearts, int soulHP)
 {
     public static final TimelessHearts EMPTY = new TimelessHearts(0, 0);
 
@@ -55,10 +54,16 @@ public record TimelessHearts(int soulHearts, int soulHP
         player.setData(ECDataAttachments.TIMELESS_HEARTS, data.withHearts(data.soulHearts + 1));
     }
 
-    public static void absorbSoul(Player player)
+    //soul hp missing to fill every soul heart
+    public static int getMissingSoulHP(Player player)
     {
         TimelessHearts data = player.getData(ECDataAttachments.TIMELESS_HEARTS);
-        if (data.soulHP < data.soulHearts * 2)
-            player.setData(ECDataAttachments.TIMELESS_HEARTS, data.withSoulHP(data.soulHP + 1));
+        return Math.max(0, data.soulHearts * 2 - data.soulHP);
+    }
+
+    public static void healSoulHP(Player player, int amount)
+    {
+        TimelessHearts data = player.getData(ECDataAttachments.TIMELESS_HEARTS);
+        player.setData(ECDataAttachments.TIMELESS_HEARTS, data.withSoulHP(Math.min(data.soulHP + amount, data.soulHearts * 2)));
     }
 }

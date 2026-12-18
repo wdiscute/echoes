@@ -1,6 +1,8 @@
 package com.wdiscute.echoes;
 
+import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
 import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
+import com.wdiscute.echoes.network.ECCBTemperStrikePayload;
 import com.wdiscute.echoes.registry.ECItemProperties;
 import com.wdiscute.libtooltips.RGBEffect;
 import com.wdiscute.libtooltips.Tooltips;
@@ -47,6 +49,12 @@ public class EchoesClient
                 ));
 
         Tooltips.registerProcessor("eclegendary", RGBEffect::process);
+    }
+
+    public static void temperStrike(ECCBTemperStrikePayload payload)
+    {
+        if (Minecraft.getInstance().screen instanceof PrismaForgeScreen screen)
+            screen.onStrike(payload.percent(), payload.doubled(), payload.rankedUp());
     }
 
     public static void playSoundPayload(ECCBPlaySoundPayload ecdbPlaySoundPayload)

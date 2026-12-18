@@ -8,7 +8,7 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.timeless.TimelessData;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ public class ExtraDamageConsumesSoulsPerk extends Perk
         float damageToAdd = instance.getDamage();
         float soulsToConsume = instance.getCost();
 
-        if(damage.getPlayer() != null && TimelessData.consumeSouls(damage.getPlayer(), soulsToConsume))
+        if(damage.getPlayer() != null && SoulsAPI.consumeSouls(damage.getPlayer(), soulsToConsume))
             return damageToAdd;
         return 0;
     }

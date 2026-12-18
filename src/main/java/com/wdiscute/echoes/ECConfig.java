@@ -46,5 +46,10 @@ public class ECConfig
             .translation("echoes.configuration.natural_regeneration")
             .define("natural_regeneration", false);
 
+    public static final ModConfigSpec.DoubleValue TEMPER_DOUBLE_CHANCE = BUILDER_SERVER
+            .comment("Chance for a strike at the Prisma Forge to give double temper progress.")
+            .translation("echoes.configuration.temper_double_chance")
+            .defineInRange("temper_double_chance", 0.1, 0, 1);
+
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }

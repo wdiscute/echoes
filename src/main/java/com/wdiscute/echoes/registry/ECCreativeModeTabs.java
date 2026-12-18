@@ -1,8 +1,8 @@
 package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
-import com.wdiscute.utils.Utils;
+import com.wdiscute.echoes.item.BlueprintItem;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import net.mcexpanded.fancytabsections.FancyTabSections;
 import net.mcexpanded.fancytabsections.Section.SectionColored;
 import net.minecraft.core.Holder;
@@ -37,11 +37,11 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.PORTAL)
                         .add(ECBlocks.TIMELESS_MARKER)
                         .add(ECBlocks.FLOATER)
-                        .add(ECBlocks.DISPLAY)
-                        .add(ECBlocks.UPGRADER)
+                        .add(ECBlocks.PRISMA_FORGE)
                         .add(ECItems.SOUL_HEART_CONTAINER)
                         .add(ECBlocks.CASKET)
                         .add(ECBlocks.PRISMA_STORAGE)
+                        .add(ECItems.BUILDING_STICK)
         );
 
         FancyTabSections.addSection(echoes,
@@ -52,16 +52,14 @@ public interface ECCreativeModeTabs
                         {
                             List<ItemStack> stacks = new ArrayList<>();
 
-                            //add all items of all rarities from all trades
-                            Registry<BlacksmithTrade> registry = registryAccess.registryOrThrow(Echoes.BLACKSMITH_TRADE_KEY);
-                            for (BlacksmithTrade trade : registry)
-                                for (BlacksmithTrade.Entry entry : trade.entries())
-                                {
-                                    ItemStack stack = entry.item().toStack();
-                                    if (trade.hasUpgrades())
-                                        stack.set(ECDataComponents.TRADE_INFO.get(), new Utils.Duo<>(entry.rarity(), registry.getKey(trade)));
-                                    stacks.add(stack);
-                                }
+                            //every rarity of every entry, then their blueprints
+                            Registry<BlacksmithEntry> registry = registryAccess.registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY);
+                            for (BlacksmithEntry entry : registry)
+                                for (BlacksmithEntry.Tier tier : entry.tiers())
+                                    stacks.add(BlacksmithEntry.makeStack(tier, registry.getKey(entry)));
+
+                            for (BlacksmithEntry entry : registry)
+                                stacks.add(BlueprintItem.create(registry.getKey(entry), entry));
 
                             return stacks;
                         })
@@ -187,7 +185,7 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.CHISELED_GLEEMSLATE)
                         .add(Items.AIR)
                         .add(ECBlocks.PRISMA_PANE)
-                        .add(Items.AIR)
+                        .add(ECBlocks.PRISMA_LANTERN)
                         .add(ECBlocks.GLEEMSLATE_PILLAR)
                         .add(ECBlocks.TRIMMED_GLEEMSLATE)
                         .add(Items.AIR)

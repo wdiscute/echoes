@@ -2,10 +2,8 @@ package com.wdiscute.echoes.compat;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
-import com.wdiscute.echoes.registry.ECDataComponents;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.utils.MaybeStack;
-import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.Registry;
@@ -18,62 +16,59 @@ import java.util.List;
 
 public final class BlacksmithDisplay
 {
-    public final ResourceLocation tradeId;
+    public final ResourceLocation entryId;
     public final Rarity rarity;
-    //null for trades, the previous rarity's item for upgrades
+    //null for forging, the previous rarity's item for tempering
     @Nullable
     public final ItemStack upgradeFrom;
     public final List<ItemStack> cost;
     public final ItemStack output;
 
-    public BlacksmithDisplay(ResourceLocation tradeId, Rarity rarity, @Nullable ItemStack upgradeFrom, List<ItemStack> cost, ItemStack output)
+    public BlacksmithDisplay(ResourceLocation entryId, Rarity rarity, @Nullable ItemStack upgradeFrom, List<ItemStack> cost, ItemStack output)
     {
-        this.tradeId = tradeId;
+        this.entryId = entryId;
         this.rarity = rarity;
         this.upgradeFrom = upgradeFrom;
         this.cost = cost;
         this.output = output;
     }
 
-    public static List<BlacksmithDisplay> getTrades()
+    public static List<BlacksmithDisplay> getForging()
     {
         List<BlacksmithDisplay> displays = new ArrayList<>();
-        Registry<BlacksmithTrade> registry = getRegistry();
+        Registry<BlacksmithEntry> registry = getRegistry();
         if (registry == null) return displays;
 
-        for (BlacksmithTrade trade : registry)
+        for (BlacksmithEntry entry : registry)
         {
-            BlacksmithTrade.Entry base = trade.getBase();
+            BlacksmithEntry.Tier base = entry.getBase();
             if (base.item().isEmpty())
                 continue;
 
-            ResourceLocation id = registry.getKey(trade);
-            displays.add(new BlacksmithDisplay(id, base.rarity(), null, toStacks(base.cost()), withTradeInfo(trade, base, id)));
+            ResourceLocation id = registry.getKey(entry);
+            displays.add(new BlacksmithDisplay(id, base.rarity(), null, toStacks(entry.forgeCost()), BlacksmithEntry.makeStack(base, id)));
         }
 
         return displays;
     }
 
-    public static List<BlacksmithDisplay> getUpgrades()
+    //one strike's cost for every rarity step
+    public static List<BlacksmithDisplay> getTempering()
     {
         List<BlacksmithDisplay> displays = new ArrayList<>();
-        Registry<BlacksmithTrade> registry = getRegistry();
+        Registry<BlacksmithEntry> registry = getRegistry();
         if (registry == null) return displays;
 
-        for (BlacksmithTrade trade : registry)
+        for (BlacksmithEntry entry : registry)
         {
-            if (!trade.hasUpgrades())
-                continue;
-
-            //same lookup as the upgrader, each entry upgrades into the entry of the next rarity
-            for (BlacksmithTrade.Entry from : trade.entries())
+            for (BlacksmithEntry.Tier from : entry.tiers())
             {
-                BlacksmithTrade.Entry next = trade.getNext(from.rarity());
+                BlacksmithEntry.Tier next = entry.getNext(from.rarity());
                 if (next == null || from.item().isEmpty() || next.item().isEmpty())
                     continue;
 
-                ResourceLocation id = registry.getKey(trade);
-                displays.add(new BlacksmithDisplay(id, next.rarity(), withTradeInfo(trade, from, id), toStacks(next.cost()), withTradeInfo(trade, next, id)));
+                ResourceLocation id = registry.getKey(entry);
+                displays.add(new BlacksmithDisplay(id, next.rarity(), BlacksmithEntry.makeStack(from, id), toStacks(next.tapCost()), BlacksmithEntry.makeStack(next, id)));
             }
         }
 
@@ -88,15 +83,6 @@ public final class BlacksmithDisplay
         return max;
     }
 
-    //same as the creative tab, so the normal tooltip shows the rarity under the name
-    private static ItemStack withTradeInfo(BlacksmithTrade trade, BlacksmithTrade.Entry entry, ResourceLocation id)
-    {
-        ItemStack stack = entry.item().toStack();
-        if (trade.hasUpgrades())
-            stack.set(ECDataComponents.TRADE_INFO.get(), new Utils.Duo<>(entry.rarity(), id));
-        return stack;
-    }
-
     private static List<ItemStack> toStacks(List<MaybeStack> maybeStacks)
     {
         List<ItemStack> stacks = new ArrayList<>();
@@ -108,13 +94,13 @@ public final class BlacksmithDisplay
         return stacks;
     }
 
-    //trades are a synced datapack registry, available on the client once connected
+    //entries are a synced datapack registry, available on the client once connected
     @Nullable
-    private static Registry<BlacksmithTrade> getRegistry()
+    private static Registry<BlacksmithEntry> getRegistry()
     {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return null;
 
-        return connection.registryAccess().registry(Echoes.BLACKSMITH_TRADE_KEY).orElse(null);
+        return connection.registryAccess().registry(Echoes.BLACKSMITH_ENTRY_KEY).orElse(null);
     }
 }

@@ -45,7 +45,7 @@ public class DepthRestriction extends Restriction
         if (instance == null) return IMPOSSIBLE;
 
         //outside the allowed depth range
-        if (instance.depth < min || instance.depth > max) return IMPOSSIBLE;
+        if (instance.type.getDepth() < min || instance.type.getDepth() > max) return IMPOSSIBLE;
 
         return 0;
     }

@@ -26,11 +26,11 @@ public class ECEmiPlugin implements EmiPlugin
     public static final EmiRecipeCategory CHEST_LOOT =
             new EmiRecipeCategory(Echoes.rl("chest_loot"), EmiStack.of(ECBlocks.CASKET.get()));
 
-    public static final EmiRecipeCategory BLACKSMITH_TRADE =
-            new EmiRecipeCategory(Echoes.rl("blacksmith_trade"), EmiStack.of(ECBlocks.DISPLAY.get()));
+    public static final EmiRecipeCategory FORGING =
+            new EmiRecipeCategory(Echoes.rl("forging"), EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
 
-    public static final EmiRecipeCategory BLACKSMITH_UPGRADE =
-            new EmiRecipeCategory(Echoes.rl("blacksmith_upgrade"), EmiStack.of(ECBlocks.UPGRADER.get()));
+    public static final EmiRecipeCategory TEMPERING =
+            new EmiRecipeCategory(Echoes.rl("tempering"), EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
 
     private static boolean listenerRegistered;
 
@@ -62,19 +62,19 @@ public class ECEmiPlugin implements EmiPlugin
         addLootRecipes(registry, TIMELESS_LOOT, "timeless_loot", loadedTimelessLoot);
         addLootRecipes(registry, CHEST_LOOT, "chest_loot", loadedChestLoot);
 
-        //blacksmith trades bought at the display, upgrades done at the upgrader
-        registry.addCategory(BLACKSMITH_TRADE);
-        registry.addCategory(BLACKSMITH_UPGRADE);
-        registry.addWorkstation(BLACKSMITH_TRADE, EmiStack.of(ECBlocks.DISPLAY.get()));
-        registry.addWorkstation(BLACKSMITH_UPGRADE, EmiStack.of(ECBlocks.UPGRADER.get()));
+        //forging and tempering, both done at the prisma forge
+        registry.addCategory(FORGING);
+        registry.addCategory(TEMPERING);
+        registry.addWorkstation(FORGING, EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
+        registry.addWorkstation(TEMPERING, EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
 
-        for (BlacksmithDisplay trade : BlacksmithDisplay.getTrades())
-            registry.addRecipe(new BlacksmithEmiRecipe(BLACKSMITH_TRADE,
-                    Echoes.rl("/blacksmith_trade/" + trade.tradeId.getNamespace() + "/" + trade.tradeId.getPath()), trade));
+        for (BlacksmithDisplay forge : BlacksmithDisplay.getForging())
+            registry.addRecipe(new BlacksmithEmiRecipe(FORGING,
+                    Echoes.rl("/forging/" + forge.entryId.getNamespace() + "/" + forge.entryId.getPath()), forge));
 
-        for (BlacksmithDisplay upgrade : BlacksmithDisplay.getUpgrades())
-            registry.addRecipe(new BlacksmithEmiRecipe(BLACKSMITH_UPGRADE,
-                    Echoes.rl("/blacksmith_upgrade/" + upgrade.tradeId.getNamespace() + "/" + upgrade.tradeId.getPath() + "/" + upgrade.rarity.getSerializedName()), upgrade));
+        for (BlacksmithDisplay temper : BlacksmithDisplay.getTempering())
+            registry.addRecipe(new BlacksmithEmiRecipe(TEMPERING,
+                    Echoes.rl("/tempering/" + temper.entryId.getNamespace() + "/" + temper.entryId.getPath() + "/" + temper.rarity.getSerializedName()), temper));
 
         registry.addRecipe(new EmiInfoRecipe(List.of(portal),
                 List.of(Component.translatable("echoes.jei.portal_info.1"),

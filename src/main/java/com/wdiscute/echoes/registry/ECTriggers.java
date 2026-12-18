@@ -25,11 +25,11 @@ public interface ECTriggers
     DeferredHolder<CriterionTrigger<?>, PlayerTrigger> TIME_IN_TIMELESS =
             TRIGGERS.register("time_in_timeless", PlayerTrigger::new);
 
-    DeferredHolder<CriterionTrigger<?>, PlayerTrigger> BOUGHT_FROM_DISPLAY =
-            TRIGGERS.register("bought_from_display", PlayerTrigger::new);
+    DeferredHolder<CriterionTrigger<?>, PlayerTrigger> ITEM_FORGED =
+            TRIGGERS.register("item_forged", PlayerTrigger::new);
 
-    DeferredHolder<CriterionTrigger<?>, PlayerTrigger> UPGRADED_ITEM =
-            TRIGGERS.register("upgraded_item", PlayerTrigger::new);
+    DeferredHolder<CriterionTrigger<?>, PlayerTrigger> ITEM_TEMPERED =
+            TRIGGERS.register("item_tempered", PlayerTrigger::new);
 
     static void register(IEventBus eventBus)
     {

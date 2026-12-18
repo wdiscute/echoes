@@ -3,6 +3,7 @@ package com.wdiscute.echoes;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEmote;
 import com.wdiscute.echoes.network.ECSBSpecterAttemptEmotePayload;
 import com.wdiscute.echoes.registry.ECKeyMappings;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import com.wdiscute.utils.MaybeStack;
@@ -119,10 +120,10 @@ public class TimelessGUILayer implements LayeredDraw.Layer
             float smoothingTime = 0.2f;
             long now = System.nanoTime();
             float t = Math.min((now - lastFrame) / 1000000f / smoothingTime, 1.0f);
-            smoothSouls = smoothSouls + (timelessData.souls() - smoothSouls) * t;
+            smoothSouls = smoothSouls + (SoulsAPI.getSouls(player) - smoothSouls) * t;
             lastFrame = now;
 
-            double percentageOfBar = timelessData.maxSouls() / smoothSouls;
+            double percentageOfBar = SoulsAPI.getMaxSouls(player) / smoothSouls;
             int barWidth = (int) (180 / percentageOfBar);
             SOUL_BAR_BACKGROUND.render(guiGraphics, x, y);
             SOUL_BAR_PROGRESS.render(guiGraphics, x + 35, y, 35, 0, barWidth, 20);
@@ -193,7 +194,7 @@ public class TimelessGUILayer implements LayeredDraw.Layer
         //
 
         //display time remaining if not Long.MAX_VALUE (isHub)
-        if (false && timelessData.timeToExit() != Long.MAX_VALUE)
+        if (timelessData.timeToExit() != Long.MAX_VALUE)
         {
             long ticksRemaining = timelessData.timeToExit() - player.level().getGameTime();
 

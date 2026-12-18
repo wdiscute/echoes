@@ -50,7 +50,10 @@ public class QueensRequiemPerk extends Perk
     @Override
     public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("echoes.perk.queens_requiem.description"));
+        return List.of(
+                line("echoes.perk.queens_requiem.description.1"),
+                line("echoes.perk.queens_requiem.description.2")
+        );
     }
 
     @Override

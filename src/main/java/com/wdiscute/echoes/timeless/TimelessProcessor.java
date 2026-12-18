@@ -3,17 +3,15 @@ package com.wdiscute.echoes.timeless;
 import com.mojang.datafixers.util.Either;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.Rarity;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
-import com.wdiscute.echoes.blocks.display.DisplayBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
+import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
-import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.registry.*;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +27,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -97,13 +94,8 @@ public class TimelessProcessor
                 else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.EAST))
                     corpse.setYRot(270);
 
-                Optional<BlacksmithTrade> optional = sl.registryAccess().registryOrThrow(Echoes.BLACKSMITH_TRADE_KEY).getOptional(ECDataEntries.STARTER_ITEM.get());
-                optional.ifPresent(trade ->
-                {
-                    ItemStack stack = trade.getBase().item().toStack();
-                    stack.set(ECDataComponents.TRADE_INFO.get(), new Utils.Duo<>(Rarity.COMMON, ECDataEntries.STARTER_ITEM.get()));
-                    corpse.setStack(stack);
-                });
+                Optional<BlacksmithEntry> optional = sl.registryAccess().registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY).getOptional(ECDataEntries.STARTER_ITEM.get());
+                optional.ifPresent(entry -> corpse.setStack(BlacksmithEntry.makeStack(entry.getBase(), ECDataEntries.STARTER_ITEM.get())));
                 sl.addFreshEntityWithPassengers(corpse);
             }
 
@@ -144,38 +136,11 @@ public class TimelessProcessor
             if (type.equals(TimelessMarkerBlock.Type.FLYING_ENEMY))
                 spawnEnemy(sl, bp, instance, player, ECDataEntries.FLYING_ENEMIES.get(), MobSpawnType.SPAWNER);
 
-            //spawn blacksmith npc
-            if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_NPC))
-            {
-                SoulTraderEntity entity = ECEntities.SOUL_TRADER.get().spawn(sl, bp, MobSpawnType.TRIGGERED);
-                entity.moveTo(bp.getCenter().x, bp.getCenter().y, bp.getCenter().z);
-            }
-
-            //spawn blacksmith stand
-            if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_STAND))
-            {
-                sl.setBlockAndUpdate(bp, ECBlocks.DISPLAY.get().defaultBlockState());
-                sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
-                if (sl.getBlockEntity(bp) instanceof DisplayBlockEntity dbe)
-                {
-                    dbe.trade = BlacksmithTrade.getRandomTradeForDisplay(sl, instance, player, instance.rolledTrades);
-                    if (dbe.trade != null)
-                        instance.rolledTrades.add(dbe.trade.second());
-                    dbe.setChanged();
-
-                    sl.setBlockAndUpdate(bp, ECBlocks.DISPLAY.get().defaultBlockState()
-                                    .setValue(HorizontalDirectionalBlock.FACING, state.getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH))
-                            //.setValue(DisplayBlock.RARITY, dbe.trade.first().rarity())
-                    );
-                }
-            }
-
-            //spawn blacksmith stand
+            //spawn prisma forge
             if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_UPGRADER))
             {
-                sl.setBlockAndUpdate(bp, ECBlocks.UPGRADER.get().defaultBlockState()
-                                .setValue(HorizontalDirectionalBlock.FACING, state.getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH))
-                        //.setValue(DisplayBlock.RARITY, dbe.trade.first().rarity())
+                sl.setBlockAndUpdate(bp, ECBlocks.PRISMA_FORGE.get().defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, state.getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH))
                 );
             }
 
@@ -195,6 +160,20 @@ public class TimelessProcessor
                 BlockState blockState = ECBlocks.CASKET.get().defaultBlockState()
                         .setValue(CasketBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(sl.getRandom()));
                 sl.setBlockAndUpdate(bp, blockState);
+            }
+
+            //store anomaly spot, one is picked after the structure is placed
+            if (type.equals(TimelessMarkerBlock.Type.ANOMALY))
+                instance.anomalyMarkers.add(new Utils.Duo<>(bp, state.getValue(TimelessMarkerBlock.FACING)));
+
+            //spawn boss
+            if (type.equals(TimelessMarkerBlock.Type.BOSS))
+            {
+                SculkedTraderEntity boss = ECEntities.SCULKED_TRADER.get().spawn(sl, bp, MobSpawnType.STRUCTURE);
+                float yRot = state.getValue(TimelessMarkerBlock.FACING).toYRot();
+                boss.setYRot(yRot);
+                boss.setYHeadRot(yRot);
+                boss.setYBodyRot(yRot);
             }
 
         });
@@ -227,8 +206,8 @@ public class TimelessProcessor
             randomEnemy.applyNbt(mob);
             mob.setPersistenceRequired();
             mob.setData(ECDataAttachments.LOOT_COUNT, randomEnemy.lootRolls());
-            addPercentToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.depth);
-            addPercentToAttrib(mob, Attributes.ATTACK_DAMAGE, randomEnemy.damageIncrease() * instance.depth);
+            addPercentToAttrib(mob, Attributes.MAX_HEALTH, randomEnemy.healthIncrease() * instance.type.getDepth());
+            addPercentToAttrib(mob, Attributes.ATTACK_DAMAGE, randomEnemy.damageIncrease() * instance.type.getDepth());
             mob.heal(mob.getMaxHealth());
         }
     }

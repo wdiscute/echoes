@@ -3,7 +3,7 @@ package com.wdiscute.echoes.item;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
-import com.wdiscute.echoes.timeless.TimelessData;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.perk.PerkInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -56,7 +56,7 @@ public class TotemItem extends Item
         for (PerkInstance instance : stack.getOrDefault(ECDataComponents.PERKS, List.<PerkInstance>of()))
         {
             //if player has enough souls to summon the totem, value is the summon cost
-            if (TimelessData.consumeSouls(player, instance.getValue()))
+            if (SoulsAPI.consumeSouls(player, instance.getValue()))
             {
                 TotemEntity totemEntity = ECEntities.TOTEM.get().create(level);
 
@@ -65,7 +65,7 @@ public class TotemItem extends Item
                     totemEntity.setPerk(instance);
                     totemEntity.player = player;
                     //lines around the area depend on the totem's rarity
-                    var tradeInfo = stack.get(ECDataComponents.TRADE_INFO);
+                    var tradeInfo = stack.get(ECDataComponents.BLACKSMITH_ENTRY);
                     if (tradeInfo != null)
                         totemEntity.rarity = tradeInfo.first();
                     totemEntity.item = stack.copyWithCount(1);

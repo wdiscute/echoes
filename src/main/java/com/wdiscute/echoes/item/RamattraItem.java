@@ -6,7 +6,7 @@ import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.registry.ECPerks;
-import com.wdiscute.echoes.timeless.TimelessData;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.perk.PerkInstance;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -44,7 +44,7 @@ public class RamattraItem extends Item
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int ticksRemaining)
     {
-        if (livingEntity instanceof ServerPlayer player && level.getGameTime() % 3 == 0 && TimelessData.consumeSouls(player, 1))
+        if (livingEntity instanceof ServerPlayer player && level.getGameTime() % 3 == 0 && SoulsAPI.consumeSouls(player, 1))
         {
 
             //get damage to spawn soul with
@@ -89,7 +89,7 @@ public class RamattraItem extends Item
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected)
     {
         if (entity instanceof Player player)
-            stack.set(ECDataComponents.RAMATTRA_CAN_USE.get(), player.hasInfiniteMaterials() || TimelessData.get(player).souls() >= 1);
+            stack.set(ECDataComponents.RAMATTRA_CAN_USE.get(), player.hasInfiniteMaterials() || SoulsAPI.getSouls(player) >= 1);
         super.inventoryTick(stack, level, entity, slotId, isSelected);
     }
 

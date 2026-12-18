@@ -7,10 +7,13 @@ import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.registry.ECParticles;
-import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessManager;
+import com.wdiscute.echoes.timeless.type.AnomalyTimelessType;
+import com.wdiscute.echoes.timeless.type.HubTimelessType;
 import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -62,6 +67,10 @@ public class TimelessPortalEntity extends Entity
 
     //hub instance to send players to when used outside timeless
     public UUID instanceUUID = UUID.randomUUID();
+
+    //anomaly level this portal leads to, null for normal portals
+    @Nullable
+    public ResourceLocation anomaly = null;
 
     List<MaybeStack> loot = new ArrayList<>();
     int lootCooldown = 0;
@@ -222,8 +231,8 @@ public class TimelessPortalEntity extends Entity
             entityData.set(LOOTING, false);
             sl.playSound(null, bp, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
 
-            //close the portal block under
-            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity)
+            //close the portal block under once its run is over
+            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
             {
                 sl.setBlockAndUpdate(bp, sl.getBlockState(bp).setValue(PortalBlock.STATE, PortalBlock.State.CLOSED));
                 TimelessManager.remove(sl.getServer(), instanceUUID);
@@ -256,108 +265,89 @@ public class TimelessPortalEntity extends Entity
     }
 
     //teleports a player that entered this portal
-    //instanceUUID is the hub to send players to when outside timeless, the portal pos is where they get sent back to
+    //instanceUUID is the hub to send players to when outside timeless, or the anomaly instance for anomaly portals
     public void usePortal(ServerLevel sl, ServerPlayer player)
     {
         BlockPos portalPos = getPortalPos();
-        int maxStage = player.getData(ECDataAttachments.TIMELESS_DATA).maxStage();
-
-        //if player on timeless
         MinecraftServer server = sl.getServer();
+
+        if (anomaly != null)
+        {
+            enterAnomaly(sl, player);
+            return;
+        }
+
+        //if player on timeless, the instance type decides where the portal leads
         if (player.level().dimension().equals(Echoes.TIMELESS))
         {
             TimelessInstance currentInstance = TimelessManager.getClosest(server, player.blockPosition());
             if (currentInstance == null)
                 throw new IllegalStateException("player in timeless tried to use    a portal but there's no instances active at all. player should not be in timeless.");
 
-            //if on hub
-            if(currentInstance.isHub())
-            {
-                //end hub
-                currentInstance.depth = 0;
-                currentInstance.phase = TimelessInstance.Phase.FINISHED;
-
-                //get linked
-                TimelessInstance linked = TimelessManager.getOrCreate(server, currentInstance.linkedInstance);
-
-                //if linked has no stage
-                if(linked.depth == Integer.MIN_VALUE)
-                    linked.depth = maxStage;
-
-                //linked instance (non-hub) should link with hub
-                linked.linkedInstance = currentInstance.uuid;
-
-                linked.addPlayer(player, currentInstance.portalPos, currentInstance.portalDimension);
-            }
-            //if not on hub
-            else
-            {
-                //if is in tutorial
-                if(currentInstance.depth == -1)
-                {
-                    TimelessInstance hub = TimelessManager.getOrCreate(server, currentInstance.linkedInstance);
-                    hub.setDepth(0);
-                    hub.portalDimension = currentInstance.portalDimension;
-                    hub.portalPos = currentInstance.portalPos;
-                    hub.addPlayer(player, currentInstance.portalPos, currentInstance.portalDimension);
-                }
-                //not in tutorial
-                else
-                {
-                    TimelessInstance hub = TimelessManager.getOrNull(server, currentInstance.linkedInstance);
-
-                    //if hub not linked (something went wrong!)
-                    if(hub == null)
-                    {
-                        currentInstance.removePlayer(player, new ArrayList<>());
-                        return;
-                    }
-
-                    TimelessInstance nextInstance;
-                    //get next instance
-                    {
-                        //if hub is linked and hub's link is not where you're already at, set nextInstance to hub's link
-                        //this only happens if 2 players are in the same "ground" and one player jumps 2 levels ahead
-                        if(hub.isHub() && !hub.linkedInstance.equals(currentInstance.uuid))
-                            nextInstance = TimelessManager.getOrCreate(server, hub.linkedInstance);
-                        else
-                            nextInstance = TimelessManager.getOrCreate(server, UUID.randomUUID());
-                    }
-
-                    //if nextInstance has no stage
-                    if(nextInstance.depth == Integer.MIN_VALUE)
-                        nextInstance.depth = maxStage + 1;
-
-                    hub.linkedInstance = nextInstance.uuid;
-                    nextInstance.linkedInstance = hub.uuid;
-
-                    TimelessData.increaseStageCount(player, currentInstance.timelessLevel.id());
-
-                    //add player to next instance
-                    nextInstance.addPlayer(player, currentInstance.portalPos, currentInstance.portalDimension);
-
-                    //add spectators to new instance
-                    currentInstance.getPlayers(sl)
-                            .stream()
-                            .filter(Player::isSpectator)
-                            .forEach(o ->
-                            {
-                                //set to survival
-                                o.setGameMode(GameType.SURVIVAL);
-                                nextInstance.addPlayer(o, currentInstance.portalPos, currentInstance.portalDimension);
-                            });
-                }
-            }
+            currentInstance.type.onPortalUsed(sl, currentInstance, player);
         }
         //if player not on timeless, teleport to either ongoing hub, new hub, or tutorial level
         else
         {
             TimelessInstance hub = TimelessManager.getOrCreate(server, instanceUUID);
-            //set stage to either 0 (hub) or -1 if player never reached hub
-            hub.depth = Math.min(0, player.getData(ECDataAttachments.TIMELESS_DATA).maxStage());
-            //add player to either current ongoing instance or make a new one
-            hub.addPlayer(player, portalPos, sl.dimension().location());
+
+            //new run, the hub keeps the portal it started from
+            if (!(hub.type instanceof HubTimelessType))
+            {
+                hub.setLevel(TimelessLevelEntry.HUB);
+                hub.type.hubInstance = hub.uuid;
+
+                if (hub.type instanceof HubTimelessType hubType)
+                {
+                    hubType.portalPos = portalPos;
+                    hubType.portalDimension = sl.dimension().location();
+                }
+            }
+
+            //tutorial level first if the player never reached the hub
+            if (player.getData(ECDataAttachments.TIMELESS_DATA).maxStage() < 0 && hub.type instanceof HubTimelessType hubType)
+                hubType.getOrCreateLevel(server, hub, -1).addPlayer(player);
+            else
+                hub.addPlayer(player);
         }
+    }
+
+    //sends the player into this portal's anomaly, building it if they're the first one in
+    private void enterAnomaly(ServerLevel sl, ServerPlayer player)
+    {
+        MinecraftServer server = sl.getServer();
+        TimelessInstance parent = TimelessManager.getClosest(server, player.blockPosition());
+        if (parent == null) return;
+
+        TimelessInstance hub = parent.getHub(server);
+        TimelessInstance anomalyInstance = TimelessManager.getOrNull(server, instanceUUID);
+
+        if (anomalyInstance == null)
+        {
+            TimelessLevelEntry entry = TimelessLevelEntry.get(anomaly);
+
+            //anomaly already closed or its level no longer exists
+            if (entry == null || (hub != null && hub.type instanceof HubTimelessType hubType && hubType.hasAnomaly(instanceUUID)))
+            {
+                discard();
+                return;
+            }
+
+            anomalyInstance = TimelessManager.getOrCreate(server, instanceUUID);
+            anomalyInstance.setLevel(entry);
+            anomalyInstance.type.hubInstance = parent.type.hubInstance;
+
+            if (anomalyInstance.type instanceof AnomalyTimelessType anomalyType)
+            {
+                anomalyType.parentInstance = parent.uuid;
+                anomalyType.returnPos = BlockPos.containing(getPortalPos().above().getCenter().add(Vec3.directionFromRotation(0, getYRot()).scale(2)));
+            }
+
+            if (hub != null && hub.type instanceof HubTimelessType hubType)
+                hubType.anomalies.add(new Utils.Duo<>(instanceUUID, entry.id()));
+        }
+
+        anomalyInstance.addPlayer(player);
     }
 
     private void tickClient()
@@ -442,6 +432,7 @@ public class TimelessPortalEntity extends Entity
     {
         instanceUUID = ValueHelper.read("instance_uuid", Codec.STRING, tag).map(UUID::fromString).orElseGet(UUID::randomUUID);
         portalBlock = ValueHelper.read("portal_block", BlockPos.CODEC, tag).orElse(null);
+        anomaly = ValueHelper.read("anomaly", ResourceLocation.CODEC, tag).orElse(null);
         loot = new ArrayList<>(ValueHelper.read("loot", MaybeStack.CODEC.listOf(), tag).orElse(List.of()));
 
         if (!loot.isEmpty())
@@ -458,6 +449,9 @@ public class TimelessPortalEntity extends Entity
 
         if (portalBlock != null)
             ValueHelper.store("portal_block", BlockPos.CODEC, portalBlock, tag);
+
+        if (anomaly != null)
+            ValueHelper.store("anomaly", ResourceLocation.CODEC, anomaly, tag);
 
         if (loot != null && !loot.isEmpty())
             ValueHelper.store("loot", MaybeStack.CODEC.listOf(), loot, tag);

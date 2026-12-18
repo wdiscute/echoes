@@ -5,6 +5,7 @@ import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessManager;
+import com.wdiscute.echoes.timeless.type.TimedTimelessType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -24,9 +25,9 @@ public class ExtraDamageConsumesTimePerk extends Perk
         if (player == null) return 0;
 
         TimelessInstance closest = TimelessManager.getClosest(player.level().getServer(), player.blockPosition());
-        if(closest != null && closest.timeToExit != Long.MAX_VALUE && player.level() instanceof ServerLevel sl)
+        if(closest != null && closest.type instanceof TimedTimelessType && player.level() instanceof ServerLevel sl)
         {
-            closest.setTime(sl, closest.timeToExit - (long) instance.getCost());
+            closest.addTime(sl, -(long) instance.getCost());
             return instance.getDamage();
         }
         return 0;

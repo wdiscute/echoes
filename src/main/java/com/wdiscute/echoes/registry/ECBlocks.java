@@ -3,12 +3,12 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.*;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
-import com.wdiscute.echoes.blocks.display.DisplayBlock;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlock;
 import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
-import com.wdiscute.echoes.blocks.upgrader.UpgraderBlock;
+import com.wdiscute.echoes.blocks.forge.PrismaForgeBlock;
+import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlock;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,14 +27,14 @@ public interface ECBlocks
     DeferredBlock<FloaterBlock> FLOATER = BLOCKS.registerBlock("floater", FloaterBlock::new);
     DeferredBlock<PortalBlock> PORTAL = register("portal", PortalBlock::new);
     DeferredBlock<TimelessMarkerBlock> TIMELESS_MARKER = register("timeless_marker", TimelessMarkerBlock::new);
-    DeferredBlock<DisplayBlock> DISPLAY = register("display", DisplayBlock::new);
-    DeferredBlock<UpgraderBlock> UPGRADER = register("upgrader", UpgraderBlock::new);
+    DeferredBlock<PrismaForgeBlock> PRISMA_FORGE = register("upgrader", PrismaForgeBlock::new);
     DeferredBlock<CasketBlock> CASKET = register("casket", CasketBlock::new);
     DeferredBlock<PrismaStorageBlock> PRISMA_STORAGE = register("prisma_storage", PrismaStorageBlock::new);
 
 
     //prisma
     DeferredBlock<PrismaPaneBlock> PRISMA_PANE = register("prisma_pane", PrismaPaneBlock::new);
+    DeferredBlock<PrismaLanternBlock> PRISMA_LANTERN = register("prisma_lantern", PrismaLanternBlock::new);
 
     //gleemslate
     DeferredBlock<RotatedPillarBlock> GLEEMSLATE_PILLAR = register("gleemslate_pillar", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));

@@ -8,6 +8,8 @@ import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.timeless.TimelessEnemyEntry;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.TimelessLootEntry;
+import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
+import com.wdiscute.echoes.timeless.type.TutorialTimelessType;
 import com.wdiscute.echoes.restrictions.DepthRestriction;
 import com.wdiscute.echoes.restrictions.KilledEntityRestriction;
 import com.wdiscute.echoes.restrictions.Restriction;
@@ -42,15 +44,15 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.TIMELESS_LEVELS,
                         List.of(
                                 //starter
-                                new TimelessLevelEntry(Echoes.rl("timeless/starter"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(-1, -1))),
+                                new TimelessLevelEntry(Echoes.rl("timeless/starter"), 10, List.of(new DepthRestriction(-1, -1)), new TutorialTimelessType()),
 
                                 //arenas
-                                new TimelessLevelEntry(Echoes.rl("timeless/first"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
-                                new TimelessLevelEntry(Echoes.rl("timeless/second"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
-                                new TimelessLevelEntry(Echoes.rl("timeless/third"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
-                                new TimelessLevelEntry(Echoes.rl("timeless/forth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
-                                new TimelessLevelEntry(Echoes.rl("timeless/fifth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE))),
-                                new TimelessLevelEntry(Echoes.rl("timeless/sixth"), 10, Integer.MAX_VALUE, List.of(new DepthRestriction(0, Integer.MAX_VALUE)))
+                                new TimelessLevelEntry(Echoes.rl("timeless/first"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/second"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/third"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/forth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/fifth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/sixth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType())
                         )
                 )
         );
@@ -76,6 +78,14 @@ public class ECDGDataEntriesProvider
                         List.of(
                                 new Utils.Duo<>(Utils.rl("echoes", "hollowed"), 0.8f),
                                 new Utils.Duo<>(Utils.rl("echoes", "sculked"), 0.8f)
+                        )
+                )
+        );
+
+        gen.addProvider(true,
+                new DataEntryProvider.MultiEntry<>(output, ECDataEntries.DEFAULT_PERKS,
+                        List.of(
+                                new PerkInstance(ECPerks.SOUL_HEART)
                         )
                 )
         );

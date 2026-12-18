@@ -1,0 +1,227 @@
+{
+  "forge_cost": [
+    {
+      "identifier": "echoes:sculked_teeth"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            },
+            {
+              "amplifiers": {
+                "echo_damage": 4.0,
+                "echo_extra_damage": 4.0,
+                "echo_souls_cost": 2.0,
+                "prisma_damage": 4.0,
+                "prisma_souls_flat": 0.5,
+                "prisma_souls_percentage": 0.6
+              },
+              "perk": "echoes:echo_blade"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:echo_blade"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            },
+            {
+              "amplifiers": {
+                "echo_damage": 5.0,
+                "echo_extra_damage": 6.0,
+                "echo_souls_cost": 3.0,
+                "prisma_damage": 5.0,
+                "prisma_souls_flat": 1.0,
+                "prisma_souls_percentage": 0.8
+              },
+              "perk": "echoes:echo_blade"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:echo_blade"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 2,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            },
+            {
+              "amplifiers": {
+                "echo_damage": 6.0,
+                "echo_extra_damage": 8.0,
+                "echo_souls_cost": 4.0,
+                "prisma_damage": 6.0,
+                "prisma_souls_flat": 1.5,
+                "prisma_souls_percentage": 1.0
+              },
+              "perk": "echoes:echo_blade"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:echo_blade"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 4,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 10.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            },
+            {
+              "amplifiers": {
+                "echo_damage": 7.0,
+                "echo_extra_damage": 10.0,
+                "echo_souls_cost": 5.0,
+                "prisma_damage": 7.0,
+                "prisma_souls_flat": 2.0,
+                "prisma_souls_percentage": 1.2
+              },
+              "perk": "echoes:echo_blade"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:echo_blade"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 8,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 3,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 12.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            },
+            {
+              "amplifiers": {
+                "echo_damage": 8.0,
+                "echo_extra_damage": 12.0,
+                "echo_souls_cost": 6.0,
+                "prisma_damage": 8.0,
+                "prisma_souls_flat": 5.0,
+                "prisma_souls_percentage": 2.0
+              },
+              "perk": "echoes:echo_blade"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:echo_blade"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 16,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 7,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    }
+  ]
+}

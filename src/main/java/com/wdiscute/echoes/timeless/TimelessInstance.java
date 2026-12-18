@@ -7,14 +7,16 @@ import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
-import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
-import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
-import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
 import com.wdiscute.echoes.registry.*;
-import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
+import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
+import com.wdiscute.echoes.timeless.type.AnomalyTimelessType;
+import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
+import com.wdiscute.echoes.timeless.type.HubTimelessType;
+import com.wdiscute.echoes.timeless.type.TimedTimelessType;
+import com.wdiscute.echoes.timeless.type.TimelessType;
 import com.wdiscute.utils.*;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -23,24 +25,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -56,7 +54,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 import javax.annotation.Nullable;
@@ -79,85 +76,101 @@ public class TimelessInstance
         return FLIPPED_BLOCKS.stream().toList();
     }
 
-    public void setDepth(int depth)
-    {
-        this.depth = depth;
-    }
-
     public boolean shouldTick(ServerLevel sl)
     {
         //only tick if ongoing of ending sequence
         return phase == Phase.ONGOING || phase == Phase.FINISHED;
     }
 
-    public void attemptClose(ServerLevel sl)
+    public void setLevel(TimelessLevelEntry entry)
     {
-        //if hub
-        if (isHub())
-        {
-            TimelessInstance maybeInstance = TimelessManager.getOrNull(sl.getServer(), linkedInstance);
+        TimelessType newType = entry.type().copy();
 
-            //if no players in isHub
-            if (getPlayers(sl).isEmpty())
-            {
-                //if no linked instance, close
-                if (maybeInstance == null)
-                    close(sl);
-                else
-                    //if linked instance, delegate closing to the instance
-                    if (maybeInstance.phase == Phase.CLOSED)
-                        close(sl);
-            }
-        }
-        //if not hub
-        else
-        {
-            //close if time expired
-            if (timeToExit < sl.getGameTime())
-            {
-                close(sl);
-                return;
-            }
+        //keep run link
+        newType.hubInstance = type.hubInstance;
 
-            //close if marked as finished (heart destroyed) and has no players and grace has ended
-            if (getPlayers(sl).stream().filter(o -> !o.isSpectator()).findAny().isEmpty())
-            {
-                if (grace > 0)
-                {
-                    grace--;
-                    return;
-                }
-                close(sl);
-            }
-        }
+        //keep depth the level was rolled at
+        if (type instanceof DefaultTimelessType oldDefault && newType instanceof DefaultTimelessType newDefault)
+            newDefault.depth = oldDefault.depth;
+
+        timelessLevel = entry;
+        type = newType;
     }
 
-    private void close(ServerLevel sl)
+    public @Nullable TimelessInstance getHub(MinecraftServer server)
+    {
+        return TimelessManager.getOrNull(server, type.hubInstance);
+    }
+
+    public void attemptClose(ServerLevel sl)
+    {
+        //part of a run, the type decides
+        if (getHub(sl.getServer()) != null)
+        {
+            type.attemptClose(sl, this);
+            return;
+        }
+
+        //not part of a run, close once nobody is alive and grace has ended
+        if (getPlayers(sl).stream().anyMatch(o -> !o.isSpectator()))
+            return;
+
+        if (grace > 0)
+        {
+            grace--;
+            return;
+        }
+
+        List<MaybeStack> timelessLoot = new ArrayList<>();
+        close(sl, timelessLoot);
+        giveLoot(sl.getServer(), timelessLoot);
+    }
+
+    //removes all players and adds their timeless items to timelessLoot
+    public void close(ServerLevel sl, List<MaybeStack> timelessLoot)
     {
         //do not run if already closed
         if (phase == Phase.CLOSED) return;
 
         //remove players
-        List<ServerPlayer> players = getPlayers(sl);
-        List<MaybeStack> timelessLoot = new ArrayList<>();
-        for (ServerPlayer player : players)
+        for (ServerPlayer player : getPlayers(sl))
             removePlayer(player, timelessLoot);
 
         phase = Phase.CLOSED;
 
-        //set loot
-        ServerLevel levelToReturn = sl.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, portalDimension));
-
-        if (levelToReturn != null)
-        {
-            levelToReturn.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(portalPos), 6, portalPos);
-            TimelessPortalEntity.giveLoot(levelToReturn, portalPos, timelessLoot);
-        }
+        //remove anomaly portal from parent
+        if (type instanceof AnomalyTimelessType anomalyType)
+            sl.getEntitiesOfClass(TimelessPortalEntity.class, new AABB(anomalyType.returnPos).inflate(4), o -> o.instanceUUID.equals(uuid))
+                    .forEach(Entity::discard);
     }
 
-    public boolean isHub()
+    //hub type of the run, null if not part of a run
+    private @Nullable HubTimelessType getHubType(MinecraftServer server)
     {
-        return depth == 0;
+        TimelessInstance hub = getHub(server);
+        if (hub != null && hub.type instanceof HubTimelessType hubType)
+            return hubType;
+        return null;
+    }
+
+    //drops loot from the portal the run started from, or at world spawn without a hub
+    public void giveLoot(MinecraftServer server, List<MaybeStack> timelessLoot)
+    {
+        HubTimelessType hubType = getHubType(server);
+        ServerLevel portalLevel = hubType == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, hubType.portalDimension));
+
+        //no hub, drop at world spawn
+        if (portalLevel == null)
+        {
+            ServerLevel overworld = server.overworld();
+            Vec3 spawn = overworld.getSharedSpawnPos().getCenter();
+            for (MaybeStack stack : timelessLoot)
+                overworld.addFreshEntity(new ItemEntity(overworld, spawn.x, spawn.y, spawn.z, stack.toStack()));
+            return;
+        }
+
+        portalLevel.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(hubType.portalPos), 6, hubType.portalPos);
+        TimelessPortalEntity.giveLoot(portalLevel, hubType.portalPos, timelessLoot);
     }
 
     public void addLoot(ServerLevel sl, @Nullable Player killer, Entity killedEntity)
@@ -204,65 +217,40 @@ public class TimelessInstance
     public BlockPos spawnPoint;
     public int direction;
     public Phase phase;
-    public long timeToExit;
-    public BlockPos portalPos;
-    public ResourceLocation portalDimension;
-    public int depth;
-    public UUID linkedInstance;
     public TimelessLevelEntry timelessLevel;
+    public TimelessType type;
 
     //converted to list for saving
     public final Map<BlockPos, BlockState> STORED_STATES = new HashMap<>();
     public final Set<BlockPos> FLIPPED_BLOCKS = new HashSet<>();
 
     //non saved
-    public int closingSequence = -1;
     public float heartAuraBoost = 0;
-    public static final int CLOSING_PORTAL_TICK = 130;
 
     public int grace = 2000;
 
-    public final Set<ResourceLocation> rolledTrades = new HashSet<>();
+
+    //anomaly marker positions found while placing the structure
+    public final List<Utils.Duo<BlockPos, Direction>> anomalyMarkers = new ArrayList<>();
 
     List<Pair<Vec3, Float>> auras = new ArrayList<>();
     List<Pair<Vec3, Float>> oldAuras = new ArrayList<>();
     List<Utils.Trio<Vec3, Float, Float>> rings = new ArrayList<>();
 
-    public void attemptLoad(ServerPlayer player, ServerLevel sl, BlockPos portalPos, ResourceLocation portalDimension)
+    public void attemptLoad(ServerPlayer player, ServerLevel sl)
     {
         if (phase != Phase.NEW) return;
-        TimelessData timelessData = player.getData(ECDataAttachments.TIMELESS_DATA);
 
         phase = Phase.ONGOING;
 
-        if (depth == Integer.MIN_VALUE)
-            depth = timelessData.maxStage();
-
-        this.portalDimension = portalDimension;
-        this.portalPos = portalPos;
-
         spawnStructure(sl, player);
 
-        //set time to exit to ticks from json + config
-        //this.timeToExit = sl.getGameTime() + (entry == null ? 1200 : entry.ticks()) + ECConfig.GLOBAL_EXTRA_TIMELESS_DURATION.get();
-        this.timeToExit = Long.MAX_VALUE;
+        //anomalies don't spawn other anomalies
+        if (!type.isAnomaly())
+            spawnAnomalyPortal(sl, player);
+        anomalyMarkers.clear();
 
-        //if first level, no time limit
-        if (depth == -1)
-            this.timeToExit = Long.MAX_VALUE;
-
-        //if hub apply hub linking logic
-        if (isHub())
-        {
-            //set outside portal link to the new isHub
-            ServerLevel overworld = sl.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, portalDimension));
-            TimelessPortalEntity portal = TimelessPortalEntity.getAt(overworld, portalPos);
-            if (portal != null)
-                portal.instanceUUID = uuid;
-
-            setTime(sl, Long.MAX_VALUE);
-            phase = Phase.FINISHED;
-        }
+        type.onLoad(sl, this, player);
 
         //spawnpoint blocks
         sl.setBlockAndUpdate(spawnPoint, Blocks.AIR.defaultBlockState());
@@ -274,32 +262,19 @@ public class TimelessInstance
             sl.setBlockAndUpdate(origin, Blocks.EMERALD_BLOCK.defaultBlockState());
     }
 
-    public void onHeartHit(ServerLevel sl, SculkHeartEntity heartEntity)
+    //picks one anomaly marker and spawns an anomaly portal there if an anomaly passes its restrictions
+    private void spawnAnomalyPortal(ServerLevel sl, ServerPlayer player)
     {
-        //play sound
-        sl.playSound(null, heartEntity.blockPosition(), SoundEvents.SCULK_BLOCK_PLACE, SoundSource.HOSTILE, 1f, 1f);
+        if (anomalyMarkers.isEmpty()) return;
 
-        //set to rain
-        sl.setRainLevel(1);
+        TimelessLevelEntry anomaly = TimelessLevelEntry.getRandomLevel(sl, this, player, true);
+        if (anomaly == null) return;
 
-        //remove timer
-        setTime(sl, Long.MAX_VALUE);
+        Utils.Duo<BlockPos, Direction> marker = anomalyMarkers.get(sl.getRandom().nextInt(anomalyMarkers.size()));
+        sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(marker.first()), 1, new ChunkPos(marker.first()));
 
-        if (closingSequence == -1)
-            closingSequence = 0;
-    }
-
-    public SculkHeartEntity getHeart(ServerLevel sl)
-    {
-        List<SculkHeartEntity> list = sl.getEntitiesOfClass(
-                SculkHeartEntity.class,
-                new AABB(origin).inflate(1000)
-        );
-
-        if (!list.isEmpty())
-            return list.getFirst();
-
-        return null;
+        TimelessPortalEntity portal = TimelessPortalEntity.spawn(sl, marker.first().below(), marker.second().toYRot());
+        portal.anomaly = anomaly.id();
     }
 
     public void tick(ServerLevel sl)
@@ -331,129 +306,25 @@ public class TimelessInstance
         //process rings
         processRings(sl);
 
-        //closing sequence logic
-        if (closingSequence != -1)
-        {
-            sl.setRainLevel(sl.getRainLevel(0) + 0.02f);
-
-            //increase closing sequence
-            closingSequence++;
-
-            if (closingSequence < 15)
-                heartAuraBoost++;
-
-            SculkHeartEntity heart = getHeart(sl);
-            if (heart != null)
-            {
-                //sync closing progress for the core spin
-                heart.getEntityData().set(SculkHeartEntity.CLOSING, closingSequence);
-
-                if (closingSequence == 1)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 1));
-
-                if (closingSequence == 20)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 0.4f, 0.8f));
-
-                if (closingSequence == 40)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 1.3f));
-
-                if (closingSequence == 60)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 0.3f, 1f));
-
-                if (closingSequence == 80)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 0.4f));
-
-                if (closingSequence == 100)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 0.5f));
-
-                if (closingSequence == 70)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_deactivate", 1, 1f));
-
-                if (closingSequence == 70)
-                    submitRing(heart.position(), 30, -1);
-
-                if (closingSequence == 90)
-                    submitRing(heart.position(), 30, -1);
-
-                if (closingSequence == 90)
-                {
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_deactivate", 1, 1f));
-
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_activate", 1, 1f));
-                }
-
-                if (closingSequence > CLOSING_PORTAL_TICK - 15)
-                    heartAuraBoost--;
-
-                if (closingSequence == CLOSING_PORTAL_TICK)
-                {
-                    //spawn portal where the heart was
-                    float portalYRot = Direction.fromYRot(180 - heart.getYRot()).toYRot();
-                    TimelessPortalEntity.spawn(sl, heart.blockPosition().below(), portalYRot);
-                }
-
-                if (closingSequence == CLOSING_PORTAL_TICK + 3)
-                {
-                    //sets phase to finishing (not closed, so it doest get removed)
-                    phase = Phase.FINISHED;
-
-                    entitiesInInstance.forEach(o ->
-                    {
-                        if (o instanceof LanternEntity)
-                            o.remove(Entity.RemovalReason.DISCARDED);
-                    });
-
-                    //remove heard
-                    heart.remove(Entity.RemovalReason.DISCARDED);
-                }
-            }
-
-            if (closingSequence > CLOSING_PORTAL_TICK + 30)
-                closingSequence = -1;
-        }
+        type.tick(sl, this);
     }
 
-    private long getTimeToExit(ServerLevel sl)
-    {
-        if (isHub())
-        {
-            TimelessInstance maybeInstance = TimelessManager.getOrNull(sl.getServer(), linkedInstance);
-            if (maybeInstance == null)
-                return timeToExit;
-            else
-                return maybeInstance.getTimeToExit(sl);
-        }
-        return timeToExit;
-    }
-
-    public void setTime(ServerLevel sl, long ticks)
-    {
-        timeToExit = ticks;
-        getPlayers(sl).forEach(o -> TimelessData.setTimeToExit(o, timeToExit));
-    }
-
+    //adds ticks to the timer if the type has one
     public void addTime(ServerLevel sl, long ticks)
     {
-        timeToExit = timeToExit + ticks;
-        getPlayers(sl).forEach(o -> TimelessData.setTimeToExit(o, timeToExit));
+        if (!(type instanceof TimedTimelessType timed)) return;
+
+        timed.setTimeToExit(timed.getTimeToExit() + ticks);
+        getPlayers(sl).forEach(this::syncTime);
+    }
+
+    //sends the type's timer to the player gui
+    public void syncTime(ServerPlayer player)
+    {
+        if (type instanceof TimedTimelessType timed)
+            TimelessData.setTimeToExit(player, timed.getTimeToExit());
+        else
+            TimelessData.setTimeToExit(player, Long.MAX_VALUE);
     }
 
     public List<ServerPlayer> getPlayers(ServerLevel sl)
@@ -497,32 +368,11 @@ public class TimelessInstance
         rings.add(new Utils.Trio<>(position, startSize, increase));
     }
 
-    public void killPlayer(ServerPlayer sp)
-    {
-        ServerLevel sl = sp.serverLevel();
-
-        //if on hub on tutorial, kick out
-        if (isHub() || depth == -1)
-        {
-            if (getPlayers(sl).isEmpty())
-                grace = 0;
-            close(sp.serverLevel());
-            return;
-        }
-
-        //set to spectator
-        if (sp.getY() < -64)
-            sp.teleportTo(sp.getX(), -64, sp.getZ());
-        SpecterEntity specter = ECEntities.SPECTER.get().spawn(sl, sp.blockPosition(), MobSpawnType.TRIGGERED);
-        specter.setPlayer(sp);
-        specter.setPos(sp.position());
-        sp.setGameMode(GameType.SPECTATOR);
-        grace = 60;
-    }
-
     public void removePlayer(ServerPlayer player, List<MaybeStack> timelessLoot)
     {
         ServerLevel sl = player.serverLevel();
+
+        type.onPlayerRemoved(player, this);
 
         //set to survival
         if (player.isSpectator())
@@ -550,13 +400,19 @@ public class TimelessInstance
                 player.getInventory().setItem(i, ItemStack.EMPTY);
         }
 
-        //make transition or use respawn point if no pos/dim is set
-        ServerLevel level = sl.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, portalDimension));
+        //return to the portal the run started from, or world spawn without a hub
+        HubTimelessType hubType = getHubType(sl.getServer());
+        ServerLevel level = hubType == null ? null : sl.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, hubType.portalDimension));
+        BlockPos exitPos = hubType == null ? BlockPos.ZERO : hubType.portalPos;
+
         if (level == null)
-            level = sl.getServer().getLevel(Level.OVERWORLD);
+        {
+            level = sl.getServer().overworld();
+            exitPos = level.getSharedSpawnPos();
+        }
 
         //load dimension to return to
-        level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(portalPos), 6, portalPos);
+        level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(exitPos), 6, exitPos);
 
         //swap inventory on exit
         if (ECConfig.INVENTORY_SWAP.get())
@@ -566,17 +422,20 @@ public class TimelessInstance
         TimelessData.setTimeToExit(player, Long.MAX_VALUE);
 
         //set currentStage to
-        TimelessData.setCurrentStage(player, depth);
-        TimelessData.setMaxStage(player, Math.max(-1, depth));
+        if (!type.isAnomaly())
+        {
+            TimelessData.setCurrentStage(player, type.getDepth());
+            TimelessData.setMaxStage(player, Math.max(-1, type.getDepth()));
+        }
 
         //teleport player to timeless
         float x = sl.getRandom().nextFloat() / 2 - 0.5f;
         float z = sl.getRandom().nextFloat() / 2 - 0.5f;
-        Vec3 add = portalPos.getCenter().add(x > 0 ? x + 1 : x - 1, 2, z > 0 ? z + 1 : z - 1);
+        Vec3 add = exitPos.getCenter().add(x > 0 ? x + 1 : x - 1, 2, z > 0 ? z + 1 : z - 1);
         player.teleportTo(level, add.x, add.y, add.z, Set.of(), 0, 0);
     }
 
-    public void addPlayer(ServerPlayer player, BlockPos portalPos, ResourceLocation portalDimension)
+    public void addPlayer(ServerPlayer player)
     {
         grace = 200;
         //get timeless server level
@@ -585,7 +444,7 @@ public class TimelessInstance
         //player.heal(3425);
 
         //load dimension + structures
-        attemptLoad(player, sl, portalPos, portalDimension);
+        attemptLoad(player, sl);
 
         //if player is not on timeless (hub/previous level), swap inventory
         if (!player.level().dimension().equals(Echoes.TIMELESS) && ECConfig.INVENTORY_SWAP.get())
@@ -596,13 +455,14 @@ public class TimelessInstance
             activePerk.perk().onNewInstanceEntered(player, activePerk, this);
 
         //set time to exit
-        TimelessData.setTimeToExit(player, getTimeToExit(sl));
+        syncTime(player);
 
-        //set currentStage
-        TimelessData.setCurrentStage(player, depth);
-
-        //set maxStage
-        TimelessData.setMaxStage(player, depth);
+        //set currentStage and maxStage
+        if (!type.isAnomaly())
+        {
+            TimelessData.setCurrentStage(player, type.getDepth());
+            TimelessData.setMaxStage(player, type.getDepth());
+        }
 
         //remove has_lantern just in case
         player.removeData(ECDataAttachments.HAS_LANTERN);
@@ -619,18 +479,7 @@ public class TimelessInstance
         //teleport player to timeless
         trans.teleport(player);
 
-        if (depth != 0)
-        {
-            //display name
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("echoes." + timelessLevel.id().toLanguageKey())));
-
-            //display depth
-            player.displayClientMessage(
-                    depth == -1 ? Component.literal("Depth ???") :
-                            Component.literal("Depth " + depth), true
-            );
-        }
+        type.onPlayerAdded(player, this);
     }
 
     public void flipBlock(ServerLevel sl, BlockPos bp)
@@ -701,8 +550,8 @@ public class TimelessInstance
 
     private void processAuras(ServerLevel sl)
     {
-        //do not process auras in isHub
-        if (isHub()) return;
+        //do not process auras in hub
+        if (type instanceof HubTimelessType) return;
 
         //spawn particles
         auras.forEach(o ->
@@ -774,18 +623,15 @@ public class TimelessInstance
 
     private TimelessLevelEntry spawnStructure(ServerLevel sl, ServerPlayer player)
     {
-        if (timelessLevel == TimelessLevelEntry.HUB && !isHub())
+        //no level picked yet, roll one
+        if (timelessLevel == TimelessLevelEntry.HUB && !(type instanceof HubTimelessType))
         {
-            //get template structure path
-            TimelessLevelEntry randomLevel = TimelessLevelEntry.HUB;
-            if (!isHub())
-            {
-                randomLevel = TimelessLevelEntry.getRandomLevel(sl, TimelessData.get(player).levelsCompleted(), this, player);
+            TimelessLevelEntry randomLevel = TimelessLevelEntry.getRandomLevel(sl, this, player, false);
 
-                if (randomLevel == null)
-                    return null;
-            }
-            timelessLevel = randomLevel;
+            if (randomLevel == null)
+                return null;
+
+            setLevel(randomLevel);
         }
 
         //actually spawn structure
@@ -961,12 +807,9 @@ public class TimelessInstance
                             Phase phase,
                             List<Utils.Duo<BlockPos, BlockState>> storedStates,
                             List<BlockPos> flippedStates,
-                            long lastsUntil,
-                            ResourceLocation portalDimension,
-                            BlockPos portalPos,
-                            int stage,
-                            UUID nextInstance,
-                            TimelessLevelEntry structure
+                            TimelessLevelEntry structure,
+                            Optional<TimelessType> type,
+                            CompoundTag typeData
     )
     {
         this.uuid = uuid;
@@ -974,14 +817,11 @@ public class TimelessInstance
         this.spawnPoint = spawnPoint;
         this.direction = direction;
         this.phase = phase;
-        this.timeToExit = lastsUntil;
-        this.portalDimension = portalDimension;
-        this.portalPos = portalPos;
-        this.depth = stage;
-        this.linkedInstance = nextInstance;
         storedStates.forEach(o -> STORED_STATES.put(o.first(), o.second()));
         FLIPPED_BLOCKS.addAll(flippedStates);
         this.timelessLevel = structure;
+        this.type = type.orElseGet(() -> structure.type().copy());
+        this.type.load(typeData);
     }
 
     public static TimelessInstance create(UUID uuid, BlockPos origin)
@@ -994,12 +834,9 @@ public class TimelessInstance
                 Phase.NEW,
                 List.of(),
                 List.of(),
-                Long.MAX_VALUE,
-                Echoes.MISSINGNO,
-                BlockPos.ZERO,
-                Integer.MIN_VALUE,
-                UUID.randomUUID(),
-                TimelessLevelEntry.HUB
+                TimelessLevelEntry.HUB,
+                Optional.of(new DefaultTimelessType()),
+                new CompoundTag()
         );
     }
 
@@ -1012,11 +849,8 @@ public class TimelessInstance
                     Phase.CODEC.fieldOf("phase").forGetter(o -> o.phase),
                     Utils.Duo.codec(BlockPos.CODEC, BlockState.CODEC).listOf().fieldOf("stored_states").forGetter(TimelessInstance::getSculkBlocks),
                     BlockPos.CODEC.listOf().fieldOf("flipped_blocks").forGetter(TimelessInstance::getFlippedBlocks),
-                    Codec.LONG.optionalFieldOf("lasts_until", Long.MAX_VALUE).forGetter(o -> o.timeToExit),
-                    ResourceLocation.CODEC.fieldOf("portal_dim").forGetter(o -> o.portalDimension),
-                    BlockPos.CODEC.optionalFieldOf("portal_pos", BlockPos.ZERO).forGetter(o -> o.portalPos),
-                    Codec.INT.fieldOf("currentStage").forGetter(o -> o.depth),
-                    UUIDUtil.CODEC.fieldOf("next_instance").forGetter(o -> o.linkedInstance),
-                    TimelessLevelEntry.CODEC.fieldOf("level").forGetter(o -> o.timelessLevel)
+                    TimelessLevelEntry.CODEC.fieldOf("level").forGetter(o -> o.timelessLevel),
+                    TimelessType.CODEC.optionalFieldOf("type").forGetter(o -> Optional.of(o.type)),
+                    CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save())
             ).apply(instance, TimelessInstance::new));
 }

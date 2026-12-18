@@ -3,6 +3,8 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.restrictions.AdvancementRestriction;
+import com.wdiscute.echoes.restrictions.ChanceRestriction;
+import com.wdiscute.echoes.restrictions.MaxUsesRestriction;
 import com.wdiscute.echoes.restrictions.DepthBiasRestriction;
 import com.wdiscute.echoes.restrictions.DepthRestriction;
 import com.wdiscute.echoes.restrictions.EmptyRestriction;
@@ -36,6 +38,12 @@ public interface ECRestrictions
 
     DeferredHolder<Restriction, Restriction> KILLED_ENTITY =
             registerRestriction("killed_entity", KilledEntityRestriction::new);
+
+    DeferredHolder<Restriction, Restriction> MAX_USES =
+            registerRestriction("max_uses", MaxUsesRestriction::new);
+
+    DeferredHolder<Restriction, Restriction> CHANCE =
+            registerRestriction("chance", ChanceRestriction::new);
 
 
 

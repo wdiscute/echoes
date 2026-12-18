@@ -1,0 +1,141 @@
+{
+  "forge_cost": [
+    {
+      "count": 10,
+      "identifier": "echoes:sculked_teeth"
+    },
+    {
+      "identifier": "echoes:hollowed_spine"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 1.0
+              },
+              "perk": "echoes:ramattra"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:ramattra"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 2.0
+              },
+              "perk": "echoes:ramattra"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:ramattra"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 7,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 3.0
+              },
+              "perk": "echoes:ramattra"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:ramattra"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 10,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:ramattra"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:ramattra"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 18,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 3,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:ramattra"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:ramattra"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 30,
+          "identifier": "echoes:sculked_teeth"
+        },
+        {
+          "count": 8,
+          "identifier": "echoes:hollowed_spine"
+        }
+      ]
+    }
+  ]
+}

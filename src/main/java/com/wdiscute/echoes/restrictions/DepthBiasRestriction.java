@@ -41,7 +41,7 @@ public class DepthBiasRestriction extends Restriction
     {
         if (instance == null) return IMPOSSIBLE;
 
-        int distance = Math.abs(instance.depth - bestAt);
+        int distance = Math.abs(instance.type.getDepth() - bestAt);
 
         //outside the range
         if (distance > range) return IMPOSSIBLE;

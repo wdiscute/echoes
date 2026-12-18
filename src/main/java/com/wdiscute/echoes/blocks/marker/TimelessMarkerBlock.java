@@ -66,11 +66,11 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
         GROUND_MELEE_ENEMY,
         GROUND_RANGED_ENEMY,
         FLYING_ENEMY,
-        BLACKSMITH_NPC,
-        BLACKSMITH_STAND,
         BLACKSMITH_UPGRADER,
         PORTAL,
         CHEST,
+        ANOMALY,
+        BOSS,
         ;
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);

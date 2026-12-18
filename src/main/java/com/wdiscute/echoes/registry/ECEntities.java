@@ -10,7 +10,7 @@ import com.wdiscute.echoes.entity.enemy.watcher.WatcherEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
-import com.wdiscute.echoes.entity.misc.soul.SoulEntity;
+import com.wdiscute.echoes.souls.LingeringSoulsEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
@@ -51,9 +51,9 @@ public interface ECEntities
             register("timeless_corpse", TimelessCorpseEntity::new, MobCategory.MISC,
                     b -> b.sized(2f, 2f));
 
-    DeferredHolder<EntityType<?>, EntityType<SoulEntity>> SOUL =
-            register("soul", SoulEntity::new, MobCategory.MISC,
-                    b -> b.sized(0.1f, 0.1f).noSave());
+    DeferredHolder<EntityType<?>, EntityType<LingeringSoulsEntity>> LINGERING_SOULS =
+            register("lingering_souls", LingeringSoulsEntity::new, MobCategory.MISC,
+                    b -> b.sized(0.5f, 0.5f).noSave().noSummon());
 
     DeferredHolder<EntityType<?>, EntityType<UnleashedSoulEntity>> UNLEASHED_SOUL =
             register("unleashed_soul", UnleashedSoulEntity::new, MobCategory.MISC,

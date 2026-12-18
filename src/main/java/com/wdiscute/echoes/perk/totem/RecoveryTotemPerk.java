@@ -3,7 +3,7 @@ package com.wdiscute.echoes.perk.totem;
 import com.wdiscute.echoes.entity.misc.totem.TotemEntity;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.timeless.TimelessData;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.registry.ECParticles;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,7 +43,7 @@ public class RecoveryTotemPerk extends Perk implements TotemPerk
             return;
 
         //owner pays cost per heal, skip healing if they can't
-        if (!TimelessData.consumeSouls(entity.player, instance.getCost()))
+        if (!SoulsAPI.consumeSouls(entity.player, instance.getCost()))
             return;
 
         for (Player player : players)

@@ -10,7 +10,7 @@
   "_comment.creative_tab_sections" : "CREATIVE TAB SECTIONS",
 
   "section.echoes.general" : "Must Have",
-  "section.echoes.blacksmith_trades" : "Blacksmith Trades",
+  "section.echoes.blacksmith_trades" : "Prisma Forge",
   "section.echoes.potions" : "Potions",
   "section.echoes.materials" : "Materials",
   "section.echoes.spawn_eggs" : "Spawn Eggs",
@@ -36,6 +36,9 @@
   "echoes.echoes.timeless/forth" : "Hanging Reflections",
   "echoes.echoes.timeless/fifth" : "Lost Steps",
   "echoes.echoes.timeless/sixth" : "Split Paths",
+  "echoes.timeless.kill_enemies.goal" : "Kill %s enemies",
+  "echoes.timeless.kill_enemies.progress" : "%s/%s",
+  "echoes.timeless.boss_shortcut.goal" : "Defeat the Sculked Trader",
 
 
 
@@ -44,8 +47,38 @@
   "block.echoes.portal" : "Timeless Portal",
   "block.echoes.timeless_marker" : "Timeless Marker",
   "block.echoes.floater" : "Floater",
-  "block.echoes.display" : "Blacksmith Display",
-  "block.echoes.upgrader" : "Blacksmith Upgrader",
+  "block.echoes.upgrader" : "Prisma Forge",
+  "item.echoes.building_stick" : "Building Stick",
+  "echoes.building_stick.tooltip" : "Right-click a block to build, right-click air for settings",
+  "echoes.building_stick.mode.cube" : "Cube",
+  "echoes.building_stick.mode.circle" : "Circle",
+  "echoes.building_stick.mode.pillar" : "Pillar",
+  "echoes.building_stick.mode.random_pillar" : "Random Pillar",
+  "echoes.building_stick.mode.swap" : "Swap",
+  "gui.echoes.building_stick.size" : "Size: %s",
+  "gui.echoes.building_stick.block" : "Block",
+  "gui.echoes.building_stick.overlay" : "%s · %s",
+  "item.echoes.blueprint" : "Blueprint",
+  "item.echoes.blueprint.named" : "Blueprint: %s",
+  "echoes.blueprint.tooltip" : "Right-click to learn",
+  "echoes.blueprint.learned" : "Learned %s",
+  "echoes.blueprint.already_known" : "You already know this blueprint",
+  "echoes.blueprint.learned_all" : "Learned every blueprint",
+  "gui.echoes.prisma_forge.forge" : "Forge",
+  "gui.echoes.prisma_forge.temper" : "Temper",
+  "gui.echoes.prisma_forge.strike" : "Strike",
+  "gui.echoes.prisma_forge.search" : "Search...",
+  "gui.echoes.prisma_forge.pick" : "Pick a blueprint",
+  "gui.echoes.prisma_forge.locked" : "Find its blueprint to forge this",
+  "gui.echoes.prisma_forge.busy" : "The forge is busy",
+  "gui.echoes.prisma_forge.place_weapon" : "Pick an item from the list",
+  "gui.echoes.prisma_forge.missing" : "Missing materials",
+  "gui.echoes.prisma_forge.locked_short" : "Locked",
+  "gui.echoes.prisma_forge.per_strike" : "Per strike",
+  "gui.echoes.prisma_forge.perfect_strike" : "Perfect Strike!",
+  "gui.echoes.prisma_forge.progress" : "Progress",
+  "gui.echoes.prisma_forge.no_weapons" : "Nothing to temper",
+  "gui.echoes.prisma_forge.max_rarity" : "This item cannot be tempered further",
   "block.echoes.casket" : "Casket",
   "block.echoes.prisma_storage" : "Prisma Storage",
   "container.echoes.prisma_storage" : "Prisma Storage",
@@ -73,6 +106,7 @@
   "_comment.prisma_blocks" : "PRISMA BLOCKS",
 
   "block.echoes.prisma_pane" : "Prisma Pane",
+  "block.echoes.prisma_lantern" : "Prisma Lantern",
 
   "block.echoes.gleemslate_grass" : "Gleemslate Grass",
   "block.echoes.chiseled_gleemslate" : "Chiseled Gleemslate",
@@ -175,7 +209,7 @@
   "entity.echoes.watcher" : "Watcher",
   "entity.echoes.sculked_trader" : "Sculked Trader",
 
-  "entity.echoes.soul" : "Soul",
+  "entity.echoes.lingering_souls" : "Lingering Souls",
   "entity.echoes.unleashed_soul" : "Unleashed Soul",
   "entity.echoes.sculk_heart" : "Sculk Heart",
   "entity.echoes.lantern" : "Lantern",
@@ -235,7 +269,7 @@
   "echoes.keyword.soul_damage.description" : "Soul-aligned damage.",
 
   "echoes.keyword.lacerate" : "<ltcolor>c=D0F7F5;c=FFCEF2;c=DAD0FF;c=D0F7F5;Lacerate</ltcolor>",
-  "echoes.keyword.lacerate.description" : "Lacerated enemies explode upon death, damaging enemies around them.",
+  "echoes.keyword.lacerate.description" : "Lacerating an enemy leaves a stack on it. Lacerated enemies explode on death.",
 
   "echoes.keyword.totem" : "Totem",
   "echoes.keyword.totem.description" : "Totems stay on the ground and affect the area around it.",
@@ -279,6 +313,7 @@
   "echoes.perk.flat_reduce_damage_taken.description.typed" : "%1$s %2$s damage taken",
   "echoes.perk.percent_damage_taken.description" : "%1$s %2$s damage taken",
   "echoes.perk.extra_flat_souls.description" : "%1$s %2$s per kill",
+  "echoes.perk.soul_heart.description" : "Souls refill your soul hearts",
   "echoes.perk.extra_percentage_souls.description" : "%1$s %2$s gathered",
   "echoes.perk.increase_time_on_entering_level.description" : "%1$s seconds",
 
@@ -312,7 +347,8 @@
   "echoes.perk.echo_blade.description.prisma" : "Kills turn it into the Prisma Blade",
 
   "echoes.perk.queens_requiem.title" : "Requiem",
-  "echoes.perk.queens_requiem.description" : "Hits lacerate, lacerated kills refill ammo",
+  "echoes.perk.queens_requiem.description.1" : "Hits lacerate enemies.",
+  "echoes.perk.queens_requiem.description.2" : "On kill, consumes lacerated stacks to refill ammo.",
 
   "echoes.perk.queens_finale.title" : "Finale",
   "echoes.perk.queens_finale.description" : "Bursts all lacerate stacks for %1$s %2$s damage each",
@@ -363,8 +399,8 @@
 
   "emi.category.echoes.timeless_loot" : "Timeless Loot",
   "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
-  "emi.category.echoes.blacksmith_trade" : "Blacksmith Trades",
-  "emi.category.echoes.blacksmith_upgrade" : "Blacksmith Upgrades",
+  "emi.category.echoes.forging" : "Forging",
+  "emi.category.echoes.tempering" : "Tempering",
 
   "echoes.jei.weight" : "Weight: %s",
   "echoes.jei.timeless_chance" : "Timeless: %s%%",
@@ -401,11 +437,11 @@
   "advancements.echoes.time_in_timeless_15h.title" : "One Normally Awakes",
   "advancements.echoes.time_in_timeless_15h.description" : "Spend 15 hours in the timeless",
 
-  "advancements.echoes.bought_from_display.title" : "A Guide Through the Eternal Dark",
-  "advancements.echoes.bought_from_display.description" : "Buy an item from a blacksmith display",
+  "advancements.echoes.item_forged.title" : "A Guide Through the Eternal Dark",
+  "advancements.echoes.item_forged.description" : "Forge an item at the Prisma Forge",
 
-  "advancements.echoes.upgraded_item.title" : "Asylum from the Transient Form",
-  "advancements.echoes.upgraded_item.description" : "Upgrade an item",
+  "advancements.echoes.item_tempered.title" : "Asylum from the Transient Form",
+  "advancements.echoes.item_tempered.description" : "Temper an item to a higher rarity",
 
 
 
@@ -414,8 +450,8 @@
   "stat.echoes.timeless_deaths" : "Timeless Deaths",
   "stat.echoes.timeless_kills" : "Timeless Mobs Killed",
   "stat.echoes.time_in_timeless" : "Time in the Timeless",
-  "stat.echoes.blacksmith_purchases" : "Blacksmith Purchases",
-  "stat.echoes.upgrades" : "Items Upgraded",
+  "stat.echoes.items_forged" : "Items Forged",
+  "stat.echoes.items_tempered" : "Items Tempered",
   "stat.echoes.souls_consumed" : "Souls Consumed",
   "stat.echoes.lacerate_stacks_applied" : "Lacerate Stacks Applied",
   "stat.echoes.sculk_damage_dealt" : "Sculk Damage Dealt",

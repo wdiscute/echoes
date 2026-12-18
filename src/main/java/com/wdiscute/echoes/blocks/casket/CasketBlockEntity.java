@@ -1,8 +1,7 @@
 package com.wdiscute.echoes.blocks.casket;
 
-import com.wdiscute.echoes.entity.misc.soul.SoulEntity;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.echoes.registry.ECEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,7 +12,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -62,12 +60,7 @@ public class CasketBlockEntity extends BlockEntity
             }
             be.pendingLoot.clear();
 
-            if (be.pendingSouls >= 1)
-            {
-                SoulEntity soulEntity = ECEntities.SOUL.get().spawn(sl, pos, MobSpawnType.TRIGGERED);
-                if (soulEntity != null && be.pendingSouls > 1)
-                    soulEntity.extraSoulsToSpawn = be.pendingSouls - 1;
-            }
+            SoulsAPI.spawnSouls(sl, Vec3.atCenterOf(pos), be.pendingSouls);
             be.pendingSouls = 0;
         }
 

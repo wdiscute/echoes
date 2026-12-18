@@ -3,6 +3,7 @@ package com.wdiscute.echoes.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.item.buildingstick.BuildingStickSettings;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -27,8 +28,16 @@ public interface ECDataComponents
     DeferredHolder<DataComponentType<?>, DataComponentType<List<PerkInstance>>> PERKS = register(
             "perks", builder -> builder.persistent(PerkInstance.CODEC.listOf()));
 
-    DeferredHolder<DataComponentType<?>, DataComponentType<Utils.Duo<Rarity, ResourceLocation>>> TRADE_INFO = register(
-            "trade_info", builder -> builder.persistent(Utils.Duo.codec(Rarity.CODEC, ResourceLocation.CODEC)));
+    DeferredHolder<DataComponentType<?>, DataComponentType<Utils.Duo<Rarity, ResourceLocation>>> BLACKSMITH_ENTRY = register(
+            "blacksmith_entry", builder -> builder.persistent(Utils.Duo.codec(Rarity.CODEC, ResourceLocation.CODEC)));
+
+    //temper score towards the next rarity
+    DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TEMPER_SCORE = register(
+            "temper_score", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    //blacksmith entry the blueprint unlocks
+    DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> BLUEPRINT = register(
+            "blueprint", builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
 
     DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RAMATTRA_CAN_USE = register(
             "ramattra_can_use", builder -> builder.persistent(Codec.BOOL));
@@ -51,6 +60,9 @@ public interface ECDataComponents
 
     DeferredHolder<DataComponentType<?>, DataComponentType<Long>> RECHARGE_START = register(
             "recharge_start", builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    DeferredHolder<DataComponentType<?>, DataComponentType<BuildingStickSettings>> BUILDING_STICK = register(
+            "building_stick", builder -> builder.persistent(BuildingStickSettings.CODEC));
 
     private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String name,
                                                                                            UnaryOperator<DataComponentType.Builder<T>> builderOperator)

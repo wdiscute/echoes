@@ -112,25 +112,25 @@ public class DGECAdvancementProvider implements AdvancementProvider.AdvancementG
                 .addCriterion("time_in_timeless", ECTriggers.TIME_IN_TIMELESS.get().createCriterion(statAtLeast(ECStats.TIME_IN_TIMELESS, 1080000)))
                 .save(saver, "echoes:time_in_timeless_15h");
 
-        //first display purchase
-        AdvancementHolder boughtFromDisplay = Advancement.Builder.advancement()
+        //first forged item
+        AdvancementHolder itemForged = Advancement.Builder.advancement()
                 .parent(foundPortal)
-                .display(ECBlocks.DISPLAY.get(),
-                        Component.translatable("advancements.echoes.bought_from_display.title"),
-                        Component.translatable("advancements.echoes.bought_from_display.description"),
+                .display(ECBlocks.PRISMA_FORGE.get(),
+                        Component.translatable("advancements.echoes.item_forged.title"),
+                        Component.translatable("advancements.echoes.item_forged.description"),
                         null, AdvancementType.TASK, true, true, false)
-                .addCriterion("bought_from_display", ECTriggers.BOUGHT_FROM_DISPLAY.get().createCriterion(any))
-                .save(saver, "echoes:bought_from_display");
+                .addCriterion("item_forged", ECTriggers.ITEM_FORGED.get().createCriterion(any))
+                .save(saver, "echoes:item_forged");
 
-        //first upgrade
+        //first tempered rarity
         Advancement.Builder.advancement()
-                .parent(boughtFromDisplay)
-                .display(ECBlocks.UPGRADER.get(),
-                        Component.translatable("advancements.echoes.upgraded_item.title"),
-                        Component.translatable("advancements.echoes.upgraded_item.description"),
+                .parent(itemForged)
+                .display(ECBlocks.PRISMA_FORGE.get(),
+                        Component.translatable("advancements.echoes.item_tempered.title"),
+                        Component.translatable("advancements.echoes.item_tempered.description"),
                         null, AdvancementType.TASK, true, true, false)
-                .addCriterion("upgraded_item", ECTriggers.UPGRADED_ITEM.get().createCriterion(any))
-                .save(saver, "echoes:upgraded_item");
+                .addCriterion("item_tempered", ECTriggers.ITEM_TEMPERED.get().createCriterion(any))
+                .save(saver, "echoes:item_tempered");
     }
 
     //player has at least min of a custom stat

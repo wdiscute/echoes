@@ -3,6 +3,7 @@ package com.wdiscute.echoes.entity.misc.heart;
 import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.registry.ECParticles;
 import com.wdiscute.echoes.timeless.TimelessManager;
+import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -94,8 +95,8 @@ public class SculkHeartEntity extends Mob implements SculkAura
             if (v <= 10)
             {
                 TimelessInstance closest = TimelessManager.getClosest(level.getServer(), blockPosition());
-                if (closest != null && closest.phase.equals(TimelessInstance.Phase.ONGOING))
-                    closest.onHeartHit(level, this);
+                if (closest != null && closest.phase.equals(TimelessInstance.Phase.ONGOING) && closest.type instanceof DefaultTimelessType defaultType)
+                    defaultType.onHeartHit(level, closest, this);
             }
         }
 
@@ -117,7 +118,7 @@ public class SculkHeartEntity extends Mob implements SculkAura
         if (level().isClientSide())
         {
             //spin faster the further into the closing sequence
-            float progress = Math.min(entityData.get(CLOSING) / (float) TimelessInstance.CLOSING_PORTAL_TICK, 1f);
+            float progress = Math.min(entityData.get(CLOSING) / (float) DefaultTimelessType.CLOSING_PORTAL_TICK, 1f);
             float speed = 2 + progress * progress * 58;
 
             coreSpinO = coreSpin;

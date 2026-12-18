@@ -3,12 +3,7 @@ package com.wdiscute.echoes.timeless;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.registry.ECDataAttachments;
-import com.wdiscute.echoes.registry.ECStats;
-import com.wdiscute.echoes.perk.Perk;
-import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.Counter;
-import com.wdiscute.utils.ExtraComposites;
-import com.wdiscute.utils.MaybeStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,35 +11,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.List;
-
 public record TimelessData(long timeToExit,
                            int currentStage,
                            int maxStage,
-                           float souls,
-                           float maxSouls,
                            Counter<ResourceLocation> levelsCompleted
 )
 {
-    public static final TimelessData EMPTY = new TimelessData(Long.MAX_VALUE, -1, -1, 0, 100, new Counter<>());
+    public static final TimelessData EMPTY = new TimelessData(Long.MAX_VALUE, -1, -1, new Counter<>());
 
     public static final Codec<TimelessData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.LONG.fieldOf("time_to_exit").forGetter(t -> t.timeToExit),
                     Codec.INT.fieldOf("current_stage").forGetter(t -> t.currentStage),
                     Codec.INT.fieldOf("max_stage").forGetter(t -> t.maxStage),
-                    Codec.FLOAT.fieldOf("souls").forGetter(t -> t.souls),
-                    Codec.FLOAT.fieldOf("max_souls").forGetter(t -> t.maxSouls),
                     Counter.codec(ResourceLocation.CODEC).fieldOf("levels_played").forGetter(o -> o.levelsCompleted)
             ).apply(instance, TimelessData::new)
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, TimelessData> STREAM_CODEC = ExtraComposites.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, TimelessData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_LONG, data -> data.timeToExit,
             ByteBufCodecs.INT, data -> data.currentStage,
             ByteBufCodecs.INT, data -> data.maxStage,
-            ByteBufCodecs.FLOAT, data -> data.souls,
-            ByteBufCodecs.FLOAT, data -> data.maxSouls,
             Counter.streamCodec(ResourceLocation.STREAM_CODEC), data -> data.levelsCompleted,
             TimelessData::new
     );
@@ -56,32 +43,22 @@ public record TimelessData(long timeToExit,
 
     private TimelessData withTimeToExit(long timeToExit)
     {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, levelsCompleted);
+        return new TimelessData(timeToExit, currentStage, maxStage, levelsCompleted);
     }
 
     private TimelessData withCurrentStage(int currentStage)
     {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, levelsCompleted);
+        return new TimelessData(timeToExit, currentStage, maxStage, levelsCompleted);
     }
 
     private TimelessData withMaxStage(int maxStage)
     {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, levelsCompleted);
-    }
-
-    private TimelessData withSouls(float souls)
-    {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, levelsCompleted);
-    }
-
-    private TimelessData withMaxSouls(int maxSouls)
-    {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, levelsCompleted);
+        return new TimelessData(timeToExit, currentStage, maxStage, levelsCompleted);
     }
 
     private TimelessData withStageCount(Counter<ResourceLocation> stageCount)
     {
-        return new TimelessData(timeToExit, currentStage, maxStage, souls, maxSouls, stageCount);
+        return new TimelessData(timeToExit, currentStage, maxStage, stageCount);
     }
 
     //setters helpers
@@ -118,67 +95,6 @@ public record TimelessData(long timeToExit,
     {
         TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
         player.setData(ECDataAttachments.TIMELESS_DATA, data.withMaxStage(-1));
-    }
-
-    //
-    //                         ,--.
-    // ,---.   ,---.  ,--.,--. |  |  ,---.
-    //(  .-'  | .-. | |  ||  | |  | (  .-'
-    //.-'  `) ' '-' ' '  ''  ' |  | .-'  `)
-    //`----'   `---'   `----'  `--' `----'
-    //
-
-    //returns if souls were consumed. souls are only consumed if player has enough
-    public static boolean consumeSouls(Player player, float souls)
-    {
-        //creative has infinite souls
-        if (player.hasInfiniteMaterials())
-            return true;
-
-        TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-
-        List<PerkInstance> activePerks = Perk.getActivePerks(player, player.getMainHandItem());
-
-        float flatToReduce = 0;
-        for (PerkInstance activePerk : activePerks)
-            flatToReduce = activePerk.perk().addFlatSoulsReduction(player, activePerk, souls);
-
-        souls = souls - flatToReduce;
-        if(souls <= 0)
-            return true;
-
-        float percentToReduce = 0;
-        for (PerkInstance activePerk : activePerks)
-            percentToReduce = activePerk.perk().addPercentSoulsReduction(player, activePerk, souls);
-
-        percentToReduce = Math.clamp(100 - percentToReduce, 0, 100) / 100f;
-
-        souls = souls * percentToReduce;
-
-        if(souls <= 0)
-            return true;
-
-        float newSouls = data.souls - souls;
-        if (newSouls >= 0)
-        {
-            player.setData(ECDataAttachments.TIMELESS_DATA, data.withSouls(newSouls));
-            player.awardStat(ECStats.SOULS_CONSUMED.get(), Math.round(souls * 10));
-            return true;
-        }
-
-        return false;
-    }
-
-    public static void clearSouls(Player player)
-    {
-        TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-        player.setData(ECDataAttachments.TIMELESS_DATA, data.withSouls(0));
-    }
-
-    public static void awardSoul(Player player, float souls)
-    {
-        TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-        player.setData(ECDataAttachments.TIMELESS_DATA, data.withSouls(Math.min(data.souls + souls, data.maxSouls)));
     }
 
     public static void increaseStageCount(Player player, ResourceLocation stage)

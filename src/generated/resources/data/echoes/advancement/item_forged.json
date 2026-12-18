@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:found_portal",
+  "criteria": {
+    "item_forged": {
+      "trigger": "echoes:item_forged"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.item_forged.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:upgrader"
+    },
+    "title": {
+      "translate": "advancements.echoes.item_forged.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_forged"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

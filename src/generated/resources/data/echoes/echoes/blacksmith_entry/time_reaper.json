@@ -1,0 +1,192 @@
+{
+  "forge_cost": [
+    {
+      "identifier": "echoes:sculk_tendril"
+    },
+    {
+      "count": 3,
+      "identifier": "echoes:echoing_marrow"
+    },
+    {
+      "identifier": "echoes:rot_brain"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 0.2,
+                "damage": 1.0
+              },
+              "perk": "echoes:extra_damage_consumes_health"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:time_reaper"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 0.2,
+                "damage": 2.0
+              },
+              "perk": "echoes:extra_damage_consumes_health"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:time_reaper"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 2,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 10.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 0.2,
+                "damage": 3.0
+              },
+              "perk": "echoes:extra_damage_consumes_health"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:time_reaper"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 4,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 3,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 15.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 0.2,
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_damage_consumes_health"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:time_reaper"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 8,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 8,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 20.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 0.2,
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_damage_consumes_health"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:time_reaper"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 16,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 15,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    }
+  ]
+}

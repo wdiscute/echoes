@@ -5,7 +5,7 @@ import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.echoes.registry.ECItems;
-import com.wdiscute.echoes.timeless.SoulsApi;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessLootEntry;
 import com.wdiscute.echoes.timeless.TimelessManager;
@@ -129,7 +129,7 @@ public class CasketBlock extends Block implements EntityBlock
                     casket.pendingLoot.add(stack);
             }
 
-            casket.pendingSouls = SoulsApi.calculateSouls(player, ItemStack.EMPTY, baseSoulsToSpawn);
+            casket.pendingSouls = SoulsAPI.calculateSouls(player, ItemStack.EMPTY, baseSoulsToSpawn);
             casket.openedAt = level.getGameTime();
             casket.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);

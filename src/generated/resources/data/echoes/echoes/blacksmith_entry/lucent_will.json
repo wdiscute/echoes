@@ -1,0 +1,177 @@
+{
+  "forge_cost": [
+    {
+      "count": 5,
+      "identifier": "echoes:lucent_shard"
+    },
+    {
+      "identifier": "echoes:crystal_core"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:lucent_will"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:lucent_will"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 4,
+          "identifier": "echoes:lucent_shard"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:lucent_will"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 8,
+          "identifier": "echoes:lucent_shard"
+        },
+        {
+          "count": 4,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:lucent_will"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 16,
+          "identifier": "echoes:lucent_shard"
+        },
+        {
+          "count": 8,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            },
+            {
+              "amplifiers": {
+                "cost": 4.0,
+                "damage": 10.0
+              },
+              "perk": "echoes:extra_damage_consumes_souls"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:lucent_will"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 32,
+          "identifier": "echoes:lucent_shard"
+        },
+        {
+          "count": 16,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    }
+  ]
+}

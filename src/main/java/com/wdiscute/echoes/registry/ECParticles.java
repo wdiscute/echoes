@@ -1,9 +1,13 @@
 package com.wdiscute.echoes.registry;
 
+import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.souls.SoulParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,6 +32,28 @@ public interface ECParticles
 
     Supplier<SimpleParticleType> LACERATE_NEEDLE =
             PARTICLE_TYPES.register("lacerate_needle", () -> new SimpleParticleType(true));
+
+    Supplier<SimpleParticleType> FORGE_SPARK =
+            PARTICLE_TYPES.register("forge_spark", () -> new SimpleParticleType(true));
+
+    Supplier<SimpleParticleType> CONFETTI =
+            PARTICLE_TYPES.register("confetti", () -> new SimpleParticleType(true));
+
+    Supplier<ParticleType<SoulParticleOptions>> SOUL =
+            PARTICLE_TYPES.register("soul", () -> new ParticleType<SoulParticleOptions>(true)
+            {
+                @Override
+                public MapCodec<SoulParticleOptions> codec()
+                {
+                    return SoulParticleOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, SoulParticleOptions> streamCodec()
+                {
+                    return SoulParticleOptions.STREAM_CODEC;
+                }
+            });
 
      static void register(IEventBus eventBus)
     {

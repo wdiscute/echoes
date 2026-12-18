@@ -25,8 +25,8 @@ public class ExtraTicksPerKillPerk extends Perk
         if (killer == null) return;
 
         TimelessInstance closest = TimelessManager.getClosest(killer.level().getServer(), killer.blockPosition());
-        if(closest != null && closest.timeToExit != Long.MAX_VALUE && killer.level() instanceof ServerLevel sl)
-            closest.setTime(sl, closest.timeToExit + (long) instance.getValue());
+        if(closest != null && killer.level() instanceof ServerLevel sl)
+            closest.addTime(sl, (long) instance.getValue());
         super.onEntityKilled(killingBlow, instance);
     }
 

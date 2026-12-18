@@ -1,6 +1,9 @@
 {
   "add": [
     {
+      "type": {
+        "type": "echoes:tutorial"
+      },
       "id": "echoes:timeless/starter",
       "restrictions": [
         {
@@ -12,6 +15,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/first",
       "restrictions": [
         {
@@ -22,6 +28,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/second",
       "restrictions": [
         {
@@ -32,6 +41,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/third",
       "restrictions": [
         {
@@ -42,6 +54,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/forth",
       "restrictions": [
         {
@@ -52,6 +67,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/fifth",
       "restrictions": [
         {
@@ -62,6 +80,9 @@
       "weight": 10
     },
     {
+      "type": {
+        "type": "echoes:default"
+      },
       "id": "echoes:timeless/sixth",
       "restrictions": [
         {

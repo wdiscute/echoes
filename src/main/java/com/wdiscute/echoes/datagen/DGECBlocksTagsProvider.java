@@ -53,10 +53,10 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(ECBlocks.PORTAL.get())
                 .add(ECBlocks.TIMELESS_MARKER.get())
-                .add(ECBlocks.DISPLAY.get())
                 .add(ECBlocks.PRISMA_STORAGE.get())
 
                 .add(ECBlocks.PRISMA_PANE.get())
+                .add(ECBlocks.PRISMA_LANTERN.get())
 
                 .add(ECBlocks.GLEEMSLATE_PILLAR.get())
                 .add(ECBlocks.TRIMMED_GLEEMSLATE.get())

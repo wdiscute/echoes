@@ -4,16 +4,25 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
+import com.wdiscute.echoes.item.BlueprintItem;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
+import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -84,6 +93,50 @@ public interface ECCommands
                                 )
                         )
                 )
+
+                //timeless blueprint
+                .then(Commands.literal("blueprint")
+                        .then(Commands.literal("award_all")
+                                .executes(c -> awardAllBlueprints(c.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(c -> awardAllBlueprints(EntityArgument.getPlayer(c, "player")))
+                                )
+                        )
+                        .then(Commands.argument("entry", ResourceLocationArgument.id())
+                                .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                        c.getSource().registryAccess().registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY).keySet(),
+                                        builder))
+                                .executes(c ->
+                                        giveBlueprint(
+                                                c.getSource().getPlayerOrException(),
+                                                ResourceLocationArgument.getId(c, "entry")
+                                        )
+                                )
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(c ->
+                                                giveBlueprint(
+                                                        EntityArgument.getPlayer(c, "player"),
+                                                        ResourceLocationArgument.getId(c, "entry")
+                                                )
+                                        )
+                                )
+                        )
+                )
+
+                //timeless spawn_anomaly
+                .then(Commands.literal("spawn_anomaly")
+                        .then(Commands.argument("anomaly_id", ResourceLocationArgument.id())
+                                .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                        ECDataEntries.TIMELESS_LEVELS.get().stream().filter(o -> o.type().isAnomaly()).map(TimelessLevelEntry::id),
+                                        builder))
+                                .executes(c ->
+                                        spawnAnomaly(
+                                                c.getSource().getPlayerOrException(),
+                                                ResourceLocationArgument.getId(c, "anomaly_id")
+                                        )
+                                )
+                        )
+                )
         );
     }
 
@@ -126,10 +179,47 @@ public interface ECCommands
     {
         TimelessInstance instance = TimelessManager.getOrCreate(player.level().getServer(), UUID.randomUUID());
 
-        instance.timelessLevel = new TimelessLevelEntry(id, 0, 0, List.of());
+        instance.setLevel(new TimelessLevelEntry(id, 0, List.of(), new DefaultTimelessType()));
 
-        instance.addPlayer(player, player.blockPosition(), player.level().dimension().location());
+        instance.addPlayer(player);
 
+        return 1;
+    }
+
+    private static int giveBlueprint(ServerPlayer player, ResourceLocation id) throws CommandSyntaxException
+    {
+        BlacksmithEntry entry = player.registryAccess().registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY).get(id);
+        if (entry == null)
+            throw new SimpleCommandExceptionType(Component.literal(id + " is not a blacksmith entry")).create();
+
+        player.getInventory().placeItemBackInInventory(BlueprintItem.create(id, entry));
+        return 1;
+    }
+
+    //unlocks every blacksmith entry without giving any blueprint items
+    private static int awardAllBlueprints(ServerPlayer player)
+    {
+        List<ResourceLocation> all = new ArrayList<>(player.registryAccess().registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY).keySet());
+        player.setData(ECDataAttachments.UNLOCKED_BLUEPRINTS, all);
+        player.sendSystemMessage(Component.translatable("echoes.blueprint.learned_all"));
+        return all.size();
+    }
+
+    private static int spawnAnomaly(ServerPlayer player, ResourceLocation id) throws CommandSyntaxException
+    {
+        ServerLevel sl = player.serverLevel();
+
+        if (!sl.dimension().equals(Echoes.TIMELESS) || TimelessManager.getClosest(sl.getServer(), player.blockPosition(), 1000) == null)
+            throw ERROR_ROD.create(null);
+
+        TimelessLevelEntry entry = TimelessLevelEntry.get(id);
+        if (entry == null || !entry.type().isAnomaly())
+            throw new SimpleCommandExceptionType(Component.literal(id + " is not an anomaly")).create();
+
+        //portal 3 blocks in front of the player
+        Direction facing = player.getDirection();
+        TimelessPortalEntity portal = TimelessPortalEntity.spawn(sl, player.blockPosition().relative(facing, 3).below(), facing.toYRot());
+        portal.anomaly = id;
         return 1;
     }
 
@@ -158,7 +248,7 @@ public interface ECCommands
         if (closest == null)
             throw ERROR_ROD.create(null);
 
-        closest.setTime(sl, closest.timeToExit - ticks);
+        closest.addTime(sl, -ticks);
         return 1;
     }
 

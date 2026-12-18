@@ -11,21 +11,19 @@ import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
 import com.wdiscute.echoes.entity.enemy.watcher.WatcherEntity;
-import com.wdiscute.echoes.entity.misc.soul.SoulEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.network.*;
-import com.wdiscute.echoes.timeless.SoulsApi;
+import com.wdiscute.echoes.souls.SoulEndpoint;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.TeleportTransition;
-import com.wdiscute.utils.Utils;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -114,9 +112,25 @@ public class ECEvents
     }
 
     @SubscribeEvent
+    public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
+    {
+        SoulsAPI.receivePendingSouls(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void playerClone(PlayerEvent.Clone event)
+    {
+        //souls still flying keep going to the respawned player
+        event.getEntity().getData(ECDataAttachments.PENDING_SOULS).addAll(event.getOriginal().getData(ECDataAttachments.PENDING_SOULS));
+    }
+
+    @SubscribeEvent
     public static void playerTick(PlayerTickEvent.Post event)
     {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+
+        SoulsAPI.tickPendingSouls(sp);
+
         if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
 
         sp.awardStat(ECStats.TIME_IN_TIMELESS.get());
@@ -179,7 +193,7 @@ public class ECEvents
 
                 //remove player
                 if (closest != null)
-                    closest.killPlayer(sp);
+                    closest.type.onPlayerDeath(sp, closest);
                 else
                     TimelessManager.getOrCreate(sl.getServer(), UUID.randomUUID()).removePlayer(sp, new ArrayList<>());
             }
@@ -189,7 +203,7 @@ public class ECEvents
         {
             TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), entityKilled.blockPosition());
             if (closest != null)
-                closest.addLoot(sl, killer instanceof Player killerPlayer ? killerPlayer : null, entityKilled);
+                closest.type.onEntityKilled(sl, closest, killer instanceof Player killerPlayer ? killerPlayer : null, entityKilled);
 
             if (killer instanceof ServerPlayer killerPlayer)
                 killerPlayer.awardStat(ECStats.TIMELESS_KILLS.get());
@@ -230,23 +244,8 @@ public class ECEvents
         //spawn souls
         if (player != null)
         {
-            int souls = SoulsApi.calculateSouls(player, ItemStack.EMPTY,
-                    ECDataEntries.SOULS.get()
-                            .stream()
-                            .filter(o -> o.first().equals(BuiltInRegistries.ENTITY_TYPE.getKey(entityKilled.getType())))
-                            .map(Utils.Duo::second)
-                            .findAny()
-                            .orElse(0f));
-
-            if (souls > 0)
-            {
-                SoulEntity soulEntity = ECEntities.SOUL.get().spawn(sl, player.blockPosition(), MobSpawnType.TRIGGERED);
-                if (soulEntity != null)
-                {
-                    soulEntity.extraSoulsToSpawn = souls - 1;
-                    soulEntity.getEntityData().set(SoulEntity.UUID, player.getUUID());
-                }
-            }
+            int souls = SoulsAPI.calculateSouls(player, ItemStack.EMPTY, SoulsAPI.getBaseSouls(entityKilled.getType()));
+            SoulsAPI.spawnSouls(sl, SoulEndpoint.middleOf(entityKilled), souls);
         }
     }
 
@@ -305,6 +304,12 @@ public class ECEvents
         );
 
         registrar.playToClient(
+                ECCBTemperStrikePayload.TYPE,
+                ECCBTemperStrikePayload.STREAM_CODEC,
+                ECCBTemperStrikePayload::handle
+        );
+
+        registrar.playToClient(
                 ECCBSpecterEmotePayload.TYPE,
                 ECCBSpecterEmotePayload.STREAM_CODEC,
                 ECCBSpecterEmotePayload::handle
@@ -315,7 +320,7 @@ public class ECEvents
     public static void addDatapackRegistry(DataPackRegistryEvent.NewRegistry event)
     {
         event.dataPackRegistry(
-                Echoes.BLACKSMITH_TRADE_KEY, BlacksmithTrade.CODEC, BlacksmithTrade.CODEC,
+                Echoes.BLACKSMITH_ENTRY_KEY, BlacksmithEntry.CODEC, BlacksmithEntry.CODEC,
                 builder -> builder.maxId(1024));
 
         event.dataPackRegistry(
@@ -329,5 +334,6 @@ public class ECEvents
         event.register(Echoes.ANOMALY_REGISTRY);
         event.register(Echoes.SWAPPER_REGISTRY);
         event.register(Echoes.RESTRICTION_REGISTRY);
+        event.register(Echoes.TIMELESS_TYPE_REGISTRY);
     }
 }

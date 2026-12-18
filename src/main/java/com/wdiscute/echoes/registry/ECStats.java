@@ -17,8 +17,8 @@ public interface ECStats
 
     DeferredHolder<ResourceLocation, ResourceLocation> TIMELESS_DEATHS = register("timeless_deaths");
     DeferredHolder<ResourceLocation, ResourceLocation> TIMELESS_KILLS = register("timeless_kills");
-    DeferredHolder<ResourceLocation, ResourceLocation> BLACKSMITH_PURCHASES = register("blacksmith_purchases");
-    DeferredHolder<ResourceLocation, ResourceLocation> UPGRADES = register("upgrades");
+    DeferredHolder<ResourceLocation, ResourceLocation> ITEMS_FORGED = register("items_forged");
+    DeferredHolder<ResourceLocation, ResourceLocation> ITEMS_TEMPERED = register("items_tempered");
     DeferredHolder<ResourceLocation, ResourceLocation> LACERATE_STACKS_APPLIED = register("lacerate_stacks_applied");
     DeferredHolder<ResourceLocation, ResourceLocation> TIME_IN_TIMELESS = register("time_in_timeless");
 
@@ -41,8 +41,8 @@ public interface ECStats
         {
             Stats.CUSTOM.get(TIMELESS_DEATHS.get(), StatFormatter.DEFAULT);
             Stats.CUSTOM.get(TIMELESS_KILLS.get(), StatFormatter.DEFAULT);
-            Stats.CUSTOM.get(BLACKSMITH_PURCHASES.get(), StatFormatter.DEFAULT);
-            Stats.CUSTOM.get(UPGRADES.get(), StatFormatter.DEFAULT);
+            Stats.CUSTOM.get(ITEMS_FORGED.get(), StatFormatter.DEFAULT);
+            Stats.CUSTOM.get(ITEMS_TEMPERED.get(), StatFormatter.DEFAULT);
             Stats.CUSTOM.get(LACERATE_STACKS_APPLIED.get(), StatFormatter.DEFAULT);
             Stats.CUSTOM.get(TIME_IN_TIMELESS.get(), StatFormatter.TIME);
             Stats.CUSTOM.get(SOULS_CONSUMED.get(), StatFormatter.DIVIDE_BY_TEN);

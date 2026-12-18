@@ -1,0 +1,172 @@
+{
+  "forge_cost": [
+    {
+      "count": 5,
+      "identifier": "echoes:prisma_shard"
+    },
+    {
+      "identifier": "echoes:crystal_core"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 3.0
+              },
+              "perk": "echoes:extra_psysical_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 3.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:time_keeper"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_psysical_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:time_keeper"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 4,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_psysical_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 5.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:time_keeper"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 8,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 4,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_psysical_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:time_keeper"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 16,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 8,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_psysical_damage"
+            },
+            {
+              "amplifiers": {
+                "damage": 7.0
+              },
+              "perk": "echoes:extra_prisma_damage"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:time_keeper"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 32,
+          "identifier": "echoes:prisma_shard"
+        },
+        {
+          "count": 16,
+          "identifier": "echoes:crystal_core"
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,8 @@ import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.swappers.Swapper;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessProcessor;
-import com.wdiscute.echoes.upgrades.BlacksmithTrade;
+import com.wdiscute.echoes.timeless.type.TimelessType;
+import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.echoes.perk.Perk;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -46,6 +47,9 @@ public class Echoes
     public static final ResourceKey<Registry<Restriction>> RESTRICTION =
             ResourceKey.createRegistryKey(Echoes.rl("restriction"));
 
+    public static final ResourceKey<Registry<TimelessType>> TIMELESS_TYPE =
+            ResourceKey.createRegistryKey(Echoes.rl("timeless_type"));
+
     //registry
     public static final Registry<Perk> PERK_REGISTRY = new RegistryBuilder<>(PERK)
             .sync(true)
@@ -67,9 +71,14 @@ public class Echoes
             .defaultKey(Echoes.rl("empty"))
             .create();
 
+    public static final Registry<TimelessType> TIMELESS_TYPE_REGISTRY = new RegistryBuilder<>(TIMELESS_TYPE)
+            .sync(true)
+            .defaultKey(Echoes.rl("default"))
+            .create();
+
     //resource keys
-    public static final ResourceKey<Registry<BlacksmithTrade>> BLACKSMITH_TRADE_KEY =
-            ResourceKey.createRegistryKey(Echoes.rl("blacksmith_trade"));
+    public static final ResourceKey<Registry<BlacksmithEntry>> BLACKSMITH_ENTRY_KEY =
+            ResourceKey.createRegistryKey(Echoes.rl("blacksmith_entry"));
 
     public static final ResourceKey<Registry<EchoDamageType>> DAMAGE_TYPE_KEY =
             ResourceKey.createRegistryKey(Echoes.rl("damage_type"));
@@ -97,6 +106,7 @@ public class Echoes
         ECParticles.register(modEventBus);
         ECInventorySwappers.register(modEventBus);
         ECRestrictions.register(modEventBus);
+        ECTimelessTypes.register(modEventBus);
         ECTriggers.register(modEventBus);
         ECStats.register(modEventBus);
         ECDataMaps.register(modEventBus);

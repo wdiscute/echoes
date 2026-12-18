@@ -23,6 +23,10 @@ public interface ECPerks
 
 
     DeferredHolder<Perk, Perk> EMPTY_PERK = register("empty", EmptyPerk::new);
+
+    //default
+    DeferredHolder<Perk, Perk> SOUL_HEART = register("soul_heart", SoulHeartPerk::new);
+
     DeferredHolder<Perk, Perk> EXTRA_PHYSICAL_DAMAGE = register("extra_psysical_damage", () -> new ExtraDamagePerk(ECDamageTypes.PHYSICAL));
     DeferredHolder<Perk, Perk> EXTRA_SCULK_DAMAGE = register("extra_sculk_damage", () -> new ExtraDamagePerk(ECDamageTypes.SCULK));
     DeferredHolder<Perk, Perk> EXTRA_PRISMA_DAMAGE = register("extra_prisma_damage", () -> new ExtraDamagePerk(ECDamageTypes.PRISMA));

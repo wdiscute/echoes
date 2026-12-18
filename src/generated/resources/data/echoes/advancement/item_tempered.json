@@ -1,0 +1,26 @@
+{
+  "parent": "echoes:item_forged",
+  "criteria": {
+    "item_tempered": {
+      "trigger": "echoes:item_tempered"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.echoes.item_tempered.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "echoes:upgrader"
+    },
+    "title": {
+      "translate": "advancements.echoes.item_tempered.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_tempered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
