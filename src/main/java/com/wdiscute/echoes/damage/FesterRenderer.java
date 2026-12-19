@@ -48,12 +48,12 @@ public class FesterRenderer
         {
             poseStack.pushPose();
 
-            //spread around the top of the body
+            //spread around the body at different heights
             poseStack.mulPose(Axis.YP.rotationDegrees(i * 137.5F));
-            poseStack.translate(entity.getBbWidth() * 0.2F, entity.getBbHeight() * (0.7F + Mth.frac(i * 0.618F) * 0.25F), 0);
+            poseStack.translate(entity.getBbWidth() * 0.2F, entity.getBbHeight() * (0.35F + Mth.frac(i * 0.618F) * 0.5F), 0);
 
-            //leans outward and sways
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-25 + Mth.sin(time * 0.15F + i * 1.3F) * 10));
+            //sticks out mostly sideways at different tilts and sways
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-90 + Mth.sin(i * 2.1F) * 35 + Mth.sin(time * 0.15F + i * 1.3F) * 10));
 
             //crossed planes like the sensor
             poseStack.mulPose(Axis.YP.rotationDegrees(45));

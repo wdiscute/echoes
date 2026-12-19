@@ -16,6 +16,10 @@
       "model": "echoes:block/timeless_marker",
       "y": 90
     },
+    "facing=east,type=dummy": {
+      "model": "echoes:block/timeless_marker",
+      "y": 90
+    },
     "facing=east,type=flying_enemy": {
       "model": "echoes:block/timeless_marker",
       "y": 90
@@ -60,6 +64,9 @@
     "facing=north,type=chest": {
       "model": "echoes:block/timeless_marker"
     },
+    "facing=north,type=dummy": {
+      "model": "echoes:block/timeless_marker"
+    },
     "facing=north,type=flying_enemy": {
       "model": "echoes:block/timeless_marker"
     },
@@ -97,6 +104,10 @@
       "y": 180
     },
     "facing=south,type=chest": {
+      "model": "echoes:block/timeless_marker",
+      "y": 180
+    },
+    "facing=south,type=dummy": {
       "model": "echoes:block/timeless_marker",
       "y": 180
     },
@@ -145,6 +156,10 @@
       "y": 270
     },
     "facing=west,type=chest": {
+      "model": "echoes:block/timeless_marker",
+      "y": 270
+    },
+    "facing=west,type=dummy": {
       "model": "echoes:block/timeless_marker",
       "y": 270
     },

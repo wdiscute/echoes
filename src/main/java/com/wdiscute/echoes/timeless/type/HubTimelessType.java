@@ -44,6 +44,9 @@ public class HubTimelessType extends TimelessType
     public BlockPos portalPos = BlockPos.ZERO;
     public ResourceLocation portalDimension = Level.OVERWORLD.location();
 
+    //run starts in the tutorial, picked from the first player in
+    public boolean tutorial = false;
+
     @Override
     public boolean isAnomaly()
     {
@@ -73,12 +76,8 @@ public class HubTimelessType extends TimelessType
     @Override
     public void attemptClose(ServerLevel sl, TimelessInstance instance)
     {
-        List<TimelessInstance> run = getRunInstances(sl.getServer(), instance);
-
         //keep the run open while anyone in it is alive
-        for (TimelessInstance runInstance : run)
-            if (runInstance.getPlayers(sl).stream().anyMatch(o -> !o.isSpectator()))
-                return;
+        if (isAlive(sl, instance)) return;
 
         if (instance.grace > 0)
         {
@@ -86,12 +85,27 @@ public class HubTimelessType extends TimelessType
             return;
         }
 
-        //close every instance of the run
+        closeRun(sl, instance);
+    }
+
+    //true while anyone in the run is alive
+    public boolean isAlive(ServerLevel sl, TimelessInstance hub)
+    {
+        for (TimelessInstance runInstance : getRunInstances(sl.getServer(), hub))
+            if (runInstance.getPlayers(sl).stream().anyMatch(o -> !o.isSpectator()))
+                return true;
+
+        return false;
+    }
+
+    //closes every instance of the run
+    public void closeRun(ServerLevel sl, TimelessInstance hub)
+    {
         List<MaybeStack> timelessLoot = new ArrayList<>();
-        for (TimelessInstance runInstance : run)
+        for (TimelessInstance runInstance : getRunInstances(sl.getServer(), hub))
             runInstance.close(sl, timelessLoot);
 
-        instance.giveLoot(sl.getServer(), timelessLoot);
+        hub.giveLoot(sl.getServer(), timelessLoot);
     }
 
     public TimelessInstance getOrCreateLevel(MinecraftServer server, TimelessInstance hub, int depth)
@@ -152,6 +166,7 @@ public class HubTimelessType extends TimelessType
         ValueHelper.store("start_depth", Codec.INT, startDepth, tag);
         ValueHelper.store("portal_pos", BlockPos.CODEC, portalPos, tag);
         ValueHelper.store("portal_dim", ResourceLocation.CODEC, portalDimension, tag);
+        ValueHelper.store("tutorial", Codec.BOOL, tutorial, tag);
     }
 
     @Override
@@ -162,6 +177,7 @@ public class HubTimelessType extends TimelessType
         startDepth = ValueHelper.read("start_depth", Codec.INT, tag).orElse(1);
         portalPos = ValueHelper.read("portal_pos", BlockPos.CODEC, tag).orElse(BlockPos.ZERO);
         portalDimension = ValueHelper.read("portal_dim", ResourceLocation.CODEC, tag).orElse(Level.OVERWORLD.location());
+        tutorial = ValueHelper.read("tutorial", Codec.BOOL, tag).orElse(false);
     }
 
     @Override

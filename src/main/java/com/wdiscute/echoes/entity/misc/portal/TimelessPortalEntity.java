@@ -289,9 +289,19 @@ public class TimelessPortalEntity extends Entity
         //if player not on timeless, teleport to either ongoing hub, new hub, or tutorial level
         else
         {
+            ServerLevel timeless = server.getLevel(Echoes.TIMELESS);
+            TimelessInstance oldHub = TimelessManager.getOrNull(server, instanceUUID);
+
+            //everyone in the old run is dead, close it and start a new one
+            if (oldHub != null && oldHub.type instanceof HubTimelessType oldHubType && !oldHubType.isAlive(timeless, oldHub))
+            {
+                oldHubType.closeRun(timeless, oldHub);
+                TimelessManager.getSavedData(server).instances.removeIf(o -> o.phase == TimelessInstance.Phase.CLOSED);
+            }
+
             TimelessInstance hub = TimelessManager.getOrCreate(server, instanceUUID);
 
-            //new run, the hub keeps the portal it started from
+            //new run, the hub keeps the portal it started from and is tailored to the first player in
             if (!(hub.type instanceof HubTimelessType))
             {
                 hub.setLevel(TimelessLevelEntry.HUB);
@@ -301,11 +311,12 @@ public class TimelessPortalEntity extends Entity
                 {
                     hubType.portalPos = portalPos;
                     hubType.portalDimension = sl.dimension().location();
+                    hubType.tutorial = player.getData(ECDataAttachments.TIMELESS_DATA).maxStage() < 0;
                 }
             }
 
-            //tutorial level first if the player never reached the hub
-            if (player.getData(ECDataAttachments.TIMELESS_DATA).maxStage() < 0 && hub.type instanceof HubTimelessType hubType)
+            //tutorial level first if the run started there
+            if (hub.type instanceof HubTimelessType hubType && hubType.tutorial)
                 hubType.getOrCreateLevel(server, hub, -1).addPlayer(player);
             else
                 hub.addPlayer(player);

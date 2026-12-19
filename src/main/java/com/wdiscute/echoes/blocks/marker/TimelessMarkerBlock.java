@@ -71,6 +71,7 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
         CHEST,
         ANOMALY,
         BOSS,
+        DUMMY,
         ;
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);

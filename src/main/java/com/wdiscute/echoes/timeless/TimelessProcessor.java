@@ -8,6 +8,7 @@ import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseEntity;
+import com.wdiscute.echoes.entity.misc.dummy.DummyEntity;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.*;
@@ -174,6 +175,16 @@ public class TimelessProcessor
                 boss.setYRot(yRot);
                 boss.setYHeadRot(yRot);
                 boss.setYBodyRot(yRot);
+            }
+
+            //spawn dummy
+            if (type.equals(TimelessMarkerBlock.Type.DUMMY))
+            {
+                DummyEntity dummy = ECEntities.DUMMY.get().spawn(sl, bp, MobSpawnType.STRUCTURE);
+                float yRot = state.getValue(TimelessMarkerBlock.FACING).toYRot();
+                dummy.setYRot(yRot);
+                dummy.setYHeadRot(yRot);
+                dummy.setYBodyRot(yRot);
             }
 
         });

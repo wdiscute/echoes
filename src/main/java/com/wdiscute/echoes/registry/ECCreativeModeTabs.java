@@ -115,7 +115,7 @@ public interface ECCreativeModeTabs
                         .add(ECItems.SCULKED_SPAWN_EGG)
                         .add(ECItems.HOLLOWED_SPAWN_EGG)
                         .add(ECItems.SCULKED_TRADER_SPAWN_EGG)
-                        .add(Items.AIR)
+                        .add(ECItems.DUMMY_SPAWN_EGG)
                         .add(Items.AIR)
                         .add(Items.AIR)
                         .add(Items.AIR)
