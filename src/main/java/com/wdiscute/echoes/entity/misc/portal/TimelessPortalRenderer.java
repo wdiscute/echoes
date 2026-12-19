@@ -439,7 +439,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         float time = ticks / 20f;
 
         //open animation: grows from nothing at GROW_PIVOT to full size
-        float open = easeOutCubic(Math.min(1, ticks / OPEN_TICKS));
+        float open = easeOutCubic(Math.min(1, (entity.openTicks + partialTick) / OPEN_TICKS));
         if (open < 0.01f) return;
         scale[0] = open;
         scale[1] = open;

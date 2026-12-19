@@ -75,6 +75,9 @@ public class TimelessPortalEntity extends Entity
     List<MaybeStack> loot = new ArrayList<>();
     int lootCooldown = 0;
 
+    //client side, ticks since the portal last opened
+    public int openTicks = 0;
+
     public TimelessPortalEntity(EntityType<?> type, Level level)
     {
         super(type, level);
@@ -372,6 +375,12 @@ public class TimelessPortalEntity extends Entity
             portals.remove(pos);
         else
             portals.add(pos);
+
+        //open animation restarts once looting ends
+        if (isLooting())
+            openTicks = 0;
+        else
+            openTicks++;
 
         //sculk particles close
         if (random.nextFloat() > 0.8f)

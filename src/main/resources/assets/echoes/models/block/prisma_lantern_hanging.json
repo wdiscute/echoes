@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "lantern": "minecraft:block/lantern",
-    "particle": "minecraft:block/lantern"
+    "lantern": "echoes:block/prisma_lantern",
+    "particle": "echoes:block/prisma_pane_particle"
   },
   "elements": [
     {
