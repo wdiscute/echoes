@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "echoes:item/time_reaper"
+    "layer0": "echoes:item/reaper"
   }
 }

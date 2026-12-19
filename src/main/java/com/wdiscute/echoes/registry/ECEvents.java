@@ -6,16 +6,19 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.damage.Fester;
 import com.wdiscute.echoes.damage.Lacerate;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.SculkedEntity;
 import com.wdiscute.echoes.entity.enemy.watcher.WatcherEntity;
+import com.wdiscute.echoes.entity.misc.dummy.DummyEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.network.*;
 import com.wdiscute.echoes.souls.SoulEndpoint;
 import com.wdiscute.echoes.souls.SoulsAPI;
+import com.wdiscute.echoes.timeless.RealityCrumble;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.echoes.timeless.TimelessInstance;
@@ -43,9 +46,11 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -131,6 +136,10 @@ public class ECEvents
 
         SoulsAPI.tickPendingSouls(sp);
 
+        //reality crumbled, the death goes through
+        if (sp.getData(ECDataAttachments.CRUMBLING) > 0)
+            RealityCrumble.tick(sp);
+
         if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
 
         sp.awardStat(ECStats.TIME_IN_TIMELESS.get());
@@ -138,6 +147,17 @@ public class ECEvents
         //check time advancements once a second
         if (sp.tickCount % 20 == 0)
             ECTriggers.TIME_IN_TIMELESS.get().trigger(sp);
+    }
+
+    @SubscribeEvent
+    public static void entityTick(EntityTickEvent.Post event)
+    {
+        if (event.getEntity().level().isClientSide()) return;
+        if (!(event.getEntity() instanceof LivingEntity le)) return;
+
+        //fester pays out when it ends
+        if (le.hasData(ECDataAttachments.FESTER))
+            Fester.tick(le);
     }
 
     @SubscribeEvent
@@ -164,6 +184,16 @@ public class ECEvents
     }
 
     @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event)
+    {
+        if (!event.getEntity().hasData(ECDataAttachments.CRUMBLING)) return;
+
+        //no damage while reality crumbles
+        if (event.getEntity().getData(ECDataAttachments.CRUMBLING) > 0)
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onDeathEvent(LivingDeathEvent event)
     {
         if (event.getEntity().level().isClientSide()) return;
@@ -186,10 +216,20 @@ public class ECEvents
             //if server side
             if (entityKilled instanceof ServerPlayer sp)
             {
+                //reality is crumbling, the death goes through once it ends
+                if (sp.getData(ECDataAttachments.CRUMBLING) > 0) return;
+
                 sp.awardStat(ECStats.TIMELESS_DEATHS.get());
                 ECTriggers.DIED_IN_TIMELESS.get().trigger(sp);
                 //get closest timelessInstance
                 TimelessInstance closest = TimelessManager.getClosest(sp.level().getServer(), sp.blockPosition());
+
+                //last one alive, reality crumbles first
+                if (closest != null && RealityCrumble.isLastAlive(sl, closest, sp))
+                {
+                    RealityCrumble.start(sl, closest, sp);
+                    return;
+                }
 
                 //remove player
                 if (closest != null)
@@ -254,6 +294,7 @@ public class ECEvents
     {
         //misc
         event.put(ECEntities.SCULK_HEART.get(), SculkHeartEntity.createAttributes().build());
+        event.put(ECEntities.DUMMY.get(), DummyEntity.createAttributes().build());
 
         //npc
         event.put(ECEntities.SOUL_TRADER.get(), SoulTraderEntity.createAttributes().build());
@@ -325,6 +366,12 @@ public class ECEvents
                 ECCBSpecterEmotePayload.TYPE,
                 ECCBSpecterEmotePayload.STREAM_CODEC,
                 ECCBSpecterEmotePayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBRealityCrumblePayload.TYPE,
+                ECCBRealityCrumblePayload.STREAM_CODEC,
+                ECCBRealityCrumblePayload::handle
         );
     }
 

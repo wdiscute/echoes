@@ -144,10 +144,11 @@
   "item.echoes.ramattra" : "Ramattra",
   "item.echoes.queens_requiem" : "The Queen's Requiem",
   "item.echoes.queens_finale" : "The Queen's Finale",
-  "item.echoes.time_reaper" : "Time Reaper",
+  "item.echoes.reaper" : "The Reaper",
   "item.echoes.gloombringer" : "Gloombringer",
   "item.echoes.lucent_will" : "Lucent Will",
   "item.echoes.time_keeper" : "Time Keeper",
+  "item.echoes.rotdraw" : "Rotdraw",
 
 
 
@@ -200,6 +201,7 @@
   "item.echoes.sculked_spawn_egg" : "Sculked Spawn Egg",
   "item.echoes.hollowed_spawn_egg" : "Hollowed Spawn Egg",
   "item.echoes.sculked_trader_spawn_egg" : "Sculked Trader Spawn Egg",
+  "item.echoes.dummy_spawn_egg" : "Dummy Spawn Egg",
   "item.echoes.watcher_spawn_egg" : "Watcher Spawn Egg",
 
 
@@ -222,6 +224,12 @@
   "entity.echoes.totem" : "Totem",
   "entity.echoes.aoe" : "Area Effect",
   "entity.echoes.requiem_bolt" : "Requiem Bolt",
+  "entity.echoes.rotdraw_bolt" : "Rotdraw Bolt",
+  "entity.echoes.dummy" : "Dummy",
+
+  "echoes.dummy.total" : "Damage: %s",
+  "echoes.dummy.time" : "Time: %ss",
+  "echoes.dummy.dps" : "DPS: %s",
 
   "tag.entity_type.echoes.sculk_enemies" : "Sculk Enemies",
   "tag.entity_type.echoes.prisma_enemies" : "Prisma Enemies",
@@ -279,6 +287,9 @@
   "echoes.keyword.souls" : "<ltcolor>c=3FC5D6;c=A6F4FF;c=3FC5D6;Souls</ltcolor>",
   "echoes.keyword.souls.description" : "Gathered from slain enemies.",
 
+  "echoes.keyword.fester" : "<ltcolor>c=0A2E33;c=0A6E78;c=0A2E33;Fester</ltcolor>",
+  "echoes.keyword.fester.description" : "Stores 20% of the sculk damage taken and deals it again when it ends.",
+
   "echoes.keyword.resonance" : "<ltcolor>c=0A6E78;c=29DFEB;c=0A6E78;Resonance</ltcolor>",
   "echoes.keyword.resonance.description" : "Deal more sculk damage.",
 
@@ -308,6 +319,7 @@
   "_comment.perks" : "PERKS",
 
   "echoes.perk.extra_damage.description" : "%1$s %2$s damage",
+  "echoes.perk.extra_damage_on_fester.description" : "%1$s %2$s damage to festering enemies",
   "echoes.perk.percent_damage.description" : "%1$s %2$s damage",
   "echoes.perk.extra_sculk_damage.description" : "%1$s sculk-aligned damage",
   "echoes.perk.flat_increase_damage_taken.description" : "%1$s damage taken",
@@ -354,6 +366,14 @@
 
   "echoes.perk.queens_finale.title" : "Finale",
   "echoes.perk.queens_finale.description" : "Bursts all lacerate stacks for %1$s %2$s damage each",
+
+  "echoes.perk.rotdraw.title" : "Festering Bolt",
+  "echoes.perk.rotdraw.description.1" : "Gathered souls grow a bolt, fires when full.",
+  "echoes.perk.rotdraw.description.2" : "Hits apply Fester for %1$s seconds.",
+
+  "echoes.perk.reaper.title" : "Reaping",
+  "echoes.perk.reaper.description.1" : "Killing a festering enemy deals its stored damage to enemies within %1$s blocks.",
+  "echoes.perk.reaper.description.2" : "They gain Fester for %1$s seconds, keeping that stored damage.",
 
 
 
@@ -460,6 +480,7 @@
   "stat.echoes.prisma_damage_dealt" : "Prisma Damage Dealt",
   "stat.echoes.lacerate_damage_dealt" : "Lacerate Damage Dealt",
   "stat.echoes.soul_damage_dealt" : "Soul Damage Dealt",
+  "stat.echoes.fester_damage_dealt" : "Fester Damage Dealt",
 
 
 

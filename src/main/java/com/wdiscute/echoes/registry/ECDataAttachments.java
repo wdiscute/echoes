@@ -3,14 +3,17 @@ package com.wdiscute.echoes.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageContainer;
+import com.wdiscute.echoes.damage.Fester;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.timeless.TimelessInventory;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
+import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -73,12 +76,26 @@ public interface ECDataAttachments
                     .build()
     );
 
+    //ticks left before the last player alive dies while reality crumbles
+    Supplier<AttachmentType<Integer>> CRUMBLING = ATTACHMENT_TYPES.register(
+            "crumbling", () -> AttachmentType.builder(() -> 0)
+                    .build()
+    );
+
     //used for checking if an entity can pick up a lantern of if it already has one
     //lacerate stacks on an entity, synced so clients can show them
     Supplier<AttachmentType<Integer>> LACERATE = ATTACHMENT_TYPES.register(
             "lacerate", () -> AttachmentType.builder(() -> 0)
                     .sync(ByteBufCodecs.VAR_INT)
                     .serialize(Codec.INT)
+                    .build()
+    );
+
+    //fester on an entity, synced so clients can show it
+    Supplier<AttachmentType<Fester>> FESTER = ATTACHMENT_TYPES.register(
+            "fester", () -> AttachmentType.builder(() -> new Fester(0, 0, Util.NIL_UUID, ItemStack.EMPTY))
+                    .sync(Fester.STREAM_CODEC)
+                    .serialize(Fester.CODEC)
                     .build()
     );
 

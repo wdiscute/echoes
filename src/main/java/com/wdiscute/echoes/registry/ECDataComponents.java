@@ -61,6 +61,10 @@ public interface ECDataComponents
     DeferredHolder<DataComponentType<?>, DataComponentType<Long>> RECHARGE_START = register(
             "recharge_start", builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    //souls gathered into rotdraw's bolt
+    DeferredHolder<DataComponentType<?>, DataComponentType<Float>> BOLT_SOULS = register(
+            "bolt_souls", builder -> builder.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+
     DeferredHolder<DataComponentType<?>, DataComponentType<BuildingStickSettings>> BUILDING_STICK = register(
             "building_stick", builder -> builder.persistent(BuildingStickSettings.CODEC));
 

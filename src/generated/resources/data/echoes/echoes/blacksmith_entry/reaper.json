@@ -18,21 +18,27 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "damage": 6.0
+                "damage": 3.0
               },
               "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
-                "cost": 0.2,
-                "damage": 1.0
+                "damage": 6.0
               },
-              "perk": "echoes:extra_damage_consumes_health"
+              "perk": "echoes:extra_sculk_damage_on_fester"
+            },
+            {
+              "amplifiers": {
+                "duration": 80.0,
+                "range": 5.0
+              },
+              "perk": "echoes:reaper"
             }
           ],
           "echoes:rarity": "common"
         },
-        "identifier": "echoes:time_reaper"
+        "identifier": "echoes:reaper"
       },
       "rarity": "common"
     },
@@ -42,21 +48,27 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "damage": 8.0
+                "damage": 4.0
               },
               "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
-                "cost": 0.2,
-                "damage": 2.0
+                "damage": 8.0
               },
-              "perk": "echoes:extra_damage_consumes_health"
+              "perk": "echoes:extra_sculk_damage_on_fester"
+            },
+            {
+              "amplifiers": {
+                "duration": 100.0,
+                "range": 5.0
+              },
+              "perk": "echoes:reaper"
             }
           ],
           "echoes:rarity": "uncommon"
         },
-        "identifier": "echoes:time_reaper"
+        "identifier": "echoes:reaper"
       },
       "rarity": "uncommon",
       "score_needed": 100,
@@ -79,21 +91,27 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "damage": 10.0
+                "damage": 5.0
               },
               "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
-                "cost": 0.2,
-                "damage": 3.0
+                "damage": 10.0
               },
-              "perk": "echoes:extra_damage_consumes_health"
+              "perk": "echoes:extra_sculk_damage_on_fester"
+            },
+            {
+              "amplifiers": {
+                "duration": 120.0,
+                "range": 5.0
+              },
+              "perk": "echoes:reaper"
             }
           ],
           "echoes:rarity": "rare"
         },
-        "identifier": "echoes:time_reaper"
+        "identifier": "echoes:reaper"
       },
       "rarity": "rare",
       "score_needed": 100,
@@ -117,21 +135,27 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "damage": 15.0
+                "damage": 7.0
               },
               "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
-                "cost": 0.2,
-                "damage": 4.0
+                "damage": 15.0
               },
-              "perk": "echoes:extra_damage_consumes_health"
+              "perk": "echoes:extra_sculk_damage_on_fester"
+            },
+            {
+              "amplifiers": {
+                "duration": 140.0,
+                "range": 5.0
+              },
+              "perk": "echoes:reaper"
             }
           ],
           "echoes:rarity": "epic"
         },
-        "identifier": "echoes:time_reaper"
+        "identifier": "echoes:reaper"
       },
       "rarity": "epic",
       "score_needed": 100,
@@ -155,21 +179,27 @@
           "echoes:perks": [
             {
               "amplifiers": {
-                "damage": 20.0
+                "damage": 10.0
               },
               "perk": "echoes:extra_sculk_damage"
             },
             {
               "amplifiers": {
-                "cost": 0.2,
-                "damage": 5.0
+                "damage": 20.0
               },
-              "perk": "echoes:extra_damage_consumes_health"
+              "perk": "echoes:extra_sculk_damage_on_fester"
+            },
+            {
+              "amplifiers": {
+                "duration": 160.0,
+                "range": 5.0
+              },
+              "perk": "echoes:reaper"
             }
           ],
           "echoes:rarity": "legendary"
         },
-        "identifier": "echoes:time_reaper"
+        "identifier": "echoes:reaper"
       },
       "rarity": "legendary",
       "score_needed": 100,

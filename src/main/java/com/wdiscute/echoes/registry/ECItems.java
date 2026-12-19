@@ -37,7 +37,7 @@ public interface ECItems
 
     //sculk
     DeferredItem<Item> RAMATTRA = ITEMS.registerItem("ramattra", RamattraItem::new);
-    DeferredItem<Item> TIME_REAPER = ITEMS.registerItem("time_reaper", (p) -> new TimelessWeaponItem(p, -2.4f));
+    DeferredItem<Item> REAPER = ITEMS.registerItem("reaper", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> GLOOMBRINGER = ITEMS.registerItem("gloombringer", (p) -> new TimelessWeaponItem(p, -3.4F));
 
     //prisma
@@ -45,6 +45,7 @@ public interface ECItems
     DeferredItem<Item> TIME_KEEPER = ITEMS.registerItem("time_keeper", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> QUEENS_REQUIEM = ITEMS.registerItem("queens_requiem", QueensRequiemItem::new);
     DeferredItem<Item> QUEENS_FINALE = ITEMS.registerItem("queens_finale", (p) -> new TimelessWeaponItem(p, -2.4f));
+    DeferredItem<Item> ROTDRAW = ITEMS.registerItem("rotdraw", RotdrawItem::new);
 
     //
     //  ,--.           ,--.          ,--.               ,--.
@@ -136,6 +137,8 @@ public interface ECItems
             (p) -> new DeferredSpawnEggItem(ECEntities.HOLLOWED, 0x0B3B3F, 0x8FF3F7, p));
     DeferredItem<Item> SCULKED_TRADER_SPAWN_EGG = ITEMS.registerItem("sculked_trader_spawn_egg",
             (p) -> new DeferredSpawnEggItem(ECEntities.SCULKED_TRADER, 0x051F22, 0x29DFEB, p));
+    DeferredItem<Item> DUMMY_SPAWN_EGG = ITEMS.registerItem("dummy_spawn_egg",
+            (p) -> new DeferredSpawnEggItem(ECEntities.DUMMY, 0x0B3B3F, 0xE0E0E0, p));
 
     //prisma
     DeferredItem<Item> WATCHER_SPAWN_EGG = ITEMS.registerItem("watcher_spawn_egg",

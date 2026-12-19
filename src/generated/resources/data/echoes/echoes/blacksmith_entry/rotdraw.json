@@ -1,0 +1,186 @@
+{
+  "forge_cost": [
+    {
+      "identifier": "echoes:sculk_tendril"
+    },
+    {
+      "count": 2,
+      "identifier": "echoes:echoing_marrow"
+    },
+    {
+      "identifier": "echoes:rot_brain"
+    }
+  ],
+  "tiers": [
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 4.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "duration": 80.0
+              },
+              "perk": "echoes:rotdraw"
+            }
+          ],
+          "echoes:rarity": "common"
+        },
+        "identifier": "echoes:rotdraw"
+      },
+      "rarity": "common"
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 6.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "duration": 100.0
+              },
+              "perk": "echoes:rotdraw"
+            }
+          ],
+          "echoes:rarity": "uncommon"
+        },
+        "identifier": "echoes:rotdraw"
+      },
+      "rarity": "uncommon",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 2,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 8.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "duration": 120.0
+              },
+              "perk": "echoes:rotdraw"
+            }
+          ],
+          "echoes:rarity": "rare"
+        },
+        "identifier": "echoes:rotdraw"
+      },
+      "rarity": "rare",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 8,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 6,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 10.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "duration": 140.0
+              },
+              "perk": "echoes:rotdraw"
+            }
+          ],
+          "echoes:rarity": "epic"
+        },
+        "identifier": "echoes:rotdraw"
+      },
+      "rarity": "epic",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 36,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 32,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    },
+    {
+      "item": {
+        "data_components_patch": {
+          "echoes:perks": [
+            {
+              "amplifiers": {
+                "damage": 14.0
+              },
+              "perk": "echoes:extra_sculk_damage"
+            },
+            {
+              "amplifiers": {
+                "duration": 160.0
+              },
+              "perk": "echoes:rotdraw"
+            }
+          ],
+          "echoes:rarity": "legendary"
+        },
+        "identifier": "echoes:rotdraw"
+      },
+      "rarity": "legendary",
+      "score_needed": 100,
+      "tap_cost": [
+        {
+          "count": 144,
+          "identifier": "echoes:sculk_tendril"
+        },
+        {
+          "count": 115,
+          "identifier": "echoes:echoing_marrow"
+        },
+        {
+          "identifier": "echoes:rot_brain"
+        }
+      ]
+    }
+  ]
+}

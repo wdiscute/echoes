@@ -1,12 +1,14 @@
 package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.RealityCrumbleLayer;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.blocks.forge.PrismaForgeRenderer;
 import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
+import com.wdiscute.echoes.damage.FesterRenderer;
 import com.wdiscute.echoes.damage.LacerateRenderer;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickItem;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickLayer;
@@ -15,6 +17,8 @@ import com.wdiscute.echoes.item.buildingstick.BuildingStickScreen;
 import com.wdiscute.echoes.entity.misc.requiembolt.RequiemBoltRenderer;
 import com.wdiscute.echoes.item.requiem.RequiemItemRenderer;
 import com.wdiscute.echoes.item.requiem.RequiemModel;
+import com.wdiscute.echoes.entity.misc.rotdrawbolt.RotdrawBoltRenderer;
+import com.wdiscute.echoes.item.rotdraw.RotdrawItemRenderer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import com.wdiscute.echoes.blocks.casket.CasketModel;
 import com.wdiscute.echoes.blocks.casket.CasketRenderer;
@@ -29,6 +33,7 @@ import com.wdiscute.echoes.entity.misc.aoe.AOEEntityRenderer;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseModel;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseModelSlim;
 import com.wdiscute.echoes.entity.misc.corpse.TimelessCorpseRenderer;
+import com.wdiscute.echoes.entity.misc.dummy.DummyRenderer;
 import com.wdiscute.echoes.entity.enemy.hollowed.HollowedRenderer;
 import com.wdiscute.echoes.entity.enemy.sculked.BabySculkedModel;
 import com.wdiscute.echoes.entity.enemy.watcher.WatcherModel;
@@ -105,6 +110,7 @@ public class ECClientEvents
         event.registerAboveAll(Echoes.rl("echoes_gui"), new TimelessGUILayer());
         event.registerAboveAll(Echoes.rl("post_processing"), new ECPostProcessing());
         event.registerAboveAll(Echoes.rl("building_stick"), new BuildingStickLayer());
+        event.registerAboveAll(Echoes.rl("reality_crumble"), new RealityCrumbleLayer());
     }
 
     @SubscribeEvent
@@ -247,9 +253,11 @@ public class ECClientEvents
         EntityRenderers.register(ECEntities.SPECTER.get(), SpecterRenderer::new);
         EntityRenderers.register(ECEntities.UNLEASHED_SOUL.get(), UnleashedSoulRenderer::new);
         EntityRenderers.register(ECEntities.REQUIEM_BOLT.get(), RequiemBoltRenderer::new);
+        EntityRenderers.register(ECEntities.ROTDRAW_BOLT.get(), RotdrawBoltRenderer::new);
         EntityRenderers.register(ECEntities.AOE.get(), AOEEntityRenderer::new);
         EntityRenderers.register(ECEntities.TOTEM.get(), TotemRenderer::new);
         EntityRenderers.register(ECEntities.TIMELESS_PORTAL.get(), TimelessPortalRenderer::new);
+        EntityRenderers.register(ECEntities.DUMMY.get(), DummyRenderer::new);
 
         //npc
         EntityRenderers.register(ECEntities.SOUL_TRADER.get(), SoulTraderRenderer::new);
@@ -304,6 +312,9 @@ public class ECClientEvents
     {
         //lacerate shards piercing the entity
         LacerateRenderer.render(event.getEntity(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource());
+
+        //fester growths on the entity
+        FesterRenderer.render(event.getEntity(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
     }
 
     @SubscribeEvent
@@ -338,6 +349,16 @@ public class ECClientEvents
                 return requiemItemRenderer;
             }
         }, ECItems.QUEENS_REQUIEM.get());
+
+        RotdrawItemRenderer rotdrawItemRenderer = new RotdrawItemRenderer();
+        event.registerItem(new IClientItemExtensions()
+        {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer()
+            {
+                return rotdrawItemRenderer;
+            }
+        }, ECItems.ROTDRAW.get());
     }
 
     @SubscribeEvent
@@ -382,6 +403,12 @@ public class ECClientEvents
         //building stick preview
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES)
             BuildingStickPreview.render(event);
+    }
+
+    @SubscribeEvent
+    public static void cameraAngles(ViewportEvent.ComputeCameraAngles event)
+    {
+        RealityCrumbleLayer.shakeCamera(event);
     }
 
     @SubscribeEvent
@@ -435,6 +462,10 @@ public class ECClientEvents
         //no player list while holding the building stick
         if (mc.player.getMainHandItem().getItem() instanceof BuildingStickItem && event.getName().equals(VanillaGuiLayers.TAB_LIST))
             event.setCanceled(true);
+
+        //empty hearts while reality crumbles
+        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH))
+            RealityCrumbleLayer.hideHealth(mc.player);
 
         //if (mc.player.level().dimension().equals(Echoes.TIMELESS) && event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR))
         //    event.setCanceled(true);

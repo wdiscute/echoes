@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.souls;
 
+import com.wdiscute.echoes.item.RotdrawItem;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDataAttachments;
@@ -15,6 +16,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -74,6 +76,16 @@ public class SoulsAPI
         for (PerkInstance perk : Perk.getActivePerks(player, player.getMainHandItem()))
         {
             perk.perk().onSoulsReceived(receive, perk);
+            if (receive.remaining <= 0) return;
+        }
+
+        //rotdraws anywhere in the inventory fill their bolt
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++)
+        {
+            if (inventory.getItem(i).getItem() instanceof RotdrawItem)
+                RotdrawItem.fill(inventory.getItem(i), receive);
+
             if (receive.remaining <= 0) return;
         }
 

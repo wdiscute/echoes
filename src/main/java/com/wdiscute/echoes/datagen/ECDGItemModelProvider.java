@@ -116,7 +116,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         //weapons
         //sculk
-        handheldItem2(ECItems.TIME_REAPER.get());
+        handheldItem2(ECItems.REAPER.get());
         handheldItem2(ECItems.QUEENS_FINALE.get());
 
         //prisma
@@ -128,6 +128,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
         spawnEggItem(ECItems.SCULKED_SPAWN_EGG.get());
         spawnEggItem(ECItems.HOLLOWED_SPAWN_EGG.get());
         spawnEggItem(ECItems.SCULKED_TRADER_SPAWN_EGG.get());
+        spawnEggItem(ECItems.DUMMY_SPAWN_EGG.get());
         spawnEggItem(ECItems.WATCHER_SPAWN_EGG.get());
 
         //materials

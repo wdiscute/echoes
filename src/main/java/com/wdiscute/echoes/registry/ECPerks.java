@@ -8,6 +8,8 @@ import com.wdiscute.echoes.perk.unique.EchoBladePerk;
 import com.wdiscute.echoes.perk.unique.QueensFinalePerk;
 import com.wdiscute.echoes.perk.unique.QueensRequiemPerk;
 import com.wdiscute.echoes.perk.unique.RamattraPerk;
+import com.wdiscute.echoes.perk.unique.RotdrawPerk;
+import com.wdiscute.echoes.perk.unique.ReaperPerk;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.*;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +33,7 @@ public interface ECPerks
     DeferredHolder<Perk, Perk> EXTRA_SCULK_DAMAGE = register("extra_sculk_damage", () -> new ExtraDamagePerk(ECDamageTypes.SCULK));
     DeferredHolder<Perk, Perk> EXTRA_PRISMA_DAMAGE = register("extra_prisma_damage", () -> new ExtraDamagePerk(ECDamageTypes.PRISMA));
     DeferredHolder<Perk, Perk> EXTRA_SOUL_DAMAGE = register("extra_soul_damage", () -> new ExtraDamagePerk(ECDamageTypes.SOUL));
+    DeferredHolder<Perk, Perk> EXTRA_SCULK_DAMAGE_ON_FESTER = register("extra_sculk_damage_on_fester", () -> new ExtraDamageOnFesterPerk(ECDamageTypes.SCULK));
     DeferredHolder<Perk, Perk> PERCENT_PRISMA_DAMAGE = register("percent_prisma_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.PRISMA));
     DeferredHolder<Perk, Perk> PERCENT_SOUL_DAMAGE = register("percent_soul_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SOUL));
     DeferredHolder<Perk, Perk> PERCENT_SCULK_DAMAGE = register("percent_sculk_damage", () -> new PercentDamageBoostPerk(ECDamageTypes.SCULK));
@@ -61,6 +64,8 @@ public interface ECPerks
     DeferredHolder<Perk, Perk> ECHO_BLADE = register("echo_blade", EchoBladePerk::new);
     DeferredHolder<Perk, Perk> QUEENS_REQUIEM = register("queens_requiem", QueensRequiemPerk::new);
     DeferredHolder<Perk, Perk> QUEENS_FINALE = register("queens_finale", QueensFinalePerk::new);
+    DeferredHolder<Perk, Perk> ROTDRAW = register("rotdraw", RotdrawPerk::new);
+    DeferredHolder<Perk, Perk> REAPER = register("reaper", ReaperPerk::new);
 
 
     static DeferredHolder<Perk, Perk> register(String name, Supplier<Perk> perk)

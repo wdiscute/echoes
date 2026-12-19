@@ -55,6 +55,12 @@ public class EchoesClient
             screen.onStrike(payload.percent(), payload.doubled(), payload.rankedUp());
     }
 
+    public static void realityCrumble()
+    {
+        RealityCrumbleLayer.start = System.currentTimeMillis();
+        RealityCrumbleLayer.playedStage = 0;
+    }
+
     public static void playSoundPayload(ECCBPlaySoundPayload ecdbPlaySoundPayload)
     {
         LocalPlayer player = Minecraft.getInstance().player;

@@ -28,6 +28,7 @@ public interface ECStats
     DeferredHolder<ResourceLocation, ResourceLocation> PRISMA_DAMAGE_DEALT = register("prisma_damage_dealt");
     DeferredHolder<ResourceLocation, ResourceLocation> LACERATE_DAMAGE_DEALT = register("lacerate_damage_dealt");
     DeferredHolder<ResourceLocation, ResourceLocation> SOUL_DAMAGE_DEALT = register("soul_damage_dealt");
+    DeferredHolder<ResourceLocation, ResourceLocation> FESTER_DAMAGE_DEALT = register("fester_damage_dealt");
 
     static DeferredHolder<ResourceLocation, ResourceLocation> register(String name)
     {
@@ -50,6 +51,7 @@ public interface ECStats
             Stats.CUSTOM.get(PRISMA_DAMAGE_DEALT.get(), StatFormatter.DIVIDE_BY_TEN);
             Stats.CUSTOM.get(LACERATE_DAMAGE_DEALT.get(), StatFormatter.DIVIDE_BY_TEN);
             Stats.CUSTOM.get(SOUL_DAMAGE_DEALT.get(), StatFormatter.DIVIDE_BY_TEN);
+            Stats.CUSTOM.get(FESTER_DAMAGE_DEALT.get(), StatFormatter.DIVIDE_BY_TEN);
         });
     }
 

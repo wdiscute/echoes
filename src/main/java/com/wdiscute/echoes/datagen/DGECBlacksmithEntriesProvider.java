@@ -135,18 +135,21 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 )
         );
 
-        //time reaper
-        allRarities(context, ECItems.TIME_REAPER.get(),
+        //the reaper
+        allRarities(context, ECItems.REAPER.get(),
                 List.of(
                         new RaritifiedCost(ECBlocks.SCULK_TENDRIL.get().asItem(), new RarityValues(1, 4, 32, 144, 576)),
                         new RaritifiedCost(ECItems.ECHOING_MARROW.get(), new RarityValues(2, 7, 21, 127, 457)),
                         new RaritifiedCost(ECItems.ROT_BRAIN.get(), new RarityValues(1, 1, 1, 1, 1))
                 ),
 
-                new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE, new RarityValues(Perk.DAMAGE, 6, 8, 10, 15, 20)),
-                new RaritifiedPerk(ECPerks.EXTRA_DAMAGE_CONSUMES_HEALTH,
-                        new RarityValues(Perk.COST, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f),
-                        new RarityValues(Perk.DAMAGE, 1, 2, 3, 4, 5)
+                new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE, new RarityValues(Perk.DAMAGE, 3, 4, 5, 7, 10)),
+                new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE_ON_FESTER, new RarityValues(Perk.DAMAGE, 6, 8, 10, 15, 20)),
+                new RaritifiedPerk(ECPerks.REAPER,
+                        //burst range in blocks
+                        new RarityValues(Perk.RANGE, 5, 5, 5, 5, 5),
+                        //fester ticks
+                        new RarityValues(Perk.DURATION, 80, 100, 120, 140, 160)
                 )
         );
 
@@ -158,6 +161,21 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE, new RarityValues(Perk.DAMAGE, 12, 16, 20, 25, 30))
+        );
+
+        //rotdraw
+        allRarities(context, ECItems.ROTDRAW.get(),
+                List.of(
+                        new RaritifiedCost(ECBlocks.SCULK_TENDRIL.get().asItem(), new RarityValues(1, 4, 32, 144, 576)),
+                        new RaritifiedCost(ECItems.ECHOING_MARROW.get(), new RarityValues(2, 7, 21, 127, 457)),
+                        new RaritifiedCost(ECItems.ROT_BRAIN.get(), new RarityValues(1, 1, 1, 1, 1))
+                ),
+
+                new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE, new RarityValues(Perk.DAMAGE, 4, 6, 8, 10, 14)),
+                new RaritifiedPerk(ECPerks.ROTDRAW,
+                        //fester ticks
+                        new RarityValues(Perk.DURATION, 80, 100, 120, 140, 160)
+                )
         );
 
         //

@@ -19,6 +19,7 @@ public interface ECKeywords
     Keyword LACERATE = new Keyword("lacerate");
     Keyword TOTEM = new Keyword("totem");
     Keyword SOULS = new Keyword("souls");
+    Keyword FESTER = new Keyword("fester");
 
     //effects, same id as the effect
     Keyword RESONANCE = new Keyword("resonance");

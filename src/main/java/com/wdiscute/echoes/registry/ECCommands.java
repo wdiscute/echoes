@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.registry;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,11 +10,13 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.item.BlueprintItem;
+import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
+import com.wdiscute.echoes.timeless.type.TimedTimelessType;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -151,6 +154,129 @@ public interface ECCommands
                         )
                 )
 
+                //timeless debug_instances
+                .then(Commands.literal("debug_instances")
+                        .executes(c ->
+                                debugInstances(
+                                        c.getSource()
+                                )
+                        )
+                )
+
+                //timeless souls
+                .then(Commands.literal("souls")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                        .executes(c ->
+                                                addSouls(
+                                                        c.getSource().getPlayerOrException(),
+                                                        FloatArgumentType.getFloat(c, "amount")
+                                                )
+                                        )
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(c ->
+                                                        addSouls(
+                                                                EntityArgument.getPlayer(c, "player"),
+                                                                FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                        .executes(c ->
+                                                setSouls(
+                                                        c.getSource().getPlayerOrException(),
+                                                        FloatArgumentType.getFloat(c, "amount")
+                                                )
+                                        )
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(c ->
+                                                        setSouls(
+                                                                EntityArgument.getPlayer(c, "player"),
+                                                                FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                        .executes(c ->
+                                                removeSouls(
+                                                        c.getSource().getPlayerOrException(),
+                                                        FloatArgumentType.getFloat(c, "amount")
+                                                )
+                                        )
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(c ->
+                                                        removeSouls(
+                                                                EntityArgument.getPlayer(c, "player"),
+                                                                FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("max")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                .executes(c ->
+                                                        setMaxSouls(
+                                                                c.getSource().getPlayerOrException(),
+                                                                SoulsAPI.getMaxSouls(c.getSource().getPlayerOrException()) + FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(c ->
+                                                                setMaxSouls(
+                                                                        EntityArgument.getPlayer(c, "player"),
+                                                                        SoulsAPI.getMaxSouls(EntityArgument.getPlayer(c, "player")) + FloatArgumentType.getFloat(c, "amount")
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                .executes(c ->
+                                                        setMaxSouls(
+                                                                c.getSource().getPlayerOrException(),
+                                                                FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(c ->
+                                                                setMaxSouls(
+                                                                        EntityArgument.getPlayer(c, "player"),
+                                                                        FloatArgumentType.getFloat(c, "amount")
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                .executes(c ->
+                                                        setMaxSouls(
+                                                                c.getSource().getPlayerOrException(),
+                                                                SoulsAPI.getMaxSouls(c.getSource().getPlayerOrException()) - FloatArgumentType.getFloat(c, "amount")
+                                                        )
+                                                )
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(c ->
+                                                                setMaxSouls(
+                                                                        EntityArgument.getPlayer(c, "player"),
+                                                                        SoulsAPI.getMaxSouls(EntityArgument.getPlayer(c, "player")) - FloatArgumentType.getFloat(c, "amount")
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+
                 //timeless spawn_anomaly
                 .then(Commands.literal("spawn_anomaly")
                         .then(Commands.argument("anomaly_id", ResourceLocationArgument.id())
@@ -280,6 +406,71 @@ public interface ECCommands
         Direction facing = player.getDirection();
         TimelessPortalEntity portal = TimelessPortalEntity.spawn(sl, player.blockPosition().relative(facing, 3).below(), facing.toYRot());
         portal.anomaly = id;
+        return 1;
+    }
+
+    private static int debugInstances(CommandSourceStack source)
+    {
+        TimelessManager manager = TimelessManager.getSavedData(source.getServer());
+        ServerLevel sl = source.getServer().getLevel(Echoes.TIMELESS);
+
+        source.sendSystemMessage(Component.literal(manager.instances.size() + " instances, next slot " + manager.nextSlot));
+
+        for (TimelessInstance instance : manager.instances)
+        {
+            //timer
+            String time = "none";
+            if (instance.type instanceof TimedTimelessType timed)
+                time = timed.getTimeToExit() / 20 + "s";
+
+            source.sendSystemMessage(Component.literal(" - " + instance.uuid.toString().substring(0, 8)
+                                                       + " " + instance.timelessLevel.id()
+                                                       + " [" + instance.type.getRegistryHolderOrThrow().getId() + "]"));
+            source.sendSystemMessage(Component.literal("   phase " + instance.phase
+                                                       + ", origin " + instance.origin.toShortString()
+                                                       + ", players " + instance.getPlayers(sl).size()
+                                                       + ", timer " + time
+                                                       + ", grace " + instance.grace));
+            source.sendSystemMessage(Component.literal("   sculk " + instance.STORED_STATES.size()
+                                                       + ", flipped " + instance.FLIPPED_BLOCKS.size()
+                                                       + ", hub " + instance.type.hubInstance.toString().substring(0, 8)));
+        }
+
+        return manager.instances.size();
+    }
+
+    private static int addSouls(ServerPlayer player, float amount)
+    {
+        SoulsAPI.receiveSouls(player, amount);
+        player.sendSystemMessage(Component.literal("Souls set to " + SoulsAPI.getSouls(player) + "/" + SoulsAPI.getMaxSouls(player)));
+        return 1;
+    }
+
+    private static int removeSouls(ServerPlayer player, float amount) throws CommandSyntaxException
+    {
+        if (!SoulsAPI.consumeSouls(player, amount))
+            throw new SimpleCommandExceptionType(Component.literal("Not enough souls")).create();
+
+        player.sendSystemMessage(Component.literal("Souls set to " + SoulsAPI.getSouls(player) + "/" + SoulsAPI.getMaxSouls(player)));
+        return 1;
+    }
+
+    private static int setSouls(ServerPlayer player, float amount)
+    {
+        float souls = Math.clamp(amount, 0, SoulsAPI.getMaxSouls(player));
+        player.setData(ECDataAttachments.SOULS, souls);
+        player.sendSystemMessage(Component.literal("Souls set to " + souls + "/" + SoulsAPI.getMaxSouls(player)));
+        return 1;
+    }
+
+    private static int setMaxSouls(ServerPlayer player, float amount)
+    {
+        float max = Math.max(amount, 0);
+        player.setData(ECDataAttachments.MAX_SOULS, max);
+
+        //clamp souls to the new max
+        player.setData(ECDataAttachments.SOULS, Math.min(SoulsAPI.getSouls(player), max));
+        player.sendSystemMessage(Component.literal("Souls set to " + SoulsAPI.getSouls(player) + "/" + max));
         return 1;
     }
 

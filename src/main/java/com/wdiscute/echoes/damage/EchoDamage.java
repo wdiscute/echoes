@@ -43,6 +43,9 @@ public class EchoDamage
     public boolean knockback = true;
     public boolean bypassesInvulnerabilityFrames = false;
     public boolean scalesWithAttackStrength = false;
+    //perks only boost it, no extra damage or on hit
+    public boolean boostsOnly = false;
+    public boolean storesFester = true;
 
     public EchoDamage(@Nullable Entity attacker, @Nullable Entity directEntity, ItemStack weapon)
     {
@@ -94,6 +97,18 @@ public class EchoDamage
         return this;
     }
 
+    public EchoDamage boostsOnly()
+    {
+        boostsOnly = true;
+        return this;
+    }
+
+    public EchoDamage noFester()
+    {
+        storesFester = false;
+        return this;
+    }
+
     public EchoDamage copy()
     {
         EchoDamage copy = new EchoDamage(attacker, directEntity, weapon);
@@ -104,6 +119,8 @@ public class EchoDamage
         copy.knockback = knockback;
         copy.bypassesInvulnerabilityFrames = bypassesInvulnerabilityFrames;
         copy.scalesWithAttackStrength = scalesWithAttackStrength;
+        copy.boostsOnly = boostsOnly;
+        copy.storesFester = storesFester;
         return copy;
     }
 
@@ -185,11 +202,14 @@ public class EchoDamage
 
         //attacker perks add damage of their own type
         float strength = scalesWithAttackStrength && player != null ? player.getAttackStrengthScale(0.5F) : 1;
-        for (PerkInstance perk : attackerPerks)
+        if (!boostsOnly)
         {
-            float extra = perk.perk().addDamage(this, perk);
-            if (extra != 0)
-                add(perk.perk().getDamageType(weapon, perk), extra * strength);
+            for (PerkInstance perk : attackerPerks)
+            {
+                float extra = perk.perk().addDamage(this, perk);
+                if (extra != 0)
+                    add(perk.perk().getDamageType(weapon, perk), extra * strength);
+            }
         }
 
         //then attacker perks boost the total of their type
@@ -211,8 +231,9 @@ public class EchoDamage
                 perk.perk().reduceDamage(this, perk);
         }
 
-        for (PerkInstance perk : attackerPerks)
-            perk.perk().onHit(this, perk);
+        if (!boostsOnly)
+            for (PerkInstance perk : attackerPerks)
+                perk.perk().onHit(this, perk);
 
         float total = total();
         if (total <= 0) return false;
@@ -227,6 +248,10 @@ public class EchoDamage
 
             if (hurt && player != null)
                 awardDamageStats(player);
+
+            //festering targets store part of the sculk damage players deal
+            if (hurt && player != null && storesFester)
+                Fester.store(target, amounts.getOrDefault(ECDamageTypes.SCULK, 0f));
 
             return hurt;
         }
