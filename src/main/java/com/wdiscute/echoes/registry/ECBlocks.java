@@ -2,7 +2,9 @@ package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.*;
+import com.wdiscute.echoes.blocks.barrier.PrismaBarrierBlock;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
+import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalBlock;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlock;
 import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
@@ -35,6 +37,10 @@ public interface ECBlocks
     //prisma
     DeferredBlock<PrismaPaneBlock> PRISMA_PANE = register("prisma_pane", PrismaPaneBlock::new);
     DeferredBlock<PrismaLanternBlock> PRISMA_LANTERN = register("prisma_lantern", PrismaLanternBlock::new);
+
+    //puzzles
+    DeferredBlock<ResonanceCrystalBlock> RESONANCE_CRYSTAL = register("resonance_crystal", ResonanceCrystalBlock::new);
+    DeferredBlock<PrismaBarrierBlock> PRISMA_BARRIER = register("prisma_barrier", PrismaBarrierBlock::new);
 
     //gleemslate
     DeferredBlock<RotatedPillarBlock> GLEEMSLATE_PILLAR = register("gleemslate_pillar", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));

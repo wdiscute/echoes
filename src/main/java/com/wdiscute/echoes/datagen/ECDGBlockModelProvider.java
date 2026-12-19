@@ -28,6 +28,12 @@ public class ECDGBlockModelProvider extends BlockStateProvider
         simpleBlock(ECBlocks.PRISMA_PANE.get(), models().getBuilder("prisma_pane")
                 .texture("particle", modLoc("block/prisma_pane_particle")));
 
+        simpleBlock(ECBlocks.RESONANCE_CRYSTAL.get(), models().getBuilder("resonance_crystal")
+                .texture("particle", modLoc("block/resonance_crystal")));
+
+        simpleBlock(ECBlocks.PRISMA_BARRIER.get(), models().getBuilder("prisma_barrier")
+                .texture("particle", modLoc("block/prisma_barrier")));
+
         axisBlock(
                 ECBlocks.GLEEMSLATE_PILLAR.get(),
                 modLoc("block/gleemslate_pillar_side"),

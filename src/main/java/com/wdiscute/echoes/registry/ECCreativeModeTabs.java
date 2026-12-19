@@ -42,6 +42,8 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.CASKET)
                         .add(ECBlocks.PRISMA_STORAGE)
                         .add(ECItems.BUILDING_STICK)
+                        .add(ECBlocks.RESONANCE_CRYSTAL)
+                        .add(ECBlocks.PRISMA_BARRIER)
         );
 
         FancyTabSections.addSection(echoes,

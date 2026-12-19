@@ -1,12 +1,15 @@
 package com.wdiscute.echoes;
 
 import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
+import com.wdiscute.echoes.network.ECCBBarrierShatterPayload;
 import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
 import com.wdiscute.echoes.network.ECCBTemperStrikePayload;
 import com.wdiscute.echoes.registry.ECItemProperties;
+import com.wdiscute.echoes.registry.ECParticles;
 import com.wdiscute.libtooltips.RGBEffect;
 import com.wdiscute.libtooltips.Tooltips;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -14,6 +17,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -53,6 +58,45 @@ public class EchoesClient
     {
         if (Minecraft.getInstance().screen instanceof PrismaForgeScreen screen)
             screen.onStrike(payload.percent(), payload.doubled(), payload.rankedUp());
+    }
+
+    public static void barrierShatter(ECCBBarrierShatterPayload payload)
+    {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+
+        RandomSource random = level.getRandom();
+
+        for (ECCBBarrierShatterPayload.Shard shard : payload.shards())
+        {
+            Vec3 facing = switch (shard.facing())
+            {
+                case NORTH -> new Vec3(0, 0, -1);
+                case SOUTH -> new Vec3(0, 0, 1);
+                case EAST -> new Vec3(1, 0, 0);
+                case WEST -> new Vec3(-1, 0, 0);
+                case NORTHEAST -> new Vec3(1, 0, -1).normalize();
+                case SOUTHEAST -> new Vec3(1, 0, 1).normalize();
+                case SOUTHWEST -> new Vec3(-1, 0, 1).normalize();
+                case NORTHWEST -> new Vec3(-1, 0, -1).normalize();
+            };
+            Vec3 side = new Vec3(-facing.z, 0, facing.x);
+
+            for (int i = 0; i < 8; i++)
+            {
+                //spread across the pane, thin along the facing
+                Vec3 pos = shard.pos().getCenter()
+                        .add(side.scale(random.nextDouble() - 0.5))
+                        .add(facing.scale((random.nextDouble() - 0.5) * 0.2))
+                        .add(0, random.nextDouble() - 0.5, 0);
+
+                //pushed out the way the pane faces with some spread
+                Vec3 push = facing.scale(0.15 + random.nextDouble() * 0.2)
+                        .add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
+
+                level.addParticle(ECParticles.BARRIER_SHARD.get(), true, pos.x, pos.y, pos.z, push.x, push.y, push.z);
+            }
+        }
     }
 
     public static void realityCrumble()

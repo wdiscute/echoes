@@ -373,6 +373,12 @@ public class ECEvents
                 ECCBRealityCrumblePayload.STREAM_CODEC,
                 ECCBRealityCrumblePayload::handle
         );
+
+        registrar.playToClient(
+                ECCBBarrierShatterPayload.TYPE,
+                ECCBBarrierShatterPayload.STREAM_CODEC,
+                ECCBBarrierShatterPayload::handle
+        );
     }
 
     @SubscribeEvent

@@ -3,6 +3,7 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.RealityCrumbleLayer;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalRenderer;
 import com.wdiscute.echoes.blocks.forge.PrismaForgeRenderer;
 import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
@@ -55,6 +56,7 @@ import com.wdiscute.echoes.entity.npc.trader.SoulTraderModel;
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderRenderer;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulModel;
 import com.wdiscute.echoes.entity.misc.unleashedsoul.UnleashedSoulRenderer;
+import com.wdiscute.echoes.particles.BarrierShardParticle;
 import com.wdiscute.echoes.particles.ForgeSparkParticle;
 import com.wdiscute.echoes.particles.LacerateNeedleParticle;
 import com.wdiscute.echoes.particles.SculkParticle;
@@ -380,6 +382,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_FORGE.get(), PrismaForgeRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.RESONANCE_CRYSTAL.get(), ResonanceCrystalRenderer::new);
     }
 
     @SubscribeEvent
@@ -421,6 +424,7 @@ public class ECClientEvents
         event.registerSpriteSet(ECParticles.LACERATE_NEEDLE.get(), LacerateNeedleParticle.Provider::new);
         event.registerSpriteSet(ECParticles.FORGE_SPARK.get(), ForgeSparkParticle.Provider::new);
         event.registerSpriteSet(ECParticles.CONFETTI.get(), ForgeSparkParticle.ConfettiProvider::new);
+        event.registerSpriteSet(ECParticles.BARRIER_SHARD.get(), BarrierShardParticle.Provider::new);
         event.registerSpecial(ECParticles.SOUL.get(), new SoulParticle.Provider());
     }
 

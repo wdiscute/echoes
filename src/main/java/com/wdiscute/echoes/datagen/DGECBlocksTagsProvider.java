@@ -57,6 +57,8 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
 
                 .add(ECBlocks.PRISMA_PANE.get())
                 .add(ECBlocks.PRISMA_LANTERN.get())
+                .add(ECBlocks.RESONANCE_CRYSTAL.get())
+                .add(ECBlocks.PRISMA_BARRIER.get())
 
                 .add(ECBlocks.GLEEMSLATE_PILLAR.get())
                 .add(ECBlocks.TRIMMED_GLEEMSLATE.get())

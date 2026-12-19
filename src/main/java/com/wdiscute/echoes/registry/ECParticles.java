@@ -39,6 +39,9 @@ public interface ECParticles
     Supplier<SimpleParticleType> CONFETTI =
             PARTICLE_TYPES.register("confetti", () -> new SimpleParticleType(true));
 
+    Supplier<SimpleParticleType> BARRIER_SHARD =
+            PARTICLE_TYPES.register("barrier_shard", () -> new SimpleParticleType(true));
+
     Supplier<ParticleType<SoulParticleOptions>> SOUL =
             PARTICLE_TYPES.register("soul", () -> new ParticleType<SoulParticleOptions>(true)
             {

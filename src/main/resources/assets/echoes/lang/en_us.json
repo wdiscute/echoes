@@ -109,6 +109,11 @@
 
   "block.echoes.prisma_pane" : "Prisma Pane",
   "block.echoes.prisma_lantern" : "Prisma Lantern",
+  "block.echoes.resonance_crystal" : "Resonance Crystal",
+  "block.echoes.prisma_barrier" : "Prisma Barrier",
+  "echoes.resonance_crystal.channel" : "Channel %s",
+  "echoes.resonance_crystal.duration" : "Stays lit for %s seconds",
+  "echoes.prisma_barrier.channel" : "Channel %s (%s blocks)",
 
   "block.echoes.gleemslate_grass" : "Gleemslate Grass",
   "block.echoes.chiseled_gleemslate" : "Chiseled Gleemslate",
