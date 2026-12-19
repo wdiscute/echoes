@@ -116,7 +116,6 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         //weapons
         //sculk
-        handheldItem2(ECItems.REAPER.get());
         handheldItem2(ECItems.QUEENS_FINALE.get());
 
         //prisma

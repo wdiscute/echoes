@@ -110,6 +110,12 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 
+    //better combat (weapon attributes are data jsons)
+    compileOnly "maven.modrinth:better-combat:2.4.0+1.21.1-neoforge"
+    runtimeOnly "maven.modrinth:better-combat:2.4.0+1.21.1-neoforge"
+    runtimeOnly "maven.modrinth:playeranimator:2.0.4+1.21.1-forge"
+    runtimeOnly "maven.modrinth:cloth-config:15.0.166+neoforge"
+
     implementation "curse.maven:sodium-394468:6382651"
     implementation "curse.maven:irisshaders-455508:6661598"
 }
