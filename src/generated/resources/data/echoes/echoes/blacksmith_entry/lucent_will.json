@@ -1,7 +1,7 @@
 {
   "forge_cost": [
     {
-      "count": 5,
+      "count": 4,
       "identifier": "echoes:lucent_shard"
     },
     {
@@ -59,11 +59,10 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 4,
+          "count": 8,
           "identifier": "echoes:lucent_shard"
         },
         {
-          "count": 2,
           "identifier": "echoes:crystal_core"
         }
       ]
@@ -94,11 +93,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 8,
+          "count": 36,
           "identifier": "echoes:lucent_shard"
         },
         {
-          "count": 4,
+          "count": 8,
           "identifier": "echoes:crystal_core"
         }
       ]
@@ -129,11 +128,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 16,
+          "count": 144,
           "identifier": "echoes:lucent_shard"
         },
         {
-          "count": 8,
+          "count": 36,
           "identifier": "echoes:crystal_core"
         }
       ]
@@ -164,11 +163,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 32,
+          "count": 576,
           "identifier": "echoes:lucent_shard"
         },
         {
-          "count": 16,
+          "count": 144,
           "identifier": "echoes:crystal_core"
         }
       ]

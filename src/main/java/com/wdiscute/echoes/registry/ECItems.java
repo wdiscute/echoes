@@ -37,14 +37,14 @@ public interface ECItems
 
     //sculk
     DeferredItem<Item> RAMATTRA = ITEMS.registerItem("ramattra", RamattraItem::new);
-    DeferredItem<Item> QUEENS_REQUIEM = ITEMS.registerItem("queens_requiem", QueensRequiemItem::new);
-    DeferredItem<Item> QUEENS_FINALE = ITEMS.registerItem("queens_finale", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> TIME_REAPER = ITEMS.registerItem("time_reaper", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> GLOOMBRINGER = ITEMS.registerItem("gloombringer", (p) -> new TimelessWeaponItem(p, -3.4F));
 
     //prisma
     DeferredItem<Item> LUCENT_WILL = ITEMS.registerItem("lucent_will", (p) -> new TimelessWeaponItem(p, -2.4f));
     DeferredItem<Item> TIME_KEEPER = ITEMS.registerItem("time_keeper", (p) -> new TimelessWeaponItem(p, -2.4f));
+    DeferredItem<Item> QUEENS_REQUIEM = ITEMS.registerItem("queens_requiem", QueensRequiemItem::new);
+    DeferredItem<Item> QUEENS_FINALE = ITEMS.registerItem("queens_finale", (p) -> new TimelessWeaponItem(p, -2.4f));
 
     //
     //  ,--.           ,--.          ,--.               ,--.

@@ -77,7 +77,6 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 2,
           "identifier": "echoes:sculked_teeth"
         },
         {
@@ -122,11 +121,10 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 4,
+          "count": 8,
           "identifier": "echoes:sculked_teeth"
         },
         {
-          "count": 2,
           "identifier": "echoes:hollowed_spine"
         }
       ]
@@ -168,11 +166,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 8,
+          "count": 36,
           "identifier": "echoes:sculked_teeth"
         },
         {
-          "count": 3,
+          "count": 4,
           "identifier": "echoes:hollowed_spine"
         }
       ]
@@ -214,11 +212,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 16,
+          "count": 144,
           "identifier": "echoes:sculked_teeth"
         },
         {
-          "count": 7,
+          "count": 22,
           "identifier": "echoes:hollowed_spine"
         }
       ]

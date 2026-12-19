@@ -11,6 +11,7 @@ import com.wdiscute.echoes.timeless.TimelessProcessor;
 import com.wdiscute.echoes.timeless.type.TimelessType;
 import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import com.wdiscute.echoes.perk.Perk;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -119,6 +120,7 @@ public class Echoes
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, ECConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, ECConfig.SPEC_SERVER);
+        Utils.registerConfigScreen(0xff005249);
     }
 
 }

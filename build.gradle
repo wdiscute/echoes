@@ -54,12 +54,6 @@ repositories
                 url = 'https://nikdo53.github.io'
             }
 
-            //wd github
-            maven {
-                name = 'wd Maven'
-                url = 'https://wdiscute.github.io'
-            }
-
             //Kaupen
             maven {
                 name = "Kaupenjoe"
@@ -91,7 +85,7 @@ dependencies {
     jarJar(implementation("maven.modrinth:libtooltips:2.3.1-NEOFORGE-1.21.1"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:3.0-NEOFORGE-1.21.1"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.5-NEOFORGE-1.21.1"))
 
     //tiny multiblock lib`
     //jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-1.21.1:4.0.1"))

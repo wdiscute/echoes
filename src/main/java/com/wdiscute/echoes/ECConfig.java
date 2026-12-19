@@ -19,7 +19,7 @@ public class ECConfig
     public static final ModConfigSpec.DoubleValue GLOBAL_EXTRA_TIMELESS_LOOT_DROPS = BUILDER_SERVER
             .comment("Each level will multiply the loot drops by this amount")
             .translation("echoes.configuration.global_extra_timeless_duration")
-            .defineInRange("global_extra_timeless_loot_drops", 0.1f, 0, Float.MAX_VALUE);
+            .defineInRange("global_extra_timeless_loot_drops", 0.1d, 0, Float.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue BASE_CHEST_ROLLS = BUILDER_SERVER
             .comment("How many base rolls to do per chest")
@@ -49,7 +49,7 @@ public class ECConfig
     public static final ModConfigSpec.DoubleValue TEMPER_DOUBLE_CHANCE = BUILDER_SERVER
             .comment("Chance for a strike at the Prisma Forge to give double temper progress.")
             .translation("echoes.configuration.temper_double_chance")
-            .defineInRange("temper_double_chance", 0.1, 0, 1);
+            .defineInRange("temper_double_chance", 0.1d, 0d, 1d);
 
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }

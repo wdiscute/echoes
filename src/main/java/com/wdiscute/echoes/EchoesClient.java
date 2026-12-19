@@ -26,8 +26,6 @@ public class EchoesClient
 {
     public EchoesClient(ModContainer modContainer)
     {
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-
         Tooltips.registerProcessor("eccommon", (t, s, e) -> Component.literal(t));
 
         Tooltips.registerProcessor("ecuncommon",

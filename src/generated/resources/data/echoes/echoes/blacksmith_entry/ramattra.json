@@ -1,7 +1,7 @@
 {
   "forge_cost": [
     {
-      "count": 10,
+      "count": 15,
       "identifier": "echoes:sculked_teeth"
     },
     {
@@ -45,7 +45,7 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 7,
+          "count": 22,
           "identifier": "echoes:sculked_teeth"
         },
         {
@@ -72,7 +72,7 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 10,
+          "count": 57,
           "identifier": "echoes:sculked_teeth"
         },
         {
@@ -100,11 +100,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 18,
+          "count": 173,
           "identifier": "echoes:sculked_teeth"
         },
         {
-          "count": 3,
+          "count": 4,
           "identifier": "echoes:hollowed_spine"
         }
       ]
@@ -128,11 +128,11 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "count": 30,
+          "count": 507,
           "identifier": "echoes:sculked_teeth"
         },
         {
-          "count": 8,
+          "count": 36,
           "identifier": "echoes:hollowed_spine"
         }
       ]

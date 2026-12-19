@@ -302,7 +302,7 @@ public class ECClientEvents
     @SubscribeEvent
     public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event)
     {
-        //lacerate stacks circling the entity
+        //lacerate shards piercing the entity
         LacerateRenderer.render(event.getEntity(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource());
     }
 

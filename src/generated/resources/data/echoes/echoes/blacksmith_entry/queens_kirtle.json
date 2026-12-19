@@ -1,7 +1,14 @@
 {
   "forge_cost": [
     {
-      "identifier": "minecraft:diamond"
+      "count": 4,
+      "identifier": "echoes:lattice"
+    },
+    {
+      "identifier": "echoes:crystal_core"
+    },
+    {
+      "identifier": "echoes:lucent_die"
     }
   ],
   "tiers": [
@@ -65,7 +72,14 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "identifier": "minecraft:diamond"
+          "count": 8,
+          "identifier": "echoes:lattice"
+        },
+        {
+          "identifier": "echoes:crystal_core"
+        },
+        {
+          "identifier": "echoes:lucent_die"
         }
       ]
     },
@@ -100,7 +114,15 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "identifier": "minecraft:diamond"
+          "count": 36,
+          "identifier": "echoes:lattice"
+        },
+        {
+          "count": 8,
+          "identifier": "echoes:crystal_core"
+        },
+        {
+          "identifier": "echoes:lucent_die"
         }
       ]
     },
@@ -135,7 +157,15 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "identifier": "minecraft:diamond"
+          "count": 144,
+          "identifier": "echoes:lattice"
+        },
+        {
+          "count": 36,
+          "identifier": "echoes:crystal_core"
+        },
+        {
+          "identifier": "echoes:lucent_die"
         }
       ]
     },
@@ -170,7 +200,15 @@
       "score_needed": 100,
       "tap_cost": [
         {
-          "identifier": "minecraft:diamond"
+          "count": 576,
+          "identifier": "echoes:lattice"
+        },
+        {
+          "count": 144,
+          "identifier": "echoes:crystal_core"
+        },
+        {
+          "identifier": "echoes:lucent_die"
         }
       ]
     }
