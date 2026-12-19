@@ -5,9 +5,11 @@ import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
+import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
 import com.wdiscute.echoes.registry.ECTimelessTypes;
 import com.wdiscute.echoes.timeless.TimelessInstance;
+import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Set;
 
 public class DefaultTimelessType extends TimelessType
 {
@@ -66,6 +69,52 @@ public class DefaultTimelessType extends TimelessType
     public void onPlayerDeath(ServerPlayer player, TimelessInstance instance)
     {
         turnIntoSpecter(player);
+
+        //spectate a player further ahead in the run
+        ServerPlayer ahead = getPlayerAhead(player.serverLevel(), instance);
+        if (ahead != null)
+            teleportSpectator(player, ahead);
+    }
+
+    //alive player in the deepest level of the run past this one, null if none
+    private @Nullable ServerPlayer getPlayerAhead(ServerLevel sl, TimelessInstance instance)
+    {
+        TimelessInstance hub = instance.getHub(sl.getServer());
+        if (hub == null) return null;
+        if (!(hub.type instanceof HubTimelessType hubType)) return null;
+
+        ServerPlayer ahead = null;
+        int aheadDepth = depth;
+
+        for (TimelessInstance runInstance : hubType.getRunInstances(sl.getServer(), hub))
+        {
+            if (runInstance.type.isAnomaly()) continue;
+            if (runInstance.type.getDepth() <= aheadDepth) continue;
+
+            for (ServerPlayer sp : runInstance.getPlayers(sl))
+            {
+                if (sp.isSpectator()) continue;
+                ahead = sp;
+                aheadDepth = runInstance.type.getDepth();
+            }
+        }
+
+        return ahead;
+    }
+
+    //moves a spectator and their specter to the target player
+    private void teleportSpectator(ServerPlayer player, ServerPlayer target)
+    {
+        ServerLevel sl = player.serverLevel();
+        List<SpecterEntity> specters = sl.getEntitiesOfClass(SpecterEntity.class, player.getBoundingBox().inflate(2), o -> o.player == player);
+
+        player.teleportTo(sl, target.getX(), target.getY(), target.getZ(), Set.of(), target.getYRot(), target.getXRot());
+        specters.forEach(o -> o.teleportTo(target.getX(), target.getY(), target.getZ()));
+
+        //timer of the level they're now in
+        TimelessInstance targetInstance = TimelessManager.getClosest(sl.getServer(), target.blockPosition());
+        if (targetInstance != null)
+            targetInstance.syncTime(player);
     }
 
     @Override
