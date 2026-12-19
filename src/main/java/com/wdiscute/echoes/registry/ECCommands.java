@@ -2,6 +2,7 @@ package com.wdiscute.echoes.registry;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -16,6 +17,9 @@ import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.commands.CommandBuildContext;
@@ -82,9 +86,33 @@ public interface ECCommands
                         )
                 )
 
+                //timeless setup_structures
+                .then(Commands.literal("setup_structures")
+                        .then(Commands.argument("folder", StringArgumentType.word())
+                                .then(Commands.argument("x", IntegerArgumentType.integer(1, 9))
+                                        .then(Commands.argument("y", IntegerArgumentType.integer(1, 9))
+                                                .then(Commands.argument("z", IntegerArgumentType.integer(1, 26))
+                                                        .executes(c ->
+                                                                setupStructures(
+                                                                        c.getSource().getPlayerOrException(),
+                                                                        StringArgumentType.getString(c, "folder"),
+                                                                        IntegerArgumentType.getInteger(c, "x"),
+                                                                        IntegerArgumentType.getInteger(c, "y"),
+                                                                        IntegerArgumentType.getInteger(c, "z")
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+
                 //timeless playtest
                 .then(Commands.literal("playtest")
                         .then(Commands.argument("level_id", ResourceLocationArgument.id())
+                                .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                        ECDataEntries.TIMELESS_LEVELS.get().stream().map(TimelessLevelEntry::id),
+                                        builder))
                                 .executes(c ->
                                         playtest(
                                                 c.getSource().getPlayerOrException(),
@@ -173,6 +201,38 @@ public interface ECCommands
         }
 
         return saved.size();
+    }
+
+    private static int setupStructures(ServerPlayer player, String folder, int sizeX, int sizeY, int sizeZ)
+    {
+        ServerLevel sl = player.serverLevel();
+        BlockPos origin = new BlockPos(player.getBlockX(), -61, player.getBlockZ());
+
+        for (int z = 0; z < sizeZ; z++)
+        {
+            String letter = String.valueOf((char) ('a' + z));
+
+            for (int x = 0; x < sizeX; x++)
+            {
+                for (int y = 0; y < sizeY; y++)
+                {
+                    BlockPos pos = origin.offset(x * 48, y * 48, z * 48);
+                    sl.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState().setValue(StructureBlock.MODE, StructureMode.SAVE));
+
+                    if (!(sl.getBlockEntity(pos) instanceof StructureBlockEntity sbe)) continue;
+
+                    //echoes:timeless/folder/prisma_a11
+                    sbe.setStructureName("echoes:timeless/" + folder + "/prisma_" + letter + (x + 1) + (y + 1));
+                    sbe.setStructureSize(new Vec3i(48, 48, 48));
+                    sbe.setShowBoundingBox(true);
+                    sbe.setChanged();
+                    sl.sendBlockUpdated(pos, sbe.getBlockState(), sbe.getBlockState(), 3);
+                }
+            }
+        }
+
+        player.sendSystemMessage(Component.literal("Placed " + sizeX * sizeY * sizeZ + " structure blocks at " + origin.toShortString()));
+        return sizeX * sizeY * sizeZ;
     }
 
     private static int playtest(ServerPlayer player, ResourceLocation id) throws CommandSyntaxException

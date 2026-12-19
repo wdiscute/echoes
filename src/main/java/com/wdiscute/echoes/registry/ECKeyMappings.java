@@ -16,6 +16,14 @@ public interface ECKeyMappings {
             CATEGORY
     );
 
+    //held with the building stick to pick its mode
+    KeyMapping BUILDING_WHEEL = new KeyMapping(
+            "key.echoes.building_wheel",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_TAB),
+            CATEGORY
+    );
+
     //held over an item to show its keywords
     KeyMapping KEYWORDS = new KeyMapping(
             "key.echoes.keywords",

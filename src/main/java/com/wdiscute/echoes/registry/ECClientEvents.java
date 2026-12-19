@@ -8,6 +8,7 @@ import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
 import com.wdiscute.echoes.damage.LacerateRenderer;
+import com.wdiscute.echoes.item.buildingstick.BuildingStickItem;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickLayer;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickPreview;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickScreen;
@@ -86,6 +87,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -110,6 +112,7 @@ public class ECClientEvents
     {
         event.register(ECKeyMappings.EMOTE);
         event.register(ECKeyMappings.KEYWORDS);
+        event.register(ECKeyMappings.BUILDING_WHEEL);
     }
 
     @SubscribeEvent
@@ -359,6 +362,17 @@ public class ECClientEvents
     }
 
     @SubscribeEvent
+    public static void buildingWheelClick(InputEvent.MouseButton.Pre event)
+    {
+        //clicks on the wheel only press its buttons
+        if (!BuildingStickLayer.isWheelOpen) return;
+
+        event.setCanceled(true);
+        if (event.getAction() == GLFW.GLFW_PRESS && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+            BuildingStickLayer.click();
+    }
+
+    @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event)
     {
         //draw all prisma panes batched together
@@ -416,6 +430,10 @@ public class ECClientEvents
             event.setCanceled(true);
 
         if (mc.player.level().dimension().equals(Echoes.TIMELESS) && event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL))
+            event.setCanceled(true);
+
+        //no player list while holding the building stick
+        if (mc.player.getMainHandItem().getItem() instanceof BuildingStickItem && event.getName().equals(VanillaGuiLayers.TAB_LIST))
             event.setCanceled(true);
 
         //if (mc.player.level().dimension().equals(Echoes.TIMELESS) && event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR))

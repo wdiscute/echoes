@@ -298,6 +298,18 @@ public class ECEvents
         );
 
         registrar.playToServer(
+                ECSBBuildingStickModePayload.TYPE,
+                ECSBBuildingStickModePayload.STREAM_CODEC,
+                ECSBBuildingStickModePayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBBuildingStickSizePayload.TYPE,
+                ECSBBuildingStickSizePayload.STREAM_CODEC,
+                ECSBBuildingStickSizePayload::handle
+        );
+
+        registrar.playToServer(
                 ECSBSpecterAttemptEmotePayload.TYPE,
                 ECSBSpecterAttemptEmotePayload.STREAM_CODEC,
                 ECSBSpecterAttemptEmotePayload::handle
