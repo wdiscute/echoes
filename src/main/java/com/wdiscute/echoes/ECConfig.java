@@ -7,16 +7,22 @@ public class ECConfig
     private static final ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.BooleanValue ENABLE_PORTAL_POST_PROCESSING = BUILDER_CLIENT
+            .comment("How portals look")
+            .translation("echoes.configuration.rendering")
+            .push("rendering")
             .comment("Whether portals should apply the post-processing effects.")
             .translation("echoes.configuration.enable_portal_post_processing")
             .define("enable_portal_post_processing", false);
 
-    static final ModConfigSpec SPEC = BUILDER_CLIENT.build();
+    static final ModConfigSpec SPEC = BUILDER_CLIENT.pop().build();
 
 
     private static final ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.DoubleValue GLOBAL_EXTRA_TIMELESS_LOOT_DROPS = BUILDER_SERVER
+            .comment("Loot found inside the Timeless")
+            .translation("echoes.configuration.loot")
+            .push("loot")
             .comment("Each level will multiply the loot drops by this amount")
             .translation("echoes.configuration.global_extra_timeless_duration")
             .defineInRange("global_extra_timeless_loot_drops", 0.1d, 0, Float.MAX_VALUE);
@@ -27,6 +33,10 @@ public class ECConfig
             .defineInRange("base_chest_rolls", 5, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.BooleanValue INVENTORY_SWAP = BUILDER_SERVER
+            .pop()
+            .comment("What players can do inside the Timeless")
+            .translation("echoes.configuration.timeless")
+            .push("timeless")
             .comment("If true, players swap to a separate inventory inside the Timeless. If false, they keep the same inventory inside and outside.")
             .translation("echoes.configuration.inventory_swap")
             .define("inventory_swap", true);
@@ -52,6 +62,10 @@ public class ECConfig
             .define("natural_regeneration", false);
 
     public static final ModConfigSpec.DoubleValue TEMPER_DOUBLE_CHANCE = BUILDER_SERVER
+            .pop()
+            .comment("Tempering at the Gleemslate Anvil")
+            .translation("echoes.configuration.gleemslate_anvil")
+            .push("gleemslate_anvil")
             .comment("Chance for a strike at the Gleemslate Anvil to give double temper progress.")
             .translation("echoes.configuration.temper_double_chance")
             .defineInRange("temper_double_chance", 0.1d, 0d, 1d);
@@ -62,9 +76,13 @@ public class ECConfig
             .define("show_forge_unlocks", true);
 
     public static final ModConfigSpec.IntValue PORTAL_REGEN_TIME = BUILDER_SERVER
+            .pop()
+            .comment("Timeless portals")
+            .translation("echoes.configuration.portal")
+            .push("portal")
             .comment("Seconds a closed portal takes to reopen. Feeding it an echo shard halves the time left.")
             .translation("echoes.configuration.portal_regen_time")
             .defineInRange("portal_regen_time", 900, 1, Integer.MAX_VALUE);
 
-    static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
+    static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();
 }
