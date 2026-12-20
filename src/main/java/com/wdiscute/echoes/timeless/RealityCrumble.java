@@ -40,7 +40,11 @@ public class RealityCrumble
 
         //the death goes through
         TimelessInstance closest = TimelessManager.getClosest(player.getServer(), player.blockPosition());
-        if (closest != null)
-            closest.type.onPlayerDeath(player, closest);
+        if (closest == null) return;
+
+        closest.type.onPlayerDeath(player, closest);
+
+        //last one alive, close without waiting for grace
+        closest.closeIfNobodyAlive(player.serverLevel());
     }
 }

@@ -431,8 +431,8 @@ public interface ECCommands
                                                        + ", players " + instance.getPlayers(sl).size()
                                                        + ", timer " + time
                                                        + ", grace " + instance.grace));
-            source.sendSystemMessage(Component.literal("   sculk " + instance.STORED_STATES.size()
-                                                       + ", flipped " + instance.FLIPPED_BLOCKS.size()
+            source.sendSystemMessage(Component.literal("   sculk " + instance.aura.storedStates.size()
+                                                       + ", flipped " + instance.aura.flipped.size()
                                                        + ", hub " + instance.type.hubInstance.toString().substring(0, 8)));
         }
 

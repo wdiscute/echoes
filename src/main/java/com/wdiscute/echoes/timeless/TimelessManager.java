@@ -94,6 +94,15 @@ public class TimelessManager extends SavedData
         return instanceToReturn;
     }
 
+    //instance whose slot holds the position
+    public static @Nullable TimelessInstance getAt(MinecraftServer server, BlockPos pos)
+    {
+        for (TimelessInstance instance : getSavedData(server).instances)
+            if (instance.isInSlot(pos)) return instance;
+
+        return null;
+    }
+
     public static TimelessInstance getOrCreate(MinecraftServer server, UUID instanceUUID)
     {
         TimelessManager savedData = getSavedData(server);
@@ -182,8 +191,9 @@ public class TimelessManager extends SavedData
     {
         sl.setRainLevel(sl.getRainLevel(0) - 0.01f);
 
-        //attempt close instance
-        instances.forEach(o -> o.attemptClose(sl));
+        //attempt close instance, only while someone is online
+        if (sl.getServer().getPlayerCount() > 0)
+            instances.forEach(o -> o.attemptClose(sl));
 
         instances.stream().filter(o -> o.shouldTick(sl)).forEach(o -> o.tick(sl));
 

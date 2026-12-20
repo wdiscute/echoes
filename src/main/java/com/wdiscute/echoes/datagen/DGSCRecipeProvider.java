@@ -60,6 +60,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy(getHasName(ECItems.PRISMA_SHARD), has(ECItems.PRISMA_SHARD))
                 .save(output, Echoes.rl("prisma_pane"));
 
+        //prisma lantern, lantern shape with a prisma pane in the middle and gleemslate at the bottom
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ECBlocks.PRISMA_LANTERN)
+                .define('N', Items.IRON_NUGGET)
+                .define('P', ECBlocks.PRISMA_PANE)
+                .define('G', ECBlocks.GLEEMSLATE)
+                .pattern(" N ")
+                .pattern("NPN")
+                .pattern("NGN")
+                .unlockedBy(getHasName(ECBlocks.PRISMA_PANE), has(ECBlocks.PRISMA_PANE))
+                .save(output, Echoes.rl("prisma_lantern"));
+
         //gleemslate > gleemslate bricks > cut gleemslate > gleemslate tiles
         //same idea as stone > stone bricks, each 2x2 makes 4 of the next
         square(output, ECBlocks.GLEEMSLATE_BRICKS, ECBlocks.GLEEMSLATE);

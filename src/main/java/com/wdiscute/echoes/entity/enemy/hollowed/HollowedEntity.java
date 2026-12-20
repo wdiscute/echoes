@@ -5,7 +5,6 @@ import com.wdiscute.echoes.damage.EchoAttacker;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.registry.ECDamageTypes;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -77,7 +76,7 @@ public class HollowedEntity extends AbstractSkeleton implements SculkAura, EchoA
     }
 
     @Override
-    public float getSculkAura(ServerLevel sl)
+    public float getSculkAura()
     {
         return 3;
     }

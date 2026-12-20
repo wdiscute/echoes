@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "echoes:gleemslate"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "echoes:prisma_pane"
+    }
+  },
+  "pattern": [
+    " N ",
+    "NPN",
+    "NGN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "echoes:prisma_lantern"
+  }
+}

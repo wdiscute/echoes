@@ -1,7 +1,6 @@
 package com.wdiscute.echoes.timeless;
 
 import com.mojang.datafixers.util.Either;
-import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
@@ -42,12 +41,6 @@ import java.util.Optional;
 public class TimelessProcessor
 {
     public static final List<Utils.Duo<Either<Holder<Block>, Block>, Processor>> PROCESSORS = new ArrayList<>();
-
-    private static final int FLAGS =
-            Block.UPDATE_CLIENTS
-            | Block.UPDATE_KNOWN_SHAPE
-            | Block.UPDATE_SUPPRESS_DROPS
-            | Block.UPDATE_MOVE_BY_PISTON;
 
     public static void addDefaultProcessors()
     {
@@ -195,12 +188,7 @@ public class TimelessProcessor
             //only run for sculk
             if (!isSculk) return;
 
-            if (!state.isEmpty())
-                instance.STORED_STATES.put(bp, state);
-
-            //set to air if not part of skip tag
-            if (!state.is(ECTags.SKIPS_SCULK_TRANSFORMATION))
-                sl.setBlock(bp, Blocks.AIR.defaultBlockState(), FLAGS);
+            instance.aura.storeSculk(sl, bp, state);
         });
     }
 

@@ -163,7 +163,7 @@ public class LanternEntity extends Entity implements SculkAura
     }
 
     @Override
-    public float getSculkAura(ServerLevel sl)
+    public float getSculkAura()
     {
         return 6;
     }

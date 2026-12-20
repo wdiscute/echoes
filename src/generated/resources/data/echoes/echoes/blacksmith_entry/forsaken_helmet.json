@@ -21,6 +21,12 @@
             },
             {
               "amplifiers": {
+                "value": 1.2
+              },
+              "perk": "echoes:extra_percentage_souls"
+            },
+            {
+              "amplifiers": {
                 "value": 4.0
               },
               "perk": "echoes:percent_soul_damage"
@@ -41,6 +47,12 @@
                 "value": 0.2
               },
               "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 1.4
+              },
+              "perk": "echoes:extra_percentage_souls"
             },
             {
               "amplifiers": {
@@ -74,6 +86,12 @@
                 "value": 0.2
               },
               "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 1.6
+              },
+              "perk": "echoes:extra_percentage_souls"
             },
             {
               "amplifiers": {
@@ -111,6 +129,12 @@
             },
             {
               "amplifiers": {
+                "value": 1.8
+              },
+              "perk": "echoes:extra_percentage_souls"
+            },
+            {
+              "amplifiers": {
                 "value": 16.0
               },
               "perk": "echoes:percent_soul_damage"
@@ -142,6 +166,12 @@
                 "value": 0.2
               },
               "perk": "echoes:flat_increase_damage_taken"
+            },
+            {
+              "amplifiers": {
+                "value": 2.0
+              },
+              "perk": "echoes:extra_percentage_souls"
             },
             {
               "amplifiers": {

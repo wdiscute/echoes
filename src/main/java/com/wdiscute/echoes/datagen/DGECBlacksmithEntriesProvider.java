@@ -149,6 +149,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
 
                 new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE, new RarityValues(Perk.DAMAGE, 3, 4, 5, 7, 10)),
                 new RaritifiedPerk(ECPerks.EXTRA_SCULK_DAMAGE_ON_FESTER, new RarityValues(Perk.DAMAGE, 6, 8, 10, 15, 20)),
+                new RaritifiedPerk(ECPerks.EXTRA_PERCENTAGE_SOULS, new RarityValues(Perk.VALUE, 2, 2.5f, 3, 3.5f, 4)),
                 new RaritifiedPerk(ECPerks.REAPER,
                         //burst range in blocks
                         new RarityValues(Perk.RANGE, 5, 5, 5, 5, 5),
@@ -281,6 +282,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.FLAT_INCREASE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f)),
+                new RaritifiedPerk(ECPerks.EXTRA_PERCENTAGE_SOULS, new RarityValues(Perk.VALUE, 1.2f, 1.4f, 1.6f, 1.8f, 2)),
                 new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
         );
 

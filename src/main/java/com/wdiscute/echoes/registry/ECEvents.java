@@ -3,6 +3,7 @@ package com.wdiscute.echoes.registry;
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
@@ -87,6 +88,19 @@ public class ECEvents
         if (event.getLevel().dimension().equals(Echoes.TIMELESS))
             if (event.getEntity() instanceof ExperienceOrb)
                 event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void sculkAuraJoin(EntityJoinLevelEvent event)
+    {
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (!sl.dimension().equals(Echoes.TIMELESS)) return;
+        if (!(event.getEntity() instanceof SculkAura)) return;
+
+        //add as an aura source of the instance it's in
+        TimelessInstance instance = TimelessManager.getAt(sl.getServer(), event.getEntity().blockPosition());
+        if (instance != null)
+            instance.aura.sources.add(event.getEntity());
     }
 
     @SubscribeEvent

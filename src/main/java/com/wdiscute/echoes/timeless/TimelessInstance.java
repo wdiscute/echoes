@@ -1,27 +1,21 @@
 package com.wdiscute.echoes.timeless;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
-import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.timeless.type.AnomalyTimelessType;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.HubTimelessType;
 import com.wdiscute.echoes.timeless.type.TimedTimelessType;
 import com.wdiscute.echoes.timeless.type.TimelessType;
 import com.wdiscute.utils.*;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -62,21 +56,6 @@ import java.util.*;
 
 public class TimelessInstance
 {
-    public List<Utils.Duo<BlockPos, BlockState>> getSculkBlocks()
-    {
-        List<Utils.Duo<BlockPos, BlockState>> listToReturn = new ArrayList<>();
-
-        for (Map.Entry<BlockPos, BlockState> entry : STORED_STATES.entrySet())
-            listToReturn.add(new Utils.Duo<>(entry.getKey(), entry.getValue()));
-
-        return listToReturn;
-    }
-
-    public List<BlockPos> getFlippedBlocks()
-    {
-        return FLIPPED_BLOCKS.stream().toList();
-    }
-
     public boolean shouldTick(ServerLevel sl)
     {
         //only tick if ongoing of ending sequence
@@ -121,6 +100,24 @@ public class TimelessInstance
             grace--;
             return;
         }
+
+        List<MaybeStack> timelessLoot = new ArrayList<>();
+        close(sl, timelessLoot);
+        giveLoot(sl.getServer(), timelessLoot);
+    }
+
+    //closes right away if nobody is alive, the whole run if part of one
+    public void closeIfNobodyAlive(ServerLevel sl)
+    {
+        TimelessInstance hub = getHub(sl.getServer());
+        if (hub != null && hub.type instanceof HubTimelessType hubType)
+        {
+            if (!hubType.isAlive(sl, hub))
+                hubType.closeRun(sl, hub);
+            return;
+        }
+
+        if (getPlayers(sl).stream().anyMatch(o -> !o.isSpectator())) return;
 
         List<MaybeStack> timelessLoot = new ArrayList<>();
         close(sl, timelessLoot);
@@ -221,21 +218,11 @@ public class TimelessInstance
     public TimelessLevelEntry timelessLevel;
     public TimelessType type;
     public int grace;
-
-    //converted to list for saving
-    public final Map<BlockPos, BlockState> STORED_STATES = new HashMap<>();
-    public final Set<BlockPos> FLIPPED_BLOCKS = new HashSet<>();
+    public final SculkAuraProcessor aura = new SculkAuraProcessor();
 
     //non saved
-    public float heartAuraBoost = 0;
-
-
     //anomaly marker positions found while placing the structure
     public final List<Utils.Duo<BlockPos, Direction>> anomalyMarkers = new ArrayList<>();
-
-    List<Pair<Vec3, Float>> auras = new ArrayList<>();
-    List<Pair<Vec3, Float>> oldAuras = new ArrayList<>();
-    List<Utils.Trio<Vec3, Float, Float>> rings = new ArrayList<>();
 
     public void attemptLoad(ServerPlayer player, ServerLevel sl)
     {
@@ -254,8 +241,7 @@ public class TimelessInstance
 
         //spawnpoint blocks
         sl.setBlockAndUpdate(spawnPoint, Blocks.AIR.defaultBlockState());
-        STORED_STATES.put(spawnPoint, Blocks.AIR.defaultBlockState());
-        FLIPPED_BLOCKS.remove(spawnPoint);
+        aura.clear(spawnPoint);
 
         //set origin block for debug in dev
         if (!FMLLoader.isProduction())
@@ -279,32 +265,8 @@ public class TimelessInstance
 
     public void tick(ServerLevel sl)
     {
-        //add all entities with SculkAura aura w
-        List<Entity> entitiesInInstance = sl.getEntities(
-                (Entity) null,
-                new AABB(origin).inflate(1000),
-                Utils::alwaysTrue
-        );
-
-        //submit sculk auras
-        entitiesInInstance.forEach(o ->
-        {
-            if (o instanceof SculkAura sculkAura)
-            {
-                if (o instanceof SculkHeartEntity)
-                    submitAura(o.position(), sculkAura.getSculkAura(sl) + heartAuraBoost);
-
-                int aura = (int) (sculkAura.getSculkAura(sl) + (heartAuraBoost < 0 ? heartAuraBoost : 0));
-                if (aura != 0)
-                    submitAura(o.position(), aura);
-            }
-        });
-
-        //process auras
-        processAuras(sl);
-
-        //process rings
-        processRings(sl);
+        //process sculk auras
+        aura.tick(sl, this);
 
         type.tick(sl, this);
     }
@@ -333,39 +295,11 @@ public class TimelessInstance
         return sl.getPlayers(o -> origin.distManhattan(o.blockPosition()) < 1000);
     }
 
-    private void processRings(ServerLevel sl)
+    //if the position is inside this instance's slot
+    public boolean isInSlot(BlockPos bp)
     {
-        List<Utils.Trio<Vec3, Float, Float>> newRings = new ArrayList<>();
-
-        for (Utils.Trio<Vec3, Float, Float> ring : rings)
-        {
-            //drop rings that shrank to nothing, otherwise they live forever and keep auras recalculating every tick
-            if (ring.second() < 120 && ring.second() >= 1)
-            {
-                newRings.add(new Utils.Trio<>(ring.first(), ring.second() + ring.third(), ring.third()));
-                int[] offsets = RingCache.get(ring.second().intValue());
-                BlockPos center = BlockPos.containing(ring.first());
-                BlockPos.MutableBlockPos bp = new BlockPos.MutableBlockPos();
-
-                for (int packed : offsets)
-                {
-                    bp.set(center.getX() + unpackX(packed), center.getY() + unpackY(packed), center.getZ() + unpackZ(packed));
-
-                    if (ring.third() > 0)
-                        setToSculk(sl, bp.immutable());
-                    else
-                        setToNotSculk(sl, bp.immutable());
-                }
-            }
-        }
-
-        rings.clear();
-        rings.addAll(newRings);
-    }
-
-    public void submitRing(Vec3 position, float startSize, float increase)
-    {
-        rings.add(new Utils.Trio<>(position, startSize, increase));
+        if (Math.floorDiv(bp.getX(), TimelessManager.SLOT_SPACING) * TimelessManager.SLOT_SPACING != origin.getX()) return false;
+        return Math.floorDiv(bp.getZ(), TimelessManager.SLOT_SPACING) * TimelessManager.SLOT_SPACING == origin.getZ();
     }
 
     public void removePlayer(ServerPlayer player, List<MaybeStack> timelessLoot)
@@ -494,145 +428,6 @@ public class TimelessInstance
         type.onPlayerAdded(player, this);
     }
 
-    public void flipBlock(ServerLevel sl, BlockPos bp)
-    {
-        BlockState currentState = sl.getBlockState(bp);
-        BlockState storedState = STORED_STATES.getOrDefault(bp, Blocks.AIR.defaultBlockState());
-
-        //if block is part of skips tag, set flipped (to prevent flip attempt every tick) but don't swap states
-        if (currentState.is(ECTags.SKIPS_SCULK_TRANSFORMATION))
-        {
-            if (FLIPPED_BLOCKS.contains(bp))
-                FLIPPED_BLOCKS.remove(bp);
-            else
-                FLIPPED_BLOCKS.add(bp);
-            return;
-        }
-
-        if (currentState.isEmpty() && storedState.isEmpty()) return;
-
-        if (FLIPPED_BLOCKS.contains(bp))
-            FLIPPED_BLOCKS.remove(bp);
-        else
-            FLIPPED_BLOCKS.add(bp);
-
-        STORED_STATES.put(bp, currentState);
-
-        sl.setBlock(bp, storedState, FLAGS);
-    }
-
-    public void setToSculk(ServerLevel sl, BlockPos bp)
-    {
-        BlockState currentState = sl.getBlockState(bp);
-        BlockState storedState = STORED_STATES.getOrDefault(bp, Blocks.AIR.defaultBlockState());
-
-        if (currentState.isEmpty() && storedState.isEmpty()) return;
-
-        if (FLIPPED_BLOCKS.contains(bp))
-            return;
-        else
-            FLIPPED_BLOCKS.add(bp);
-
-        STORED_STATES.put(bp, currentState);
-
-        sl.setBlock(bp, storedState, FLAGS);
-    }
-
-    public void setToNotSculk(ServerLevel sl, BlockPos bp)
-    {
-        BlockState currentState = sl.getBlockState(bp);
-        BlockState storedState = STORED_STATES.getOrDefault(bp, Blocks.AIR.defaultBlockState());
-
-        if (currentState.isEmpty() && storedState.isEmpty()) return;
-
-        if (FLIPPED_BLOCKS.contains(bp))
-            FLIPPED_BLOCKS.remove(bp);
-        else
-            return;
-
-        STORED_STATES.put(bp, currentState);
-        int flags =
-                Block.UPDATE_CLIENTS
-                | Block.UPDATE_KNOWN_SHAPE
-                | Block.UPDATE_SUPPRESS_DROPS
-                | Block.UPDATE_MOVE_BY_PISTON;
-
-        sl.setBlock(bp, storedState, flags);
-    }
-
-    private void processAuras(ServerLevel sl)
-    {
-        //do not process auras in hub
-        if (type instanceof HubTimelessType) return;
-
-        //spawn particles
-        auras.forEach(o ->
-        {
-            Vec3 pos = o.getFirst();
-            float size = o.getSecond() / 3;
-
-            //a count of 0 makes sendParticles spawn a single particle, so skip tiny or negative auras
-            if ((int) size <= 0)
-                return;
-
-            sl.sendParticles(ECParticles.SCULK.get(),
-                    pos.x, pos.y, pos.z, (int) size,
-                    size, size, size, 0);
-        });
-
-        //don't run if auras haven't changed
-        if (auras.equals(oldAuras) && rings.isEmpty())
-        {
-            auras.clear();
-            return;
-        }
-
-        //positions stored as longs so no BlockPos is allocated per block per aura
-        LongOpenHashSet currentInAura = new LongOpenHashSet();
-
-        //add all blocks that should be in aura
-        for (var aura : auras)
-        {
-            int[] offsets = SphereCache.get(aura.getSecond().intValue());
-            BlockPos center = BlockPos.containing(aura.getFirst());
-
-            for (int packed : offsets)
-                currentInAura.add(BlockPos.asLong(
-                        center.getX() + unpackX(packed),
-                        center.getY() + unpackY(packed),
-                        center.getZ() + unpackZ(packed)));
-        }
-
-        //un-flip blocks not on aura
-        List<BlockPos> toFlip = new ArrayList<>();
-
-        for (BlockPos bp : FLIPPED_BLOCKS)
-            if (!currentInAura.contains(bp.asLong()))
-                toFlip.add(bp);
-
-        for (BlockPos bp : toFlip)
-            flipBlock(sl, bp);
-
-        //flip unflipped blocks
-        //filter blocks in aura to blocks which are currently not flipped, flip them and store
-        LongIterator iterator = currentInAura.iterator();
-        while (iterator.hasNext())
-        {
-            BlockPos bp = BlockPos.of(iterator.nextLong());
-            if (!FLIPPED_BLOCKS.contains(bp))
-                flipBlock(sl, bp);
-        }
-
-        oldAuras.clear();
-        oldAuras.addAll(auras);
-        auras.clear();
-    }
-
-    public void submitAura(Vec3 pos, float radius)
-    {
-        auras.add(Pair.of(pos, radius));
-    }
-
     private TimelessLevelEntry spawnStructure(ServerLevel sl, ServerPlayer player)
     {
         //no level picked yet, roll one
@@ -687,126 +482,6 @@ public class TimelessInstance
         }
     }
 
-    private static final int OFFSET_BIAS = 512;
-    private static final int OFFSET_MASK = 1023;
-
-    private static int packOffset(int x, int y, int z)
-    {
-        return ((x + OFFSET_BIAS) << 20) | ((y + OFFSET_BIAS) << 10) | (z + OFFSET_BIAS);
-    }
-
-    private static int unpackX(int packed)
-    {
-        return ((packed >> 20) & OFFSET_MASK) - OFFSET_BIAS;
-    }
-
-    private static int unpackY(int packed)
-    {
-        return ((packed >> 10) & OFFSET_MASK) - OFFSET_BIAS;
-    }
-
-    private static int unpackZ(int packed)
-    {
-        return (packed & OFFSET_MASK) - OFFSET_BIAS;
-    }
-
-    public static final class RingCache
-    {
-        private static final int[] EMPTY = new int[0];
-        private static final Map<Integer, int[]> CACHE = new HashMap<>();
-
-        public static void init(int maxRadius)
-        {
-            for (int r = 1; r <= maxRadius; r++)
-                CACHE.put(r, buildRing(r));
-        }
-
-        public static int[] get(int radius)
-        {
-            if (radius <= 0)
-                return EMPTY;
-            return CACHE.computeIfAbsent(radius, RingCache::buildRing);
-        }
-
-        private static int[] buildRing(int radius)
-        {
-            IntArrayList shell = new IntArrayList();
-
-            int r2 = radius * radius;
-            int inner2 = (radius - 1) * (radius - 1);
-
-            for (int x = -radius; x <= radius; x++)
-            {
-                int xx = x * x;
-
-                for (int y = -radius; y <= radius; y++)
-                {
-                    int yy = y * y;
-
-                    if (xx + yy > r2)
-                        continue;
-
-                    int maxZ = (int) Math.floor(Math.sqrt(r2 - xx - yy));
-
-                    for (int z = -maxZ; z <= maxZ; z++)
-                    {
-                        int d2 = xx + yy + z * z;
-
-                        if (d2 >= inner2)
-                            shell.add(packOffset(x, y, z));
-                    }
-                }
-            }
-
-            return shell.toIntArray();
-        }
-    }
-
-    public static final class SphereCache
-    {
-        private static final Map<Integer, int[]> CACHE = new HashMap<>();
-
-        public static void init(int maxRadius)
-        {
-            CACHE.put(0, new int[0]);
-            for (int r = 1; r <= maxRadius; r++)
-                CACHE.put(r, buildSphere(r));
-        }
-
-        public static int[] get(int radius)
-        {
-            int[] offsets = CACHE.get(Math.max(0, radius));
-            if (offsets == null)
-                throw new IllegalStateException("radius " + radius + " not cached");
-            return offsets;
-        }
-
-        private static int[] buildSphere(int radius)
-        {
-            IntArrayList blocks = new IntArrayList();
-
-            int r2 = radius * radius;
-
-            for (int z = -radius; z <= radius; z++)
-            {
-                int z2 = z * z;
-
-                int sliceRadius = (int) Math.floor(Math.sqrt(r2 - z2));
-                int sliceR2 = sliceRadius * sliceRadius;
-
-                for (int y = -sliceRadius; y <= sliceRadius; y++)
-                {
-                    int xMax = (int) Math.floor(Math.sqrt(sliceR2 - y * y));
-
-                    for (int x = -xMax; x <= xMax; x++)
-                        blocks.add(packOffset(x, y, z));
-                }
-            }
-
-            return blocks.toIntArray();
-        }
-    }
-
     public static final int FLAGS =
             Block.UPDATE_CLIENTS
             | Block.UPDATE_KNOWN_SHAPE
@@ -817,8 +492,7 @@ public class TimelessInstance
                             BlockPos origin, BlockPos spawnPoint,
                             int direction,
                             Phase phase,
-                            List<Utils.Duo<BlockPos, BlockState>> storedStates,
-                            List<BlockPos> flippedStates,
+                            CompoundTag auraData,
                             TimelessLevelEntry structure,
                             Optional<TimelessType> type,
                             CompoundTag typeData,
@@ -831,8 +505,7 @@ public class TimelessInstance
         this.spawnPoint = spawnPoint;
         this.direction = direction;
         this.phase = phase;
-        storedStates.forEach(o -> STORED_STATES.put(o.first(), o.second()));
-        FLIPPED_BLOCKS.addAll(flippedStates);
+        aura.load(auraData);
         this.timelessLevel = structure;
         this.type = type.orElseGet(() -> structure.type().copy());
         this.type.load(typeData);
@@ -846,8 +519,7 @@ public class TimelessInstance
                 origin,
                 0,
                 Phase.NEW,
-                List.of(),
-                List.of(),
+                new CompoundTag(),
                 TimelessLevelEntry.HUB,
                 Optional.of(new DefaultTimelessType()),
                 new CompoundTag(),
@@ -862,8 +534,7 @@ public class TimelessInstance
                     BlockPos.CODEC.optionalFieldOf("spawn_point", BlockPos.ZERO).forGetter(o -> o.spawnPoint),
                     Codec.INT.optionalFieldOf("direction", 0).forGetter(o -> o.direction),
                     Phase.CODEC.fieldOf("phase").forGetter(o -> o.phase),
-                    Utils.Duo.codec(BlockPos.CODEC, BlockState.CODEC).listOf().fieldOf("stored_states").forGetter(TimelessInstance::getSculkBlocks),
-                    BlockPos.CODEC.listOf().fieldOf("flipped_blocks").forGetter(TimelessInstance::getFlippedBlocks),
+                    CompoundTag.CODEC.optionalFieldOf("aura", new CompoundTag()).forGetter(o -> o.aura.save()),
                     TimelessLevelEntry.CODEC.fieldOf("level").forGetter(o -> o.timelessLevel),
                     TimelessType.CODEC.optionalFieldOf("type").forGetter(o -> Optional.of(o.type)),
                     CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save()),

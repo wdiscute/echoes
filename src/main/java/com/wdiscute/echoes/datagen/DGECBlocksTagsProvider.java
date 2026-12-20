@@ -26,6 +26,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
         tag(ECTags.SKIPS_SCULK_TRANSFORMATION)
                 .add(ECBlocks.PORTAL.get())
                 .add(ECBlocks.CASKET.get())
+                .add(ECBlocks.RESONANCE_CRYSTAL.get())
         ;
 
         tag(ECTags.SUPPORTS_SCULK_TENDRIL)

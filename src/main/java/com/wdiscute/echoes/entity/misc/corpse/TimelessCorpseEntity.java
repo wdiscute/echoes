@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.entity.misc.corpse;
 
+import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.registry.ECEntityDataSerializers;
 import com.wdiscute.echoes.timeless.TimelessInstance;
@@ -51,7 +52,8 @@ public class TimelessCorpseEntity extends Entity implements SculkAura
     @Override
     public void tick()
     {
-        if (entityData.get(STACK).isEmpty())
+        //shrinks once looted
+        if (entityData.get(STACK).isEmpty() && auraSize > 0)
             auraSize -= 0.5f;
 
         super.tick();
@@ -94,16 +96,18 @@ public class TimelessCorpseEntity extends Entity implements SculkAura
     protected void readAdditionalSaveData(CompoundTag tag)
     {
         entityData.set(STACK, ValueHelper.read("item", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY));
+        auraSize = ValueHelper.read("aura_size", Codec.FLOAT, tag).orElse(5f);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag)
     {
         ValueHelper.store("item", MaybeStack.CODEC, entityData.get(STACK), tag);
+        ValueHelper.store("aura_size", Codec.FLOAT, auraSize, tag);
     }
 
     @Override
-    public float getSculkAura(ServerLevel sl)
+    public float getSculkAura()
     {
         return auraSize;
     }

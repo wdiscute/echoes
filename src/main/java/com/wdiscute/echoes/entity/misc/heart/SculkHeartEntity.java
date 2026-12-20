@@ -161,7 +161,7 @@ public class SculkHeartEntity extends Mob implements SculkAura
     }
 
     @Override
-    public float getSculkAura(ServerLevel sl)
+    public float getSculkAura()
     {
         return 4.5f;
     }

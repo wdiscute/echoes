@@ -192,7 +192,7 @@ public class DefaultTimelessType extends TimelessType
             closingSequence++;
 
             if (closingSequence < 15)
-                instance.heartAuraBoost++;
+                instance.aura.heartAuraBoost++;
 
             SculkHeartEntity heart = getHeart(sl, instance);
             if (heart != null)
@@ -236,10 +236,10 @@ public class DefaultTimelessType extends TimelessType
                             new ECCBPlaySoundPayload("beacon_deactivate", 1, 1f));
 
                 if (closingSequence == 70)
-                    instance.submitRing(heart.position(), 30, -1);
+                    instance.aura.submitRing(heart.position(), 50, -1.7f);
 
                 if (closingSequence == 90)
-                    instance.submitRing(heart.position(), 30, -1);
+                    instance.aura.submitRing(heart.position(), 50, -1.7f);
 
                 if (closingSequence == 90)
                 {
@@ -253,7 +253,7 @@ public class DefaultTimelessType extends TimelessType
                 }
 
                 if (closingSequence > CLOSING_PORTAL_TICK - 15)
-                    instance.heartAuraBoost--;
+                    instance.aura.heartAuraBoost--;
 
                 if (closingSequence == CLOSING_PORTAL_TICK)
                 {
