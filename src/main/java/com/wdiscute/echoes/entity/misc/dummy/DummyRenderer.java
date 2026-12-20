@@ -65,6 +65,10 @@ public class DummyRenderer extends HumanoidMobRenderer<DummyEntity, DummyModel>
             int split = raw.lastIndexOf(';') + 1;
             Component text = Tooltips.resolveTagsToComponent(raw.substring(0, split) + "+" + Echoes.FORMAT.format(popup.amount()) + " " + raw.substring(split));
 
+            //plain white for the first 150ms
+            if (now - popup.time() < 150)
+                text = Component.literal(text.getString());
+
             text(text, 0, 0xFFFFFFFF, poseStack, buffer);
 
             poseStack.popPose();

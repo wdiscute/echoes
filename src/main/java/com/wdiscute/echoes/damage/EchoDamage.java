@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDamageTypes;
+import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECStats;
 import com.wdiscute.echoes.timeless.TimelessHearts;
 import net.minecraft.resources.ResourceKey;
@@ -305,10 +306,16 @@ public class EchoDamage
                 ? echoAttacker.getMeleeDamageType()
                 : ECDamageTypes.PHYSICAL;
 
-        EchoDamage damage = new EchoDamage(attacker, direct, weapon).add(type, amount);
+        EchoDamage damage = new EchoDamage(attacker, direct, weapon);
+
+        boolean swing = attacker instanceof Player && direct == attacker;
+
+        //echo weapon swings only deal perk damage
+        if (!swing || !weapon.has(ECDataComponents.PERKS))
+            damage.add(type, amount);
 
         //player swings
-        if (attacker instanceof Player && direct == attacker)
+        if (swing)
             damage.scaleWithAttackStrength();
 
         if (source.is(DamageTypeTags.NO_KNOCKBACK))
