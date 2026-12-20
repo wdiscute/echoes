@@ -177,8 +177,9 @@ public class SoulsAPI
     //one soul flying from origin into the player, rewarded when it arrives
     public static void sendSoul(ServerLevel level, Vec3 origin, ServerPlayer target)
     {
-        //20 ticks at least, rarely past 60
-        int duration = 20 + (int) Math.min(Math.abs(level.getRandom().nextGaussian()) * 12, 80);
+        //10 ticks plus 2 per block away, with a bit of spread
+        double distance = SoulEndpoint.middleOf(target).distanceTo(origin);
+        int duration = 10 + (int) (distance * 2) + (int) Math.min(Math.abs(level.getRandom().nextGaussian()) * 4, 12);
 
         sendSoulVisual(level, SoulEndpoint.of(origin), SoulEndpoint.of(target), duration, SoundEvents.SOUL_ESCAPE);
         target.getData(ECDataAttachments.PENDING_SOULS).add(duration);

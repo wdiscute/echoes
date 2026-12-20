@@ -50,16 +50,96 @@ public interface ECCommands
         dispatcher.register(Commands.literal("timeless")
                 .requires(sourceStack -> sourceStack.hasPermission(2))
 
-                //timeless reset_progress
-                .then(Commands.literal("reset_progress")
-                        .executes(c ->
-                                resetProgress(
-                                        c.getSource().getPlayerOrException()
+                //timeless instance
+                .then(Commands.literal("instance")
+
+                        //timeless instance playtest
+                        .then(Commands.literal("playtest")
+                                .then(Commands.argument("level_id", ResourceLocationArgument.id())
+                                        .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                                ECDataEntries.TIMELESS_LEVELS.get().stream().map(TimelessLevelEntry::id),
+                                                builder))
+                                        .executes(c ->
+                                                playtest(
+                                                        c.getSource().getPlayerOrException(),
+                                                        ResourceLocationArgument.getId(c, "level_id")
+                                                )
+                                        )
+                                )
+                        )
+
+                        //timeless instance reset_progress
+                        .then(Commands.literal("reset_progress")
+                                .executes(c ->
+                                        resetProgress(
+                                                c.getSource().getPlayerOrException()
+                                        )
+                                )
+                        )
+
+                        //timeless instance spawn_anomaly
+                        .then(Commands.literal("spawn_anomaly")
+                                .then(Commands.argument("anomaly_id", ResourceLocationArgument.id())
+                                        .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                                ECDataEntries.TIMELESS_LEVELS.get().stream().filter(o -> o.type().isAnomaly()).map(TimelessLevelEntry::id),
+                                                builder))
+                                        .executes(c ->
+                                                spawnAnomaly(
+                                                        c.getSource().getPlayerOrException(),
+                                                        ResourceLocationArgument.getId(c, "anomaly_id")
+                                                )
+                                        )
+                                )
+                        )
+
+                        //timeless instance debug
+                        .then(Commands.literal("debug")
+                                .executes(c ->
+                                        debugInstances(
+                                                c.getSource()
+                                        )
                                 )
                         )
                 )
 
-                //timeless reset_progress
+                //timeless structure
+                .then(Commands.literal("structure")
+
+                        //timeless structure save
+                        .then(Commands.literal("save")
+                                .then(Commands.argument("size", IntegerArgumentType.integer(1, 256))
+                                        .executes(c ->
+                                                saveStructures(
+                                                        c.getSource().getPlayerOrException(),
+                                                        IntegerArgumentType.getInteger(c, "size")
+                                                )
+                                        )
+                                )
+                        )
+
+                        //timeless structure setup
+                        .then(Commands.literal("setup")
+                                .then(Commands.argument("folder", StringArgumentType.word())
+                                        .then(Commands.argument("x", IntegerArgumentType.integer(1, 9))
+                                                .then(Commands.argument("y", IntegerArgumentType.integer(1, 9))
+                                                        .then(Commands.argument("z", IntegerArgumentType.integer(1, 26))
+                                                                .executes(c ->
+                                                                        setupStructures(
+                                                                                c.getSource().getPlayerOrException(),
+                                                                                StringArgumentType.getString(c, "folder"),
+                                                                                IntegerArgumentType.getInteger(c, "x"),
+                                                                                IntegerArgumentType.getInteger(c, "y"),
+                                                                                IntegerArgumentType.getInteger(c, "z")
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+
+                //timeless swap_inventory
                 .then(Commands.literal("swap_inventory")
                         .executes(c ->
                                 swap(
@@ -73,54 +153,6 @@ public interface ECCommands
                         .executes(c ->
                                 makeItemTimeless(
                                         c.getSource().getPlayerOrException()
-                                )
-                        )
-                )
-
-                //timeless save_structures
-                .then(Commands.literal("save_structures")
-                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 256))
-                                .executes(c ->
-                                        saveStructures(
-                                                c.getSource().getPlayerOrException(),
-                                                IntegerArgumentType.getInteger(c, "size")
-                                        )
-                                )
-                        )
-                )
-
-                //timeless setup_structures
-                .then(Commands.literal("setup_structures")
-                        .then(Commands.argument("folder", StringArgumentType.word())
-                                .then(Commands.argument("x", IntegerArgumentType.integer(1, 9))
-                                        .then(Commands.argument("y", IntegerArgumentType.integer(1, 9))
-                                                .then(Commands.argument("z", IntegerArgumentType.integer(1, 26))
-                                                        .executes(c ->
-                                                                setupStructures(
-                                                                        c.getSource().getPlayerOrException(),
-                                                                        StringArgumentType.getString(c, "folder"),
-                                                                        IntegerArgumentType.getInteger(c, "x"),
-                                                                        IntegerArgumentType.getInteger(c, "y"),
-                                                                        IntegerArgumentType.getInteger(c, "z")
-                                                                )
-                                                        )
-                                                )
-                                        )
-                                )
-                        )
-                )
-
-                //timeless playtest
-                .then(Commands.literal("playtest")
-                        .then(Commands.argument("level_id", ResourceLocationArgument.id())
-                                .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
-                                        ECDataEntries.TIMELESS_LEVELS.get().stream().map(TimelessLevelEntry::id),
-                                        builder))
-                                .executes(c ->
-                                        playtest(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceLocationArgument.getId(c, "level_id")
-                                        )
                                 )
                         )
                 )
@@ -150,15 +182,6 @@ public interface ECCommands
                                                         ResourceLocationArgument.getId(c, "entry")
                                                 )
                                         )
-                                )
-                        )
-                )
-
-                //timeless debug_instances
-                .then(Commands.literal("debug_instances")
-                        .executes(c ->
-                                debugInstances(
-                                        c.getSource()
                                 )
                         )
                 )
@@ -272,21 +295,6 @@ public interface ECCommands
                                                                 )
                                                         )
                                                 )
-                                        )
-                                )
-                        )
-                )
-
-                //timeless spawn_anomaly
-                .then(Commands.literal("spawn_anomaly")
-                        .then(Commands.argument("anomaly_id", ResourceLocationArgument.id())
-                                .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
-                                        ECDataEntries.TIMELESS_LEVELS.get().stream().filter(o -> o.type().isAnomaly()).map(TimelessLevelEntry::id),
-                                        builder))
-                                .executes(c ->
-                                        spawnAnomaly(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceLocationArgument.getId(c, "anomaly_id")
                                         )
                                 )
                         )
