@@ -5,6 +5,7 @@ import com.wdiscute.echoes.network.ECCBRealityCrumblePayload;
 import com.wdiscute.echoes.registry.ECDataAttachments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RealityCrumble
@@ -20,6 +21,14 @@ public class RealityCrumble
         player.setData(ECDataAttachments.CRUMBLING, 60);
         player.setHealth(0.01f);
 
+        //held in place when falling into the void
+        if (player.getY() < sl.getMinBuildHeight())
+        {
+            player.setNoGravity(true);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
+        }
+
         //overlay for the player and the spectators
         for (ServerPlayer sp : instance.getPlayers(sl))
             PacketDistributor.sendToPlayer(sp, new ECCBRealityCrumblePayload());
@@ -32,8 +41,9 @@ public class RealityCrumble
 
         if (ticks > 0) return;
 
-        //health back once it's over
+        //health and gravity back once it's over
         player.setHealth(5);
+        player.setNoGravity(false);
         player.fallDistance = 0;
 
         if (!player.level().dimension().equals(Echoes.TIMELESS)) return;

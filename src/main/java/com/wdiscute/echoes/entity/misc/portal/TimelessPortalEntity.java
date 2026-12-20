@@ -71,6 +71,9 @@ public class TimelessPortalEntity extends Entity
     //hub instance to send players to when used outside timeless
     public UUID instanceUUID = UUID.randomUUID();
 
+    //a run was started from this portal, it closes once that run's hub is gone
+    public boolean runStarted = false;
+
     //anomaly level this portal leads to, null for normal portals
     @Nullable
     public ResourceLocation anomaly = null;
@@ -240,6 +243,13 @@ public class TimelessPortalEntity extends Entity
 
         if (isRegenerating()) return;
 
+        //close once its run is over
+        if (runStarted && sl.getBlockEntity(getPortalPos()) instanceof PortalBlockEntity pbe && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
+        {
+            close(sl, pbe);
+            return;
+        }
+
         for (ServerPlayer player : sl.getEntitiesOfClass(Player.class, getTriggerArea())
                 .stream()
                 .filter(o -> !o.isSpectator())
@@ -256,10 +266,6 @@ public class TimelessPortalEntity extends Entity
         {
             entityData.set(LOOTING, false);
             sl.playSound(null, bp, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
-
-            //close once its run is over
-            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity pbe && !isRegenerating() && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
-                close(sl, pbe);
             return;
         }
 
@@ -299,6 +305,7 @@ public class TimelessPortalEntity extends Entity
         pbe.startRegen(sl);
         TimelessManager.remove(sl.getServer(), instanceUUID);
         instanceUUID = UUID.randomUUID();
+        runStarted = false;
     }
 
     //teleports a player that entered this portal
@@ -337,6 +344,7 @@ public class TimelessPortalEntity extends Entity
             }
 
             TimelessInstance hub = TimelessManager.getOrCreate(server, instanceUUID);
+            runStarted = true;
 
             //new run, the hub keeps the portal it started from and is tailored to the first player in
             if (!(hub.type instanceof HubTimelessType))
@@ -509,6 +517,7 @@ public class TimelessPortalEntity extends Entity
     {
         instanceUUID = ValueHelper.read("instance_uuid", Codec.STRING, tag).map(UUID::fromString).orElseGet(UUID::randomUUID);
         portalBlock = ValueHelper.read("portal_block", BlockPos.CODEC, tag).orElse(null);
+        runStarted = ValueHelper.read("run_started", Codec.BOOL, tag).orElse(false);
         anomaly = ValueHelper.read("anomaly", ResourceLocation.CODEC, tag).orElse(null);
         loot = new ArrayList<>(ValueHelper.read("loot", MaybeStack.CODEC.listOf(), tag).orElse(List.of()));
 
@@ -523,6 +532,7 @@ public class TimelessPortalEntity extends Entity
     protected void addAdditionalSaveData(CompoundTag tag)
     {
         ValueHelper.store("instance_uuid", Codec.STRING, instanceUUID.toString(), tag);
+        ValueHelper.store("run_started", Codec.BOOL, runStarted, tag);
 
         if (portalBlock != null)
             ValueHelper.store("portal_block", BlockPos.CODEC, portalBlock, tag);

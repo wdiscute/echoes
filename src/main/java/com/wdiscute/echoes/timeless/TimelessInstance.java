@@ -7,6 +7,7 @@ import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
+import com.wdiscute.echoes.mixin.ServerGamePacketListenerAccessor;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
@@ -362,6 +363,9 @@ public class TimelessInstance
             TimelessData.setMaxStage(player, Math.max(-1, type.getDepth()));
         }
 
+        //reset the floating kick counter
+        resetFloating(player);
+
         //thrown out the front of the portal, looking back at it
         BlockState bs = level.getBlockState(exitPos);
         if (bs.getBlock() instanceof PortalBlock)
@@ -379,6 +383,14 @@ public class TimelessInstance
         float z = sl.getRandom().nextFloat() / 2 - 0.5f;
         Vec3 add = exitPos.getCenter().add(x > 0 ? x + 1 : x - 1, 2, z > 0 ? z + 1 : z - 1);
         player.teleportTo(level, add.x, add.y, add.z, Set.of(), 0, 0);
+    }
+
+    //clears the server side floating kick counter
+    public static void resetFloating(ServerPlayer player)
+    {
+        ServerGamePacketListenerAccessor connection = (ServerGamePacketListenerAccessor) player.connection;
+        connection.echoes$setClientIsFloating(false);
+        connection.echoes$setAboveGroundTickCount(0);
     }
 
     public void addPlayer(ServerPlayer player)
@@ -412,6 +424,9 @@ public class TimelessInstance
 
         //remove has_lantern just in case
         player.removeData(ECDataAttachments.HAS_LANTERN);
+
+        //reset the floating kick counter
+        resetFloating(player);
 
         //make transition
         TeleportTransition trans = new TeleportTransition(sl,
