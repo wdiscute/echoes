@@ -3,6 +3,7 @@ package com.wdiscute.echoes.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageContainer;
+import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.damage.Fester;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessHearts;
@@ -12,6 +13,7 @@ import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -130,6 +132,14 @@ public interface ECDataAttachments
             "unlocked_blueprints", () -> AttachmentType.builder(() -> List.<ResourceLocation>of())
                     .serialize(ResourceLocation.CODEC.listOf())
                     .sync(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
+                    .build()
+    );
+
+    //total echo damage the player dealt of each type
+    Supplier<AttachmentType<Map<ResourceKey<EchoDamageType>, Float>>> DAMAGE_DEALT = ATTACHMENT_TYPES.register(
+            "damage_dealt", () -> AttachmentType.builder(() -> Map.<ResourceKey<EchoDamageType>, Float>of())
+                    .serialize(Codec.unboundedMap(ResourceKey.codec(Echoes.DAMAGE_TYPE_KEY), Codec.FLOAT))
                     .copyOnDeath()
                     .build()
     );

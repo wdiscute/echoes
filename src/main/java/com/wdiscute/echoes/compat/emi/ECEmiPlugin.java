@@ -27,10 +27,10 @@ public class ECEmiPlugin implements EmiPlugin
             new EmiRecipeCategory(Echoes.rl("chest_loot"), EmiStack.of(ECBlocks.CASKET.get()));
 
     public static final EmiRecipeCategory FORGING =
-            new EmiRecipeCategory(Echoes.rl("forging"), EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
+            new EmiRecipeCategory(Echoes.rl("forging"), EmiStack.of(ECBlocks.GLEEMSLATE_ANVIL.get()));
 
     public static final EmiRecipeCategory TEMPERING =
-            new EmiRecipeCategory(Echoes.rl("tempering"), EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
+            new EmiRecipeCategory(Echoes.rl("tempering"), EmiStack.of(ECBlocks.GLEEMSLATE_ANVIL.get()));
 
     private static boolean listenerRegistered;
 
@@ -62,11 +62,11 @@ public class ECEmiPlugin implements EmiPlugin
         addLootRecipes(registry, TIMELESS_LOOT, "timeless_loot", loadedTimelessLoot);
         addLootRecipes(registry, CHEST_LOOT, "chest_loot", loadedChestLoot);
 
-        //forging and tempering, both done at the prisma forge
+        //forging and tempering, both done at the gleemslate anvil
         registry.addCategory(FORGING);
         registry.addCategory(TEMPERING);
-        registry.addWorkstation(FORGING, EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
-        registry.addWorkstation(TEMPERING, EmiStack.of(ECBlocks.PRISMA_FORGE.get()));
+        registry.addWorkstation(FORGING, EmiStack.of(ECBlocks.GLEEMSLATE_ANVIL.get()));
+        registry.addWorkstation(TEMPERING, EmiStack.of(ECBlocks.GLEEMSLATE_ANVIL.get()));
 
         for (BlacksmithDisplay forge : BlacksmithDisplay.getForging())
             registry.addRecipe(new BlacksmithEmiRecipe(FORGING,

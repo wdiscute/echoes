@@ -7,6 +7,7 @@ import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
+import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.perk.Perk;
@@ -219,6 +220,7 @@ public class TimelessInstance
     public Phase phase;
     public TimelessLevelEntry timelessLevel;
     public TimelessType type;
+    public int grace;
 
     //converted to list for saving
     public final Map<BlockPos, BlockState> STORED_STATES = new HashMap<>();
@@ -226,8 +228,6 @@ public class TimelessInstance
 
     //non saved
     public float heartAuraBoost = 0;
-
-    public int grace = 2000;
 
 
     //anomaly marker positions found while placing the structure
@@ -426,6 +426,18 @@ public class TimelessInstance
         {
             TimelessData.setCurrentStage(player, type.getDepth());
             TimelessData.setMaxStage(player, Math.max(-1, type.getDepth()));
+        }
+
+        //thrown out the front of the portal
+        BlockState bs = level.getBlockState(exitPos);
+        if (bs.getBlock() instanceof PortalBlock)
+        {
+            Direction facing = bs.getValue(PortalBlock.FACING);
+            Vec3 front = exitPos.getCenter().add(facing.getStepX() * 1.5, 2, facing.getStepZ() * 1.5);
+            player.teleportTo(level, front.x, front.y, front.z, Set.of(), facing.toYRot(), 0);
+            player.setDeltaMovement(facing.getStepX() * 0.8, 0.4, facing.getStepZ() * 0.8);
+            player.hurtMarked = true;
+            return;
         }
 
         //teleport player to timeless
@@ -809,9 +821,11 @@ public class TimelessInstance
                             List<BlockPos> flippedStates,
                             TimelessLevelEntry structure,
                             Optional<TimelessType> type,
-                            CompoundTag typeData
+                            CompoundTag typeData,
+                            int grace
     )
     {
+        this.grace = grace;
         this.uuid = uuid;
         this.origin = origin;
         this.spawnPoint = spawnPoint;
@@ -836,7 +850,8 @@ public class TimelessInstance
                 List.of(),
                 TimelessLevelEntry.HUB,
                 Optional.of(new DefaultTimelessType()),
-                new CompoundTag()
+                new CompoundTag(),
+                200
         );
     }
 
@@ -851,6 +866,7 @@ public class TimelessInstance
                     BlockPos.CODEC.listOf().fieldOf("flipped_blocks").forGetter(TimelessInstance::getFlippedBlocks),
                     TimelessLevelEntry.CODEC.fieldOf("level").forGetter(o -> o.timelessLevel),
                     TimelessType.CODEC.optionalFieldOf("type").forGetter(o -> Optional.of(o.type)),
-                    CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save())
+                    CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save()),
+                    Codec.INT.optionalFieldOf("grace", 200).forGetter(o -> o.grace)
             ).apply(instance, TimelessInstance::new));
 }

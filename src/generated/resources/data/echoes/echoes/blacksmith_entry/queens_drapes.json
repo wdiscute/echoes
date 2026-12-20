@@ -212,5 +212,16 @@
         }
       ]
     }
+  ],
+  "unlocks": [
+    {
+      "type": "echoes:depth_reached",
+      "depth": 10
+    },
+    {
+      "type": "echoes:damage_dealt",
+      "amount": 1500.0,
+      "damage_type": "echoes:lacerate"
+    }
   ]
 }

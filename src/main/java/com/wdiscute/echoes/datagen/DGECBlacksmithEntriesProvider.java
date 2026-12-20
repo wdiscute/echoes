@@ -2,9 +2,13 @@ package com.wdiscute.echoes.datagen;
 
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.forgeunlocks.DamageDealtForgeUnlock;
+import com.wdiscute.echoes.forgeunlocks.DepthReachedForgeUnlock;
+import com.wdiscute.echoes.forgeunlocks.ForgeUnlock;
 import com.wdiscute.echoes.perk.unique.EchoBladePerk;
 import com.wdiscute.echoes.perk.unique.QueensRequiemPerk;
 import com.wdiscute.echoes.registry.ECBlocks;
+import com.wdiscute.echoes.registry.ECDamageTypes;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECItems;
 import com.wdiscute.echoes.registry.ECPerks;
@@ -47,7 +51,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         //                             `--'
 
         //echo/prisma blade
-        allRarities(context, ECItems.ECHO_BLADE.get(),
+        allRarities(context, ECItems.ECHO_BLADE.get(), List.of(),
                 List.of(
                         new RaritifiedCost(ECItems.SCULKED_TEETH.get(), new RarityValues(1, 4, 32, 144, 576)),
                         new RaritifiedCost(ECItems.HOLLOWED_SPINE.get(), new RarityValues(0, 1, 4, 15, 88))
@@ -94,7 +98,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
 
 
         //ramatra
-        allRarities(context, ECItems.RAMATTRA.get(),
+        allRarities(context, ECItems.RAMATTRA.get(), List.of(new DepthReachedForgeUnlock(5)),
                 List.of(
                         new RaritifiedCost(ECItems.SCULKED_TEETH.get(), new RarityValues(15, 88, 225, 690, 2025)),
                         new RaritifiedCost(ECItems.HOLLOWED_SPINE.get(), new RarityValues(1, 2, 6, 15, 144))
@@ -106,7 +110,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //queen's requiem
-        allRarities(context, ECItems.QUEENS_REQUIEM.get(),
+        allRarities(context, ECItems.QUEENS_REQUIEM.get(), List.of(new DepthReachedForgeUnlock(5)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 2, 6, 15, 144)),
@@ -121,7 +125,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //queen's finale
-        allRarities(context, ECItems.QUEENS_FINALE.get(),
+        allRarities(context, ECItems.QUEENS_FINALE.get(), List.of(new DepthReachedForgeUnlock(10)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(15, 88, 225, 690, 2025)),
                         new RaritifiedCost(ECItems.LUCENT_SHARD.get(), new RarityValues(2, 7, 21, 127, 457)),
@@ -136,7 +140,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //the reaper
-        allRarities(context, ECItems.REAPER.get(),
+        allRarities(context, ECItems.REAPER.get(), List.of(),
                 List.of(
                         new RaritifiedCost(ECBlocks.SCULK_TENDRIL.get().asItem(), new RarityValues(1, 4, 32, 144, 576)),
                         new RaritifiedCost(ECItems.ECHOING_MARROW.get(), new RarityValues(2, 7, 21, 127, 457)),
@@ -154,7 +158,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //gloombringer
-        allRarities(context, ECItems.GLOOMBRINGER.get(),
+        allRarities(context, ECItems.GLOOMBRINGER.get(), List.of(new DamageDealtForgeUnlock(ECDamageTypes.SCULK, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.SCULKED_TEETH.get(), new RarityValues(1, 4, 32, 144, 576)),
                         new RaritifiedCost(ECItems.HOLLOWED_SPINE.get(), new RarityValues(0, 1, 4, 15, 88))
@@ -164,7 +168,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //rotdraw
-        allRarities(context, ECItems.ROTDRAW.get(),
+        allRarities(context, ECItems.ROTDRAW.get(), List.of(new DepthReachedForgeUnlock(5)),
                 List.of(
                         new RaritifiedCost(ECBlocks.SCULK_TENDRIL.get().asItem(), new RarityValues(1, 4, 32, 144, 576)),
                         new RaritifiedCost(ECItems.ECHOING_MARROW.get(), new RarityValues(2, 7, 21, 127, 457)),
@@ -192,7 +196,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         //                              `--'
 
         //lucent will
-        allRarities(context, ECItems.LUCENT_WILL.get(),
+        allRarities(context, ECItems.LUCENT_WILL.get(), List.of(new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.LUCENT_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -208,7 +212,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //time keeper
-        allRarities(context, ECItems.TIME_KEEPER.get(),
+        allRarities(context, ECItems.TIME_KEEPER.get(), List.of(),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -226,7 +230,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         // `--`--' `--'    `--`--`--'  `---'  `--'
         //
 
-        allRarities(context, ECItems.TIMELOST_HELMET.get(),
+        allRarities(context, ECItems.TIMELOST_HELMET.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -237,7 +241,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
-        allRarities(context, ECItems.TIMELOST_CHESTPLATE.get(),
+        allRarities(context, ECItems.TIMELOST_CHESTPLATE.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -248,7 +252,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
-        allRarities(context, ECItems.TIMELOST_LEGGINGS.get(),
+        allRarities(context, ECItems.TIMELOST_LEGGINGS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -259,7 +263,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
-        allRarities(context, ECItems.TIMELOST_BOOTS.get(),
+        allRarities(context, ECItems.TIMELOST_BOOTS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -270,7 +274,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
         );
 
-        allRarities(context, ECItems.FORSAKEN_HELMET.get(),
+        allRarities(context, ECItems.FORSAKEN_HELMET.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.SOUL, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -280,7 +284,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
         );
 
-        allRarities(context, ECItems.FORSAKEN_CHESTPLATE.get(),
+        allRarities(context, ECItems.FORSAKEN_CHESTPLATE.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.SOUL, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -290,7 +294,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
         );
 
-        allRarities(context, ECItems.FORSAKEN_LEGGINGS.get(),
+        allRarities(context, ECItems.FORSAKEN_LEGGINGS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.SOUL, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -300,7 +304,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SOUL_DAMAGE, new RarityValues(Perk.VALUE, 4, 8, 12, 16, 20))
         );
 
-        allRarities(context, ECItems.FORSAKEN_BOOTS.get(),
+        allRarities(context, ECItems.FORSAKEN_BOOTS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.SOUL, 1000)),
                 List.of(
                         new RaritifiedCost(ECItems.PRISMA_SHARD.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576))
@@ -311,7 +315,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         );
 
         //queen's set, more lacerate damage for less soul and sculk damage
-        allRarities(context, ECItems.QUEENS_CIRCLET.get(),
+        allRarities(context, ECItems.QUEENS_CIRCLET.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.LACERATE, 1500)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576)),
@@ -323,7 +327,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
         );
 
-        allRarities(context, ECItems.QUEENS_KIRTLE.get(),
+        allRarities(context, ECItems.QUEENS_KIRTLE.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.LACERATE, 1500)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576)),
@@ -335,7 +339,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
         );
 
-        allRarities(context, ECItems.QUEENS_DRAPES.get(),
+        allRarities(context, ECItems.QUEENS_DRAPES.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.LACERATE, 1500)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576)),
@@ -347,7 +351,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 new RaritifiedPerk(ECPerks.PERCENT_SCULK_DAMAGE, new RarityValues(Perk.VALUE, -8, -10, -12, -14, -16))
         );
 
-        allRarities(context, ECItems.QUEENS_HEELS.get(),
+        allRarities(context, ECItems.QUEENS_HEELS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.LACERATE, 1500)),
                 List.of(
                         new RaritifiedCost(ECItems.LATTICE.get(), new RarityValues(4, 32, 144, 576, 2304)),
                         new RaritifiedCost(ECItems.CRYSTAL_CORE.get(), new RarityValues(1, 4, 32, 144, 576)),
@@ -429,7 +433,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         }
     }
 
-    static void allRarities(BootstrapContext<BlacksmithEntry> context, Item item, List<RaritifiedCost> cost, RaritifiedPerk... perks)
+    static void allRarities(BootstrapContext<BlacksmithEntry> context, Item item, List<ForgeUnlock> unlocks, List<RaritifiedCost> cost, RaritifiedPerk... perks)
     {
         List<BlacksmithEntry.Tier> tiers = new ArrayList<>();
         //for each rarity
@@ -457,7 +461,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
 
         List<MaybeStack> forgeCost = cost.stream().map(o -> o.makeMaybeStack(Rarity.COMMON)).filter(o -> o.count() > 0).toList();
 
-        register(context, new BlacksmithEntry(forgeCost, tiers));
+        register(context, new BlacksmithEntry(forgeCost, tiers, unlocks));
     }
 
     @Override

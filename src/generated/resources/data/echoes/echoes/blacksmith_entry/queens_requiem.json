@@ -187,5 +187,11 @@
         }
       ]
     }
+  ],
+  "unlocks": [
+    {
+      "type": "echoes:depth_reached",
+      "depth": 5
+    }
   ]
 }

@@ -36,6 +36,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -96,9 +97,12 @@ public class ECEvents
             && sp.level() instanceof ServerLevel sl
             && sl.dimension().equals(Echoes.TIMELESS))
         {
-            //if no instance found
-            if (TimelessManager.getClosest(sl.getServer(), sp.blockPosition(), 10000) == null)
+            //if not inside any instance
+            if (TimelessManager.getClosest(sl.getServer(), sp.blockPosition(), 1000) == null)
             {
+                if (sp.isSpectator())
+                    sp.setGameMode(GameType.SURVIVAL);
+
                 DimensionTransition respawnInfo = sp.findRespawnPositionAndUseSpawnBlock(false, (d) -> {});
 
                 TeleportTransition trans = new TeleportTransition(respawnInfo.newLevel(), respawnInfo.pos(), Vec3.ZERO,
@@ -132,15 +136,22 @@ public class ECEvents
     @SubscribeEvent
     public static void playerTick(PlayerTickEvent.Post event)
     {
+        //return if not server
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
 
-        SoulsAPI.tickPendingSouls(sp);
+        //return if not in timeless
+        if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
 
         //reality crumbled, the death goes through
         if (sp.getData(ECDataAttachments.CRUMBLING) > 0)
             RealityCrumble.tick(sp);
 
-        if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
+        //souls api logic
+        SoulsAPI.tickPendingSouls(sp);
+
+        //check forge unlocks once a second
+        if (sp.tickCount % 20 == 0)
+            BlacksmithEntry.checkUnlocks(sp);
 
         sp.awardStat(ECStats.TIME_IN_TIMELESS.get());
 
@@ -400,5 +411,6 @@ public class ECEvents
         event.register(Echoes.SWAPPER_REGISTRY);
         event.register(Echoes.RESTRICTION_REGISTRY);
         event.register(Echoes.TIMELESS_TYPE_REGISTRY);
+        event.register(Echoes.FORGE_UNLOCK_REGISTRY);
     }
 }

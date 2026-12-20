@@ -115,7 +115,7 @@ public class DGECAdvancementProvider implements AdvancementProvider.AdvancementG
         //first forged item
         AdvancementHolder itemForged = Advancement.Builder.advancement()
                 .parent(foundPortal)
-                .display(ECBlocks.PRISMA_FORGE.get(),
+                .display(ECBlocks.GLEEMSLATE_ANVIL.get(),
                         Component.translatable("advancements.echoes.item_forged.title"),
                         Component.translatable("advancements.echoes.item_forged.description"),
                         null, AdvancementType.TASK, true, true, false)
@@ -125,7 +125,7 @@ public class DGECAdvancementProvider implements AdvancementProvider.AdvancementG
         //first tempered rarity
         Advancement.Builder.advancement()
                 .parent(itemForged)
-                .display(ECBlocks.PRISMA_FORGE.get(),
+                .display(ECBlocks.GLEEMSLATE_ANVIL.get(),
                         Component.translatable("advancements.echoes.item_tempered.title"),
                         Component.translatable("advancements.echoes.item_tempered.description"),
                         null, AdvancementType.TASK, true, true, false)

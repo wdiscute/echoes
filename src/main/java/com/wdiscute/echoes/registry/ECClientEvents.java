@@ -4,8 +4,8 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.RealityCrumbleLayer;
 import com.wdiscute.echoes.TimelessGUILayer;
 import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalRenderer;
-import com.wdiscute.echoes.blocks.forge.PrismaForgeRenderer;
-import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
+import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilRenderer;
+import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilScreen;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
@@ -368,7 +368,7 @@ public class ECClientEvents
     {
         event.register(ECMenus.FLOATER.get(), com.wdiscute.echoes.blocks.floater.FloaterScreen::new);
         event.register(ECMenus.TIMELESS_MARKER.get(), com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen::new);
-        event.register(ECMenus.PRISMA_FORGE.get(), PrismaForgeScreen::new);
+        event.register(ECMenus.GLEEMSLATE_ANVIL.get(), GleemslateAnvilScreen::new);
         event.register(ECMenus.BUILDING_STICK.get(), BuildingStickScreen::new);
     }
 
@@ -380,7 +380,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_PANE.get(), PrismaPaneRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_LANTERN.get(), PrismaLanternRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
-        event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_FORGE.get(), PrismaForgeRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.GLEEMSLATE_ANVIL.get(), GleemslateAnvilRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.RESONANCE_CRYSTAL.get(), ResonanceCrystalRenderer::new);
     }

@@ -12,9 +12,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 
 import java.util.Locale;
+import java.util.Optional;
 
 public class DummyRenderer extends HumanoidMobRenderer<DummyEntity, DummyModel>
 {
@@ -65,9 +69,22 @@ public class DummyRenderer extends HumanoidMobRenderer<DummyEntity, DummyModel>
             int split = raw.lastIndexOf(';') + 1;
             Component text = Tooltips.resolveTagsToComponent(raw.substring(0, split) + "+" + Echoes.FORMAT.format(popup.amount()) + " " + raw.substring(split));
 
-            //plain white for the first 150ms
-            if (now - popup.time() < 150)
-                text = Component.literal(text.getString());
+            //fades from white to its colors over the first 500ms
+            float fade = (now - popup.time()) / 500f;
+            if (fade < 1)
+            {
+                MutableComponent faded = Component.empty();
+                text.visit((style, part) ->
+                {
+                    int color = 0xFFFFFF;
+                    if (style.getColor() != null)
+                        color = style.getColor().getValue();
+
+                    faded.append(Component.literal(part).withStyle(style.withColor(FastColor.ARGB32.lerp(fade, 0xFFFFFF, color))));
+                    return Optional.empty();
+                }, Style.EMPTY);
+                text = faded;
+            }
 
             text(text, 0, 0xFFFFFFFF, poseStack, buffer);
 

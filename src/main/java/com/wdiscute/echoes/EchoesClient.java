@@ -1,6 +1,6 @@
 package com.wdiscute.echoes;
 
-import com.wdiscute.echoes.blocks.forge.PrismaForgeScreen;
+import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilScreen;
 import com.wdiscute.echoes.network.ECCBBarrierShatterPayload;
 import com.wdiscute.echoes.network.ECCBPlaySoundPayload;
 import com.wdiscute.echoes.network.ECCBTemperStrikePayload;
@@ -56,7 +56,7 @@ public class EchoesClient
 
     public static void temperStrike(ECCBTemperStrikePayload payload)
     {
-        if (Minecraft.getInstance().screen instanceof PrismaForgeScreen screen)
+        if (Minecraft.getInstance().screen instanceof GleemslateAnvilScreen screen)
             screen.onStrike(payload.percent(), payload.doubled(), payload.rankedUp());
     }
 

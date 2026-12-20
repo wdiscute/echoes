@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDamageTypes;
+import com.wdiscute.echoes.registry.ECDataAttachments;
 import com.wdiscute.echoes.registry.ECDataComponents;
 import com.wdiscute.echoes.registry.ECStats;
 import com.wdiscute.echoes.timeless.TimelessHearts;
@@ -18,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -269,6 +271,11 @@ public class EchoDamage
         player.awardStat(ECStats.PRISMA_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.PRISMA, 0f) * 10));
         player.awardStat(ECStats.LACERATE_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.LACERATE, 0f) * 10));
         player.awardStat(ECStats.SOUL_DAMAGE_DEALT.get(), Math.round(amounts.getOrDefault(ECDamageTypes.SOUL, 0f) * 10));
+
+        //total damage dealt of every type
+        Map<ResourceKey<EchoDamageType>, Float> dealt = new HashMap<>(player.getData(ECDataAttachments.DAMAGE_DEALT));
+        amounts.forEach((type, amount) -> dealt.merge(type, amount, Float::sum));
+        player.setData(ECDataAttachments.DAMAGE_DEALT, dealt);
     }
 
     private DamageSource createSource(LivingEntity target)

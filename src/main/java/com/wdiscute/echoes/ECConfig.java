@@ -47,9 +47,14 @@ public class ECConfig
             .define("natural_regeneration", false);
 
     public static final ModConfigSpec.DoubleValue TEMPER_DOUBLE_CHANCE = BUILDER_SERVER
-            .comment("Chance for a strike at the Prisma Forge to give double temper progress.")
+            .comment("Chance for a strike at the Gleemslate Anvil to give double temper progress.")
             .translation("echoes.configuration.temper_double_chance")
             .defineInRange("temper_double_chance", 0.1d, 0d, 1d);
+
+    public static final ModConfigSpec.BooleanValue SHOW_FORGE_UNLOCKS = BUILDER_SERVER
+            .comment("If true, locked entries at the Gleemslate Anvil show how to unlock them.")
+            .translation("echoes.configuration.show_forge_unlocks")
+            .define("show_forge_unlocks", true);
 
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }

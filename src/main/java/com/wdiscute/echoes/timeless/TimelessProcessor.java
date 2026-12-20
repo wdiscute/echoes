@@ -137,10 +137,10 @@ public class TimelessProcessor
             if (type.equals(TimelessMarkerBlock.Type.FLYING_ENEMY))
                 spawnEnemy(sl, bp, instance, player, ECDataEntries.FLYING_ENEMIES.get(), MobSpawnType.SPAWNER);
 
-            //spawn prisma forge
+            //spawn gleemslate anvil
             if (type.equals(TimelessMarkerBlock.Type.BLACKSMITH_UPGRADER))
             {
-                sl.setBlockAndUpdate(bp, ECBlocks.PRISMA_FORGE.get().defaultBlockState()
+                sl.setBlockAndUpdate(bp, ECBlocks.GLEEMSLATE_ANVIL.get().defaultBlockState()
                         .setValue(HorizontalDirectionalBlock.FACING, state.getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH))
                 );
             }

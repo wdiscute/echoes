@@ -69,10 +69,10 @@ public class ECJeiPlugin implements IModPlugin
                 new TimelessLootCategory(CHEST_LOOT, Component.translatable("emi.category.echoes.chest_loot"),
                         guiHelper.createDrawableItemLike(ECBlocks.CASKET.get()), () -> shownChestLoot),
                 new BlacksmithCategory(FORGING, Component.translatable("emi.category.echoes.forging"),
-                        guiHelper.createDrawableItemLike(ECBlocks.PRISMA_FORGE.get()),
+                        guiHelper.createDrawableItemLike(ECBlocks.GLEEMSLATE_ANVIL.get()),
                         BlacksmithLayout.of(false, BlacksmithDisplay.getForging())),
                 new BlacksmithCategory(TEMPERING, Component.translatable("emi.category.echoes.tempering"),
-                        guiHelper.createDrawableItemLike(ECBlocks.PRISMA_FORGE.get()),
+                        guiHelper.createDrawableItemLike(ECBlocks.GLEEMSLATE_ANVIL.get()),
                         BlacksmithLayout.of(true, BlacksmithDisplay.getTempering()))
         );
     }
@@ -102,7 +102,7 @@ public class ECJeiPlugin implements IModPlugin
     {
         //checking uses of the portal shows every loot entry
         registration.addRecipeCatalyst(ECBlocks.PORTAL.get(), TIMELESS_LOOT, CHEST_LOOT);
-        registration.addRecipeCatalyst(ECBlocks.PRISMA_FORGE.get(), FORGING, TEMPERING);
+        registration.addRecipeCatalyst(ECBlocks.GLEEMSLATE_ANVIL.get(), FORGING, TEMPERING);
     }
 
     @Override

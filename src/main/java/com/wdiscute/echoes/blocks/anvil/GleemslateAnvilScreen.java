@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Rarity;
+import com.wdiscute.echoes.forgeunlocks.ForgeUnlock;
 import com.wdiscute.echoes.perk.Keyword;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDataComponents;
@@ -270,7 +272,16 @@ public class GleemslateAnvilScreen extends AbstractContainerScreen<GleemslateAnv
             pose.popPose();
 
             drawCentered(g, Component.literal("???").getVisualOrderText(), centerX, y + 60, 0xFF2B3550);
-            List<FormattedCharSequence> lines = font.split(selected.unlock().getDescription(), 160);
+            if (!ECConfig.SHOW_FORGE_UNLOCKS.get()) return;
+
+            //every requirement, empty ones skipped
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            for (ForgeUnlock unlock : selected.unlocks())
+            {
+                if (!unlock.getDescription().getString().isEmpty())
+                    lines.addAll(font.split(unlock.getDescription(), 160));
+            }
+
             for (int i = 0; i < lines.size(); i++)
                 drawCentered(g, lines.get(i), centerX, y + 74 + i * 10, 0xFF7A86A8);
             return;

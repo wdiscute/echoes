@@ -11,7 +11,7 @@ import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlockEntity;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlockEntity;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneBlockEntity;
 import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
-import com.wdiscute.echoes.blocks.forge.PrismaForgeBlockEntity;
+import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -39,8 +39,8 @@ public interface ECBlockEntities
     Supplier<BlockEntityType<PrismaLanternBlockEntity>> PRISMA_LANTERN = BLOCK_ENTITIES.register("prisma_lantern",
             () -> BlockEntityType.Builder.of(PrismaLanternBlockEntity::new, ECBlocks.PRISMA_LANTERN.get()).build(null));
 
-    Supplier<BlockEntityType<PrismaForgeBlockEntity>> PRISMA_FORGE = BLOCK_ENTITIES.register("upgrader",
-            () -> BlockEntityType.Builder.of(PrismaForgeBlockEntity::new, ECBlocks.PRISMA_FORGE.get()).build(null));
+    Supplier<BlockEntityType<GleemslateAnvilBlockEntity>> GLEEMSLATE_ANVIL = BLOCK_ENTITIES.register("gleemslate_anvil",
+            () -> BlockEntityType.Builder.of(GleemslateAnvilBlockEntity::new, ECBlocks.GLEEMSLATE_ANVIL.get()).build(null));
 
     Supplier<BlockEntityType<CasketBlockEntity>> CASKET = BLOCK_ENTITIES.register("casket",
             () -> BlockEntityType.Builder.of(CasketBlockEntity::new, ECBlocks.CASKET.get()).build(null));

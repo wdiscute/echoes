@@ -3,6 +3,7 @@ package com.wdiscute.echoes;
 import com.mojang.logging.LogUtils;
 import com.wdiscute.echoes.anomaly.Anomaly;
 import com.wdiscute.echoes.damage.EchoDamageType;
+import com.wdiscute.echoes.forgeunlocks.ForgeUnlock;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.swappers.Swapper;
@@ -51,6 +52,9 @@ public class Echoes
     public static final ResourceKey<Registry<TimelessType>> TIMELESS_TYPE =
             ResourceKey.createRegistryKey(Echoes.rl("timeless_type"));
 
+    public static final ResourceKey<Registry<ForgeUnlock>> FORGE_UNLOCK =
+            ResourceKey.createRegistryKey(Echoes.rl("forge_unlock"));
+
     //registry
     public static final Registry<Perk> PERK_REGISTRY = new RegistryBuilder<>(PERK)
             .sync(true)
@@ -75,6 +79,11 @@ public class Echoes
     public static final Registry<TimelessType> TIMELESS_TYPE_REGISTRY = new RegistryBuilder<>(TIMELESS_TYPE)
             .sync(true)
             .defaultKey(Echoes.rl("default"))
+            .create();
+
+    public static final Registry<ForgeUnlock> FORGE_UNLOCK_REGISTRY = new RegistryBuilder<>(FORGE_UNLOCK)
+            .sync(true)
+            .defaultKey(Echoes.rl("blueprint"))
             .create();
 
     //resource keys
@@ -107,6 +116,7 @@ public class Echoes
         ECParticles.register(modEventBus);
         ECInventorySwappers.register(modEventBus);
         ECRestrictions.register(modEventBus);
+        ECForgeUnlocks.register(modEventBus);
         ECTimelessTypes.register(modEventBus);
         ECTriggers.register(modEventBus);
         ECStats.register(modEventBus);

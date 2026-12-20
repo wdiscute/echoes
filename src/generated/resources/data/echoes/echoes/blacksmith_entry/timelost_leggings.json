@@ -167,5 +167,16 @@
         }
       ]
     }
+  ],
+  "unlocks": [
+    {
+      "type": "echoes:depth_reached",
+      "depth": 10
+    },
+    {
+      "type": "echoes:damage_dealt",
+      "amount": 1000.0,
+      "damage_type": "echoes:prisma"
+    }
   ]
 }

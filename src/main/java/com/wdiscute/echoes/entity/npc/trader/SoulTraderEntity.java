@@ -54,7 +54,7 @@ public class SoulTraderEntity extends Mob
         super(type, level);
     }
 
-    //spawned by the prisma forge every time its chunk loads
+    //spawned by the gleemslate anvil every time its chunk loads
     @Override
     public boolean shouldBeSaved()
     {

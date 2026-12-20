@@ -37,7 +37,7 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.PORTAL)
                         .add(ECBlocks.TIMELESS_MARKER)
                         .add(ECBlocks.FLOATER)
-                        .add(ECBlocks.PRISMA_FORGE)
+                        .add(ECBlocks.GLEEMSLATE_ANVIL)
                         .add(ECItems.SOUL_HEART_CONTAINER)
                         .add(ECBlocks.CASKET)
                         .add(ECBlocks.PRISMA_STORAGE)
