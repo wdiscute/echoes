@@ -11,6 +11,7 @@ import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlock;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlock;
+import com.wdiscute.echoes.blocks.lantern.SculkLanternBlock;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -79,6 +80,7 @@ public interface ECBlocks
     DeferredBlock<RotatedPillarBlock> SCULK_PILLAR = register("sculk_pillar", (d) -> new RotatedPillarBlock(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.BONE_BLOCK)));
     DeferredBlock<SlabBlock> SCULK_SLAB = register("sculk_slab", (d) -> new SlabBlock(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.BONE_BLOCK)));
     DeferredBlock<SculkTendrilBlock> SCULK_TENDRIL = register("sculk_tendril", SculkTendrilBlock::new);
+    DeferredBlock<SculkLanternBlock> SCULK_LANTERN = register("sculk_lantern", SculkLanternBlock::new);
 
     //sculked deepslate
     DeferredBlock<Block> SCULKED_DEEPSLATE = register("sculked_deepslate", (d) -> new Block(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE)));

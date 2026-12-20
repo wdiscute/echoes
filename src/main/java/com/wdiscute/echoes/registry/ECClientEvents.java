@@ -27,6 +27,7 @@ import com.wdiscute.echoes.blocks.floater.FloaterBlockRenderer;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerRenderer;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternRenderer;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneRenderer;
+import com.wdiscute.echoes.blocks.portal.PortalBlockRenderer;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderModel;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
@@ -383,6 +384,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.GLEEMSLATE_ANVIL.get(), GleemslateAnvilRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.RESONANCE_CRYSTAL.get(), ResonanceCrystalRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.PORTAL.get(), PortalBlockRenderer::new);
     }
 
     @SubscribeEvent

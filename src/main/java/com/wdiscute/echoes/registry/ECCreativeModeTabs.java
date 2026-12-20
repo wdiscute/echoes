@@ -135,8 +135,8 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.SCULK_TENDRIL)
                         .add(ECBlocks.SCULK_PILLAR)
                         .add(ECBlocks.SCULK_SLAB)
+                        .add(ECBlocks.SCULK_LANTERN)
 
-                        .add(Items.AIR)
                         .add(Items.AIR)
                         .add(Items.AIR)
                         .add(Items.AIR)

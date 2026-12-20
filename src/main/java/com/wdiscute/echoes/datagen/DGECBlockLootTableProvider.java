@@ -70,6 +70,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         add(ECBlocks.SCULK_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.SCULK_PILLAR.get());
+        dropSelf(ECBlocks.SCULK_LANTERN.get());
 
         //shears only, like vines
         add(ECBlocks.SCULK_TENDRIL.get(), createShearsOnlyDrop(ECBlocks.SCULK_TENDRIL.get()));
@@ -124,6 +125,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(ECBlocks.SCULK_SLAB.get());
         list.add(ECBlocks.SCULK_PILLAR.get());
+        list.add(ECBlocks.SCULK_LANTERN.get());
         list.add(ECBlocks.SCULK_TENDRIL.get());
 
 

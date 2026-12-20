@@ -6,7 +6,6 @@ import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.utils.TickableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -66,7 +65,7 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(STATE, State.OPEN);
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(STATE, State.CLOSED);
     }
 
     @Override
@@ -92,14 +91,13 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     protected ItemInteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
-        if (itemStack.is(Items.ECHO_SHARD.asItem()) && state.getValue(STATE).equals(State.CLOSED))
+        //echo shard halves the time left to reopen
+        if (itemStack.is(Items.ECHO_SHARD.asItem()) && level.getBlockEntity(pos) instanceof PortalBlockEntity pbe && pbe.regenerating)
         {
             itemStack.consume(1, player);
 
-            level.setBlockAndUpdate(pos, state.trySetValue(STATE, State.OPEN));
-
-            if (!level.isClientSide())
-                level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE,  SoundSource.BLOCKS);
+            if (level instanceof ServerLevel sl)
+                pbe.feed(sl);
 
             return ItemInteractionResult.SUCCESS;
         }

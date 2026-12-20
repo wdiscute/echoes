@@ -143,6 +143,7 @@ public class ECDGDataEntriesProvider
                                 new TimelessLootEntry(new MaybeStack(ECItems.SCULKED_TEETH), 10, killedBySculkRestriction),
                                 new TimelessLootEntry(new MaybeStack(ECItems.ECHOING_MARROW), 10, killedBySculkRestriction),
                                 new TimelessLootEntry(new MaybeStack(ECItems.ROT_BRAIN), 3, killedBySculkRestriction),
+                                new TimelessLootEntry(new MaybeStack(ECBlocks.SCULK_TENDRIL.get().asItem()), 10, killedBySculkRestriction),
 
                                 //prisma, only from prisma enemies
                                 new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), 20, 0.5f, killedByPrismaRestriction),
@@ -167,6 +168,7 @@ public class ECDGDataEntriesProvider
                                 new TimelessLootEntry(new MaybeStack(ECItems.SCULKED_TEETH), 10, 0f),
                                 new TimelessLootEntry(new MaybeStack(ECItems.ECHOING_MARROW), 10, 0f),
                                 new TimelessLootEntry(new MaybeStack(ECItems.ROT_BRAIN), 50, 0f),
+                                new TimelessLootEntry(new MaybeStack(ECBlocks.SCULK_TENDRIL.get().asItem()), 10, 0f),
 
 
                                 new TimelessLootEntry(new MaybeStack(ECItems.PRISMA_SHARD), 10, 0f),

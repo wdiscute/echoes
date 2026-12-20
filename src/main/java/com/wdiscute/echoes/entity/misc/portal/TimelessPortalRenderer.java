@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECDataEntries;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
@@ -22,10 +24,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Random;
 
 
 //wd note: i wrote 100% of this code and comments
@@ -136,6 +142,38 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 
     // ---------------------------------------------------------------- shape geometry
 
+    /** Raw filled grid of a shape image: [x * h + y], grid y 0 is the bottom row. */
+    private record Mask(boolean[] filled, int w, int h)
+    {
+        /** Null (and logged) if the image is missing, unreadable or has no dark pixels. */
+        static Mask read(ResourceManager resources, ResourceLocation imageRl)
+        {
+            try (InputStream in = resources.open(imageRl); NativeImage image = NativeImage.read(in))
+            {
+                int w = image.getWidth(), h = image.getHeight();
+                boolean[] filled = new boolean[w * h];
+                int count = 0;
+                for (int x = 0; x < w; x++)
+                    for (int y = 0; y < h; y++)
+                    {
+                        //ABGR; dark and mostly opaque = filled. image row 0 is the top, grid y 0 is the bottom
+                        int c = image.getPixelRGBA(x, y);
+                        int a = (c >>> 24) & 0xFF, b = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, r = c & 0xFF;
+                        boolean on = a >= 128 && (r + g + b) / 3 < 128;
+                        filled[x * h + (h - 1 - y)] = on;
+                        if (on) count++;
+                    }
+                if (count == 0) throw new IllegalStateException("shape image has no dark pixels");
+                return new Mask(filled, w, h);
+            }
+            catch (Exception e)
+            {
+                Echoes.LOGGER.error("Failed to load timeless portal shape {}, using a plain slab", imageRl, e);
+                return null;
+            }
+        }
+    }
+
     /** Grid + merged faces + edge runs, built once from a filled mask. */
     private static final class Shape
     {
@@ -154,29 +192,8 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         /** Reads a black and white shape image (full path with .png); falls back to {@link #slab()} if it's missing or unreadable. */
         static Shape load(ResourceManager resources, ResourceLocation imageRl)
         {
-            try (InputStream in = resources.open(imageRl); NativeImage image = NativeImage.read(in))
-            {
-                int w = image.getWidth(), h = image.getHeight();
-                boolean[] filled = new boolean[w * h];
-                int count = 0;
-                for (int x = 0; x < w; x++)
-                    for (int y = 0; y < h; y++)
-                    {
-                        //ABGR; dark and mostly opaque = filled. image row 0 is the top, grid y 0 is the bottom
-                        int c = image.getPixelRGBA(x, y);
-                        int a = (c >>> 24) & 0xFF, b = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, r = c & 0xFF;
-                        boolean on = a >= 128 && (r + g + b) / 3 < 128;
-                        filled[x * h + (h - 1 - y)] = on;
-                        if (on) count++;
-                    }
-                if (count == 0) throw new IllegalStateException("shape image has no dark pixels");
-                return new Shape(filled, w, h);
-            }
-            catch (Exception e)
-            {
-                Echoes.LOGGER.error("Failed to load timeless portal shape {}, using a plain slab", imageRl, e);
-                return slab();
-            }
+            Mask m = Mask.read(resources, imageRl);
+            return m == null ? slab() : new Shape(m.filled, m.w, m.h);
         }
 
         /** Plain 1x2 block slab, used when no shape is configured or an image fails to load. */
@@ -368,45 +385,50 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     private final Map<ResourceLocation, Shape> shapeCache = new HashMap<>();
     private Shape fallbackShape;
 
-    //scratch, render thread only
-    private Shape shape;                             //shape of the portal being rendered
-    private Face[] windows = new Face[0];
-    private Face[] sides = new Face[0];
-    private int windowCount, sideCount;
+    //scratch, render thread only; static so the portal block's regenerating dots share the same drawing
+    private static Shape shape;                      //shape of the portal being rendered
+    private static Face[] windows = new Face[0];
+    private static Face[] sides = new Face[0];
+    private static int windowCount, sideCount;
     //open animation grows the whole portal out of this point (portal space: 1 block above the entity's feet, on the window plane)
     private static final float[] GROW_PIVOT = {0, 1, 0};
     private static final float OPEN_TICKS = 20;
     private static final float ORIGIN_Z = 1;         //grid z that maps to portal z 0: the front face is the window, the slab extends to -z
-    private final float[] scale = new float[3];      //open animation per axis, around GROW_PIVOT
-    private final float[] cam = new float[3];
-    private final float[] p = new float[3];
-    private final float[] a0 = new float[3];
-    private final float[] a1 = new float[3];
-    private final Vector3f normal = new Vector3f();
-    private final Matrix4f bobMat = new Matrix4f();
-    private final Vector3f bobEye = new Vector3f();
+    private static final float[] scale = new float[3];      //open animation per axis, around GROW_PIVOT
+    private static final float[] cam = new float[3];
+    private static final float[] p = new float[3];
+    private static final float[] a0 = new float[3];
+    private static final float[] a1 = new float[3];
+    private static final Vector3f normal = new Vector3f();
+    private static final Matrix4f bobMat = new Matrix4f();
+    private static final Vector3f bobEye = new Vector3f();
 
     public TimelessPortalRenderer(EntityRendererProvider.Context context)
     {
         super(context);
         resources = context.getResourceManager();
+        //renderer is rebuilt on resource reload: drop regen caches so image edits show up there too
+        REGEN.clear();
+        MASKS.clear();
     }
 
-    /** Picks this portal's shape from the synced list by UUID and makes sure the face pools fit it. */
-    private void selectShape(TimelessPortalEntity entity)
+    /** Picks this portal's shape from the synced list by UUID. */
+    private Shape selectShape(TimelessPortalEntity entity)
     {
         List<ResourceLocation> list = ECDataEntries.PORTAL_SHAPES.get();
         if (list == null || list.isEmpty())
         {
             if (fallbackShape == null) fallbackShape = Shape.slab();
-            shape = fallbackShape;
-        }
-        else
-        {
-            ResourceLocation rl = list.get(Math.floorMod(entity.getUUID().hashCode(), list.size()));
-            shape = shapeCache.computeIfAbsent(rl, o -> Shape.load(resources, o));
+            return fallbackShape;
         }
 
+        ResourceLocation rl = list.get(Math.floorMod(entity.getUUID().hashCode(), list.size()));
+        return shapeCache.computeIfAbsent(rl, o -> Shape.load(resources, o));
+    }
+
+    /** Makes sure the face pools fit the current shape. */
+    private static void ensurePools()
+    {
         if (windows.length < shape.faceCount)
         {
             int old = windows.length;
@@ -421,7 +443,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     }
 
     /** Grid coordinate on an axis to portal space. */
-    private float pos(int axis, float g)
+    private static float pos(int axis, float g)
     {
         float o = axis == 2 ? ORIGIN_Z : shape.origin[axis];
         return GROW_PIVOT[axis] + ((g - o) * CELL_SIZE[axis] - GROW_PIVOT[axis]) * scale[axis];
@@ -430,10 +452,10 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     @Override
     public void render(TimelessPortalEntity entity, float entityYaw, float partialTick, PoseStack ps, MultiBufferSource buffers, int packedLight)
     {
-        selectShape(entity);
+        Shape s = selectShape(entity);
 
-        float ticks = entity.tickCount + partialTick;
-        float time = ticks / 20f;
+        //real time, so the layers scroll smoothly whatever the tps
+        float time = (Util.getMillis() - START_MILLIS) / 1000f;
 
         //open animation: grows from nothing at GROW_PIVOT to full size
         float open = easeOutCubic(Math.min(1, (entity.openTicks + partialTick) / OPEN_TICKS));
@@ -444,17 +466,144 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
             open *= 1 - t * t * t;
         }
         if (open < 0.01f) return;
+
+        draw(s, entity.getYRot(),
+                Mth.lerp(partialTick, entity.xo, entity.getX()),
+                Mth.lerp(partialTick, entity.yo, entity.getY()),
+                Mth.lerp(partialTick, entity.zo, entity.getZ()),
+                time, open, partialTick, ps, buffers);
+
+        super.render(entity, entityYaw, partialTick, ps, buffers, packedLight);
+    }
+
+    // ---------------------------------------------------------------- regenerating (closed portal block)
+
+    /** Each dot is DOT x DOT cells; candidate dots sit on a DOT grid wherever the whole dot is inside the shape. */
+    private static final int DOT = 2;
+    /** Dots shown right after closing. */
+    private static final int MIN_DOTS = 3;
+    /** Fraction of the candidate dots shown right before reopening. */
+    private static final float MAX_DOT_FRACTION = 0.45f;
+
+    /** Per portal block: its shape image, dot order (shuffled by position, same on every client) and the shape for the current dot count. */
+    private static final class Regen
+    {
+        final ResourceLocation rl;
+        final Mask mask;
+        final int[] order;    //candidate dot corners, x/y pairs in grid cells
+        int count = -1;
+        Shape shape;
+
+        Regen(ResourceLocation rl, Mask mask, BlockPos pos)
+        {
+            this.rl = rl;
+            this.mask = mask;
+
+            List<int[]> candidates = new ArrayList<>();
+            for (int x = 0; x + DOT <= mask.w; x += DOT)
+                for (int y = 0; y + DOT <= mask.h; y += DOT)
+                    if (inside(x, y))
+                        candidates.add(new int[]{x, y});
+            Collections.shuffle(candidates, new Random(pos.asLong()));
+
+            order = new int[candidates.size() * 2];
+            for (int i = 0; i < candidates.size(); i++)
+            {
+                order[i * 2] = candidates.get(i)[0];
+                order[i * 2 + 1] = candidates.get(i)[1];
+            }
+        }
+
+        private boolean inside(int x, int y)
+        {
+            for (int dx = 0; dx < DOT; dx++)
+                for (int dy = 0; dy < DOT; dy++)
+                    if (!mask.filled[(x + dx) * mask.h + y + dy]) return false;
+            return true;
+        }
+
+        /** Rebuilds the shape when the dot count changes; false if there's nothing to draw. */
+        boolean update(int dots)
+        {
+            dots = Math.min(dots, order.length / 2);
+            if (dots <= 0) return false;
+            if (dots == count) return true;
+
+            boolean[] filled = new boolean[mask.w * mask.h];
+            for (int i = 0; i < dots; i++)
+                for (int dx = 0; dx < DOT; dx++)
+                    for (int dy = 0; dy < DOT; dy++)
+                        filled[(order[i * 2] + dx) * mask.h + order[i * 2 + 1] + dy] = true;
+            shape = new Shape(filled, mask.w, mask.h);
+            count = dots;
+            return true;
+        }
+    }
+
+    private static final Map<BlockPos, Regen> REGEN = new HashMap<>();
+    private static final Map<ResourceLocation, Mask> MASKS = new HashMap<>();
+    /** Start of the layer animation clock; relative so the float seconds stay precise. */
+    private static final long START_MILLIS = Util.getMillis();
+
+    private static Mask slabMask()
+    {
+        boolean[] filled = new boolean[10 * 20];
+        Arrays.fill(filled, true);
+        return new Mask(filled, 10, 20);
+    }
+
+    /**
+     * Draws the portal a closed portal block is regenerating: a few dots of the portal's shape, more as progress (0..1)
+     * goes up. The pose stack is at the block's corner (block entity renderer); yaw is the block's facing.
+     */
+    public static void renderRegenerating(BlockPos pos, float yaw, float progress, float partialTick, PoseStack ps, MultiBufferSource buffers)
+    {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+
+        ResourceLocation rl = null;
+        List<ResourceLocation> list = ECDataEntries.PORTAL_SHAPES.get();
+        if (list != null && !list.isEmpty())
+            rl = list.get(Math.floorMod(pos.hashCode(), list.size()));
+
+        Regen regen = REGEN.get(pos);
+        if (regen == null || !Objects.equals(regen.rl, rl))
+        {
+            Mask mask = rl == null ? null : MASKS.computeIfAbsent(rl, o -> Mask.read(mc.getResourceManager(), o));
+            regen = new Regen(rl, mask == null ? slabMask() : mask, pos.immutable());
+            REGEN.put(pos.immutable(), regen);
+        }
+
+        int dots = MIN_DOTS + (int) (progress * Math.max(0, regen.order.length / 2 * MAX_DOT_FRACTION - MIN_DOTS));
+        if (!regen.update(dots)) return;
+
+        //real time, so the layers scroll smoothly whatever the tps
+        float time = (Util.getMillis() - START_MILLIS) / 1000f;
+
+        ps.pushPose();
+        ps.translate(0.5, TimelessPortalEntity.Y_OFFSET, 0.5);
+        draw(regen.shape, yaw,
+                pos.getX() + 0.5, pos.getY() + TimelessPortalEntity.Y_OFFSET, pos.getZ() + 0.5,
+                time, 1, partialTick, ps, buffers);
+        ps.popPose();
+    }
+
+    // ---------------------------------------------------------------- draw
+
+    /** Draws a shape with its origin at (ox, oy, oz) in the world, which is where the pose stack must be. */
+    private static void draw(Shape s, float yaw, double ox, double oy, double oz, float time, float open, float partialTick, PoseStack ps, MultiBufferSource buffers)
+    {
+        shape = s;
+        ensurePools();
         scale[0] = open;
         scale[1] = open;
         scale[2] = open;
 
-        float yaw = entity.getYRot();
-
         //camera in portal space; same as Vec3.yRot(yaw), the inverse of the pose rotation below
-        Vec3 camWorld = entityRenderDispatcher.camera.getPosition();
-        double dx = camWorld.x - Mth.lerp(partialTick, entity.xo, entity.getX());
-        double dy = camWorld.y - Mth.lerp(partialTick, entity.yo, entity.getY());
-        double dz = camWorld.z - Mth.lerp(partialTick, entity.zo, entity.getZ());
+        Vec3 camWorld = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double dx = camWorld.x - ox;
+        double dy = camWorld.y - oy;
+        double dz = camWorld.z - oz;
         if (viewBobEye(partialTick))
         {
             dx += bobEye.x;
@@ -495,14 +644,12 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         edges(vc, pose, color(RIM_COLOR, 0.9f + 0.1f * pulse, RIM_ALPHA));
 
         ps.popPose();
-
-        super.render(entity, entityYaw, partialTick, ps, buffers, packedLight);
     }
 
     // ---------------------------------------------------------------- faces
 
     /** Front z faces become parallax windows (from either side), all x / y faces gradient sides (both sides visible); back z faces are skipped. */
-    private void gatherFaces()
+    private static void gatherFaces()
     {
         windowCount = 0;
         sideCount = 0;
@@ -540,7 +687,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
         }
     }
 
-    private void parallax(VertexConsumer vc, PoseStack.Pose pose, Face f, Layer layer, float su, float sv)
+    private static void parallax(VertexConsumer vc, PoseStack.Pose pose, Face f, Layer layer, float su, float sv)
     {
         int ua = U_AXIS[f.axis], va = V_AXIS[f.axis];
         float k = layer.depth / Math.max(MIN_FACE_DIST, f.dist);
@@ -565,7 +712,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     }
 
     /** A side face with the gradient: dark and opaque at the window plane, bright and transparent at the far plane. */
-    private void gradientQuad(VertexConsumer vc, PoseStack.Pose pose, Face f)
+    private static void gradientQuad(VertexConsumer vc, PoseStack.Pose pose, Face f)
     {
         int ua = U_AXIS[f.axis], va = V_AXIS[f.axis];
         p[f.axis] = f.plane;
@@ -580,12 +727,12 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     }
 
     /** 0 at the front plane (z 0), 1 at the back plane. */
-    private float depthT(float z)
+    private static float depthT(float z)
     {
         return Mth.clamp(Math.abs(z) / (DEPTH * scale[2]), 0, 1);
     }
 
-    private int gradientColor(float z)
+    private static int gradientColor(float z)
     {
         float t = depthT(z);
         int a = (int) ((1 - t) * 255);
@@ -597,7 +744,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 
     // ---------------------------------------------------------------- edges
 
-    private void edges(VertexConsumer vc, PoseStack.Pose pose, int rimColor)
+    private static void edges(VertexConsumer vc, PoseStack.Pose pose, int rimColor)
     {
         int[] edges = shape.edges;
         for (int e = 0; e < shape.edgeCount; e++)
@@ -616,14 +763,14 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     }
 
     /** Scales a colour's alpha by how close z is to the window plane. */
-    private int fadeAlpha(int argb, float z)
+    private static int fadeAlpha(int argb, float z)
     {
         int a = (int) (((argb >>> 24) & 0xFF) * (1 - depthT(z)));
         return a << 24 | (argb & 0xFFFFFF);
     }
 
     /** Camera-facing strip of half-width {@code half} from a (colorA) to b (colorB), nudged towards the camera. */
-    private void strip(VertexConsumer vc, PoseStack.Pose pose, float[] a, float[] b, float half, int colorA, int colorB)
+    private static void strip(VertexConsumer vc, PoseStack.Pose pose, float[] a, float[] b, float half, int colorA, int colorB)
     {
         float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
         float vx = cam[0] - (a[0] + b[0]) / 2, vy = cam[1] - (a[1] + b[1]) / 2, vz = cam[2] - (a[2] + b[2]) / 2;
@@ -653,7 +800,7 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
      * (GameRenderer.bobView, 1.21.1), inverts it to get the real eye in camera space, then rotates that to world space
      * into {@link #bobEye}. Returns false when bobbing is off or the camera isn't a player.
      */
-    private boolean viewBobEye(float partialTick)
+    private static boolean viewBobEye(float partialTick)
     {
         Minecraft mc = Minecraft.getInstance();
         if (!mc.options.bobView().get() || !(mc.getCameraEntity() instanceof Player player)) return false;
@@ -666,11 +813,11 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
                 .rotateX(Math.abs(Mth.cos(walk * Mth.PI - 0.2f) * bob) * 5f * Mth.DEG_TO_RAD)
                 .invert();
         bobMat.transformPosition(bobEye.set(0, 0, 0));
-        entityRenderDispatcher.camera.rotation().transform(bobEye);
+        mc.gameRenderer.getMainCamera().rotation().transform(bobEye);
         return true;
     }
 
-    private void vertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, int color)
+    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, int color)
     {
         vc.addVertex(pose, x, y, z)
                 .setColor(color)

@@ -493,7 +493,16 @@ public class SculkAuraProcessor
     //squared distance of an offset
     private static int distance(int packed)
     {
-        return unpackX(packed) * unpackX(packed) + unpackY(packed) * unpackY(packed) + unpackZ(packed) * unpackZ(packed);
+        int x = Math.abs(unpackX(packed));
+        int y = unpackY(packed);
+        int z = Math.abs(unpackZ(packed));
+        int distance = x * x + y * y + z * z;
+
+        //diagonal corners of a layer only join with the next block along the axis
+        if (x != 0 && x == z)
+            distance = Math.max(distance, (x + 1) * (x + 1) + y * y);
+
+        return distance;
     }
 
     static final int OFFSET_BIAS = 512;

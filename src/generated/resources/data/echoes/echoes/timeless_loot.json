@@ -134,6 +134,18 @@
       "restrictions": [
         {
           "type": "echoes:killed_entity",
+          "entity": "#echoes:sculk_enemies"
+        }
+      ],
+      "stack": {
+        "identifier": "echoes:sculk_tendril"
+      },
+      "weight": 10
+    },
+    {
+      "restrictions": [
+        {
+          "type": "echoes:killed_entity",
           "entity": "#echoes:prisma_enemies"
         }
       ],

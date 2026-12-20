@@ -43,6 +43,12 @@
     },
     {
       "stack": {
+        "identifier": "echoes:sculk_tendril"
+      },
+      "weight": 10
+    },
+    {
+      "stack": {
         "identifier": "echoes:prisma_shard"
       },
       "weight": 10

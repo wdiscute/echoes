@@ -9,6 +9,7 @@ import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlockEntity;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlockEntity;
+import com.wdiscute.echoes.blocks.lantern.SculkLanternBlockEntity;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneBlockEntity;
 import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlockEntity;
@@ -38,6 +39,9 @@ public interface ECBlockEntities
 
     Supplier<BlockEntityType<PrismaLanternBlockEntity>> PRISMA_LANTERN = BLOCK_ENTITIES.register("prisma_lantern",
             () -> BlockEntityType.Builder.of(PrismaLanternBlockEntity::new, ECBlocks.PRISMA_LANTERN.get()).build(null));
+
+    Supplier<BlockEntityType<SculkLanternBlockEntity>> SCULK_LANTERN = BLOCK_ENTITIES.register("sculk_lantern",
+            () -> BlockEntityType.Builder.of(SculkLanternBlockEntity::new, ECBlocks.SCULK_LANTERN.get()).build(null));
 
     Supplier<BlockEntityType<GleemslateAnvilBlockEntity>> GLEEMSLATE_ANVIL = BLOCK_ENTITIES.register("gleemslate_anvil",
             () -> BlockEntityType.Builder.of(GleemslateAnvilBlockEntity::new, ECBlocks.GLEEMSLATE_ANVIL.get()).build(null));

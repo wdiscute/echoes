@@ -2,6 +2,7 @@
   "values": [
     "echoes:portal",
     "echoes:casket",
-    "echoes:resonance_crystal"
+    "echoes:resonance_crystal",
+    "echoes:sculk_lantern"
   ]
 }

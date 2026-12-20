@@ -126,6 +126,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy(getHasName(ECItems.SCULK_SPAWN), has(ECItems.SCULK_SPAWN))
                 .save(output, Echoes.rl("sculked_deepslate"));
 
+        //sculk lantern, lantern shape with sculk spawn in the middle and sculked deepslate at the bottom
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ECBlocks.SCULK_LANTERN)
+                .define('N', Items.IRON_NUGGET)
+                .define('S', ECItems.SCULK_SPAWN)
+                .define('D', ECBlocks.SCULKED_DEEPSLATE)
+                .pattern(" N ")
+                .pattern("NSN")
+                .pattern("NDN")
+                .unlockedBy(getHasName(ECItems.SCULK_SPAWN), has(ECItems.SCULK_SPAWN))
+                .save(output, Echoes.rl("sculk_lantern"));
+
         square(output, ECBlocks.SCULKED_DEEPSLATE_BRICKS, ECBlocks.SCULKED_DEEPSLATE);
 
         family(output, ECBlocks.SCULKED_DEEPSLATE, ECBlocks.SCULKED_DEEPSLATE_STAIRS, ECBlocks.SCULKED_DEEPSLATE_SLAB, ECBlocks.SCULKED_DEEPSLATE_WALL);

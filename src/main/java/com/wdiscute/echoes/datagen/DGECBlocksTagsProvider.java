@@ -27,6 +27,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.PORTAL.get())
                 .add(ECBlocks.CASKET.get())
                 .add(ECBlocks.RESONANCE_CRYSTAL.get())
+                .add(ECBlocks.SCULK_LANTERN.get())
         ;
 
         tag(ECTags.SUPPORTS_SCULK_TENDRIL)
@@ -88,6 +89,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
 
                 .add(ECBlocks.SCULK_PILLAR.get())
                 .add(ECBlocks.SCULK_SLAB.get())
+                .add(ECBlocks.SCULK_LANTERN.get())
 
 
                 .add(ECBlocks.SCULKED_DEEPSLATE.get())

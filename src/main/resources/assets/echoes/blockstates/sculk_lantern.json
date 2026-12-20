@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "echoes:block/sculk_lantern"
+    },
+    "hanging=true": {
+      "model": "echoes:block/sculk_lantern_hanging"
+    }
+  }
+}

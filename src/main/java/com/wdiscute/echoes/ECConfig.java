@@ -41,6 +41,11 @@ public class ECConfig
             .translation("echoes.configuration.allow_block_breaking")
             .define("allow_block_breaking", false);
 
+    public static final ModConfigSpec.BooleanValue ALLOW_CRAFTING = BUILDER_SERVER
+            .comment("If true, players can craft items inside the Timeless.")
+            .translation("echoes.configuration.allow_crafting")
+            .define("allow_crafting", false);
+
     public static final ModConfigSpec.BooleanValue NATURAL_REGENERATION = BUILDER_SERVER
             .comment("If true, players slowly regenerate health inside the Timeless like they would with a full hunger bar.")
             .translation("echoes.configuration.natural_regeneration")
@@ -55,6 +60,11 @@ public class ECConfig
             .comment("If true, locked entries at the Gleemslate Anvil show how to unlock them.")
             .translation("echoes.configuration.show_forge_unlocks")
             .define("show_forge_unlocks", true);
+
+    public static final ModConfigSpec.IntValue PORTAL_REGEN_TIME = BUILDER_SERVER
+            .comment("Seconds a closed portal takes to reopen. Feeding it an echo shard halves the time left.")
+            .translation("echoes.configuration.portal_regen_time")
+            .defineInRange("portal_regen_time", 900, 1, Integer.MAX_VALUE);
 
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 }

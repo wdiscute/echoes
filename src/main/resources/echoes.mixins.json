@@ -4,6 +4,7 @@
   "package": "com.wdiscute.echoes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CraftingMenuMixin",
     "FoodDataMixin",
     "GetNameMixin",
     "ItemStackMixin",
