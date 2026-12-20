@@ -55,10 +55,8 @@ public class TimelessPortalEntity extends Entity
     //while looting the portal can't be used and drops the loot it was given
     public static final EntityDataAccessor<Boolean> LOOTING = SynchedEntityData.defineId(TimelessPortalEntity.class, EntityDataSerializers.BOOLEAN);
 
-    //while closing the portal shrinks, then closes the portal block under and discards
-    public static final EntityDataAccessor<Boolean> CLOSING = SynchedEntityData.defineId(TimelessPortalEntity.class, EntityDataSerializers.BOOLEAN);
-
-    public static final int CLOSE_TICKS = 20;
+    //how long the portal takes to break down into the regen dots after closing
+    public static final int DISSOLVE_TICKS = 40;
 
     //client side, open portal positions used for post-processing
     public static Set<BlockPos> portals = new HashSet<>();
@@ -67,7 +65,7 @@ public class TimelessPortalEntity extends Entity
     private static final Map<GlobalPos, List<MaybeStack>> PENDING_LOOT = new HashMap<>();
 
     //portal block this entity sits on, null if spawned on its own (timeless levels)
-    //if set, the portal discards itself once that block is gone or not open anymore
+    //if set, the portal discards itself once that block is gone
     public BlockPos portalBlock = null;
 
     //hub instance to send players to when used outside timeless
@@ -83,8 +81,15 @@ public class TimelessPortalEntity extends Entity
     //client side, ticks since the portal last opened
     public int openTicks = 0;
 
-    //ticks since the portal started closing
-    public int closeTicks = 0;
+    //client side, ticks left of the dissolve after closing
+    public int dissolveTicks = 0;
+    public boolean wasRegenerating = false;
+
+    //ticks since the portal block under was removed, discards once it's fully dissolved
+    public int dyingTicks = 0;
+
+    //client side, whether a portal block was ever seen under this portal
+    boolean onBlock = false;
 
     public TimelessPortalEntity(EntityType<?> type, Level level)
     {
@@ -114,7 +119,7 @@ public class TimelessPortalEntity extends Entity
     //portal entity whose portal pos is bp, null if none is loaded
     public static TimelessPortalEntity getAt(ServerLevel sl, BlockPos bp)
     {
-        return sl.getEntitiesOfClass(TimelessPortalEntity.class, new AABB(bp.above()), o -> o.getPortalPos().equals(bp))
+        return sl.getEntitiesOfClass(TimelessPortalEntity.class, new AABB(bp.above()), o -> o.getPortalPos().equals(bp) && o.dyingTicks == 0)
                 .stream()
                 .findFirst()
                 .orElse(null);
@@ -155,9 +160,12 @@ public class TimelessPortalEntity extends Entity
         return entityData.get(LOOTING);
     }
 
-    public boolean isClosing()
+    //closed portal block under, waiting to reopen
+    public boolean isRegenerating()
     {
-        return entityData.get(CLOSING);
+        BlockState state = level().getBlockState(getPortalPos());
+        if (!(state.getBlock() instanceof PortalBlock)) return false;
+        return state.getValue(PortalBlock.STATE).equals(PortalBlock.State.CLOSED);
     }
 
     public void setLooting(List<MaybeStack> loot)
@@ -207,16 +215,16 @@ public class TimelessPortalEntity extends Entity
 
         ServerLevel sl = (ServerLevel) level();
 
-        //block owned portal, discard if the block is gone or not open anymore
-        if (portalBlock != null)
+        //block owned portal, dissolves then discards once the block is gone
+        if (portalBlock != null && !(sl.getBlockState(portalBlock).getBlock() instanceof PortalBlock))
         {
-            BlockState state = sl.getBlockState(portalBlock);
-            if (!(state.getBlock() instanceof PortalBlock) || !state.getValue(PortalBlock.STATE).equals(PortalBlock.State.OPEN))
-            {
+            if (dyingTicks == 0)
                 TimelessManager.remove(sl.getServer(), instanceUUID);
+
+            dyingTicks++;
+            if (dyingTicks >= DISSOLVE_TICKS)
                 discard();
-                return;
-            }
+            return;
         }
 
         //pick up loot given while this portal wasn't loaded
@@ -224,17 +232,13 @@ public class TimelessPortalEntity extends Entity
         if (pending != null)
             setLooting(pending);
 
-        if (isClosing())
-        {
-            tickClosing(sl);
-            return;
-        }
-
         if (isLooting())
         {
             tickLooting(sl);
             return;
         }
+
+        if (isRegenerating()) return;
 
         for (ServerPlayer player : sl.getEntitiesOfClass(Player.class, getTriggerArea())
                 .stream()
@@ -253,9 +257,9 @@ public class TimelessPortalEntity extends Entity
             entityData.set(LOOTING, false);
             sl.playSound(null, bp, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
 
-            //start closing once its run is over
-            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
-                entityData.set(CLOSING, true);
+            //close once its run is over
+            if (sl.getBlockEntity(bp) instanceof PortalBlockEntity pbe && !isRegenerating() && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
+                close(sl, pbe);
             return;
         }
 
@@ -276,22 +280,25 @@ public class TimelessPortalEntity extends Entity
             Vec3 itemPos = Vec3.atLowerCornerWithOffset(bp, 0.5, 2, 0.5).add(0, sl.getRandom().nextFloat() / 2, 0);
             ItemEntity entity = new ItemEntity(sl, itemPos.x(), itemPos.y(), itemPos.z(), loot.getFirst().toStack());
             entity.setDefaultPickUpDelay();
+
+            //thrown out of the portal front
+            RandomSource random = sl.getRandom();
+            Vec3 throwDir = Vec3.directionFromRotation(0, getYRot()).scale(0.2 + random.nextFloat() * 0.15);
+            entity.setDeltaMovement(throwDir.add(random.nextGaussian() * 0.04, 0.2 + random.nextFloat() * 0.1, random.nextGaussian() * 0.04));
             sl.addFreshEntity(entity);
             lootCooldown = Math.max(1, (int) Math.round(10.0 / Math.sqrt(loot.size())));
             loot.removeFirst();
         }
     }
 
-    private void tickClosing(ServerLevel sl)
+    //closes the portal block under and starts regenerating, next run gets a new hub
+    private void close(ServerLevel sl, PortalBlockEntity pbe)
     {
-        closeTicks++;
-        if (closeTicks < CLOSE_TICKS) return;
-
-        //close the portal block under
         BlockPos bp = getPortalPos();
         sl.setBlockAndUpdate(bp, sl.getBlockState(bp).setValue(PortalBlock.STATE, PortalBlock.State.CLOSED));
+        pbe.startRegen(sl);
         TimelessManager.remove(sl.getServer(), instanceUUID);
-        discard();
+        instanceUUID = UUID.randomUUID();
     }
 
     //teleports a player that entered this portal
@@ -397,29 +404,53 @@ public class TimelessPortalEntity extends Entity
         BlockPos pos = getPortalPos();
         RandomSource random = level.getRandom();
 
+        boolean regenerating = isRegenerating();
+        boolean hasBlock = level.getBlockState(pos).getBlock() instanceof PortalBlock;
+
+        if (hasBlock)
+            onBlock = true;
+
+        //dying once the portal block under is gone
+        if (onBlock && !hasBlock)
+            dyingTicks++;
+
         //register for post-processing, only while usable
-        if (isLooting())
+        if (isLooting() || regenerating || dyingTicks > 0)
             portals.remove(pos);
         else
             portals.add(pos);
 
         openTicks++;
 
-        if (isClosing())
-            closeTicks++;
+        //dissolve when it closes while loaded
+        if (regenerating && !wasRegenerating && tickCount > 1)
+            dissolveTicks = DISSOLVE_TICKS;
+        else if (dissolveTicks > 0)
+            dissolveTicks--;
 
-        //sculk particles close
-        if (random.nextFloat() > 0.8f)
-            level.addParticle(ECParticles.SCULK.get(),
-                    (double) pos.getX() + random.nextFloat(), (double) pos.getY() + 1.3d + random.nextFloat() * 2, (double) pos.getZ() + random.nextFloat(),
-                    0f, 0f, 0f);
+        //last state before dying
+        if (dyingTicks == 0)
+            wasRegenerating = regenerating;
 
-        //sculk particles far
-        if (random.nextFloat() > 0.8f)
-            level.addParticle(ECParticles.SCULK.get(),
-                    (double) pos.getX() + random.nextInt(8) - 4 + random.nextFloat(),
-                    (double) pos.getY() + random.nextInt(3) - 1.5f + 1.3d + random.nextFloat() * 2,
-                    (double) pos.getZ() + random.nextInt(8) - 4 + random.nextFloat(), 0, 0, 0);
+        //along the portal width and through its depth
+        Direction front = Direction.fromYRot(getYRot());
+        Direction side = front.getClockWise();
+
+        //sculk particles pulled into the portal from its front
+        if (random.nextFloat() > 0.6f)
+        {
+            double across = (random.nextFloat() - 0.5f) * 6;
+            double out = 1.5d + random.nextFloat() * 1.5d;
+            double drift = random.nextGaussian() * 0.8d;
+
+            level.addParticle(ECParticles.SCULK_PULL.get(),
+                    pos.getX() + 0.5d + side.getStepX() * across,
+                    pos.getY() + 1.3d + random.nextFloat() * 2,
+                    pos.getZ() + 0.5d + side.getStepZ() * across,
+                    front.getStepX() * out + side.getStepX() * drift,
+                    random.nextGaussian() * 0.6d,
+                    front.getStepZ() * out + side.getStepZ() * drift);
+        }
 
         Vec3 center = pos.getCenter();
 
@@ -471,7 +502,6 @@ public class TimelessPortalEntity extends Entity
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         builder.define(LOOTING, false);
-        builder.define(CLOSING, false);
     }
 
     @Override

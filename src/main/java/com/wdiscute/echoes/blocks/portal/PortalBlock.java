@@ -124,9 +124,8 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
         super.onPlace(state, level, pos, oldState, movedByPiston);
 
         if (!(level instanceof ServerLevel sl)) return;
-        if (!state.getValue(STATE).equals(State.OPEN)) return;
 
-        //spawn the portal entity when opened, it discards itself once this block is gone or closed
+        //spawn the portal entity, it discards itself once this block is gone
         if (TimelessPortalEntity.getAt(sl, pos) == null)
             TimelessPortalEntity.spawnForBlock(sl, pos, state.getValue(FACING).toYRot());
     }

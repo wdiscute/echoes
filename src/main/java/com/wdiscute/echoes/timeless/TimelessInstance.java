@@ -362,13 +362,13 @@ public class TimelessInstance
             TimelessData.setMaxStage(player, Math.max(-1, type.getDepth()));
         }
 
-        //thrown out the front of the portal
+        //thrown out the front of the portal, looking back at it
         BlockState bs = level.getBlockState(exitPos);
         if (bs.getBlock() instanceof PortalBlock)
         {
             Direction facing = bs.getValue(PortalBlock.FACING);
             Vec3 front = exitPos.getCenter().add(facing.getStepX() * 1.5, 2, facing.getStepZ() * 1.5);
-            player.teleportTo(level, front.x, front.y, front.z, Set.of(), facing.toYRot(), 0);
+            player.teleportTo(level, front.x, front.y, front.z, Set.of(), facing.getOpposite().toYRot(), 0);
             player.setDeltaMovement(facing.getStepX() * 0.8, 0.4, facing.getStepZ() * 0.8);
             player.hurtMarked = true;
             return;

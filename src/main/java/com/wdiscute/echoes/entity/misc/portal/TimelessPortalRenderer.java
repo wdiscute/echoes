@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.registry.ECDataEntries;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -14,7 +15,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
+import java.util.WeakHashMap;
 
 
 //wd note: i wrote 100% of this code and comments
@@ -452,20 +453,25 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     @Override
     public void render(TimelessPortalEntity entity, float entityYaw, float partialTick, PoseStack ps, MultiBufferSource buffers, int packedLight)
     {
-        Shape s = selectShape(entity);
-
         //real time, so the layers scroll smoothly whatever the tps
         float time = (Util.getMillis() - START_MILLIS) / 1000f;
 
-        //open animation: grows from nothing at GROW_PIVOT to full size
-        float open = easeOutCubic(Math.min(1, (entity.openTicks + partialTick) / OPEN_TICKS));
-        //close animation: shrinks back into GROW_PIVOT before the portal is discarded
-        if (entity.isClosing())
+        Shape s;
+        float open;
+        if (entity.isRegenerating() || entity.dyingTicks > 0)
         {
-            float t = Math.min(1, (entity.closeTicks + partialTick) / TimelessPortalEntity.CLOSE_TICKS);
-            open *= 1 - t * t * t;
+            //closed portal block: dots of the shape, more the closer it is to reopening; removed block: dissolves to nothing
+            s = regenShape(entity, partialTick);
+            if (s == null) return;
+            open = 1;
         }
-        if (open < 0.01f) return;
+        else
+        {
+            s = selectShape(entity);
+            //open animation: grows from nothing at GROW_PIVOT to full size
+            open = easeOutCubic(Math.min(1, (entity.openTicks + partialTick) / OPEN_TICKS));
+            if (open < 0.01f) return;
+        }
 
         draw(s, entity.getYRot(),
                 Mth.lerp(partialTick, entity.xo, entity.getX()),
@@ -478,33 +484,36 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 
     // ---------------------------------------------------------------- regenerating (closed portal block)
 
-    /** Each dot is DOT x DOT cells; candidate dots sit on a DOT grid wherever the whole dot is inside the shape. */
+    /** The shape is split into DOT x DOT cell blocks; a dot is the part of the shape inside one block. */
     private static final int DOT = 2;
-    /** Dots shown right after closing. */
+    /** Dots shown right after closing (the dissolve ends here, the regen starts here). */
     private static final int MIN_DOTS = 3;
-    /** Fraction of the candidate dots shown right before reopening. */
-    private static final float MAX_DOT_FRACTION = 0.45f;
 
-    /** Per portal block: its shape image, dot order (shuffled by position, same on every client) and the shape for the current dot count. */
+    /**
+     * Per portal: its shape image, dot order (shuffled by entity UUID, same on every client) and the shape for the
+     * current dot count. All dots together are exactly the full shape, so the regen ends on the open portal and the
+     * dissolve starts from it.
+     */
     private static final class Regen
     {
         final ResourceLocation rl;
         final Mask mask;
-        final int[] order;    //candidate dot corners, x/y pairs in grid cells
+        final int[] order;    //dot block corners, x/y pairs in grid cells
         int count = -1;
+        int dyingFrom = -1;   //dot count the dying dissolve starts from, set on its first frame
         Shape shape;
 
-        Regen(ResourceLocation rl, Mask mask, BlockPos pos)
+        Regen(ResourceLocation rl, Mask mask, long seed)
         {
             this.rl = rl;
             this.mask = mask;
 
             List<int[]> candidates = new ArrayList<>();
-            for (int x = 0; x + DOT <= mask.w; x += DOT)
-                for (int y = 0; y + DOT <= mask.h; y += DOT)
-                    if (inside(x, y))
+            for (int x = 0; x < mask.w; x += DOT)
+                for (int y = 0; y < mask.h; y += DOT)
+                    if (touches(x, y))
                         candidates.add(new int[]{x, y});
-            Collections.shuffle(candidates, new Random(pos.asLong()));
+            Collections.shuffle(candidates, new Random(seed));
 
             order = new int[candidates.size() * 2];
             for (int i = 0; i < candidates.size(); i++)
@@ -514,33 +523,41 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
             }
         }
 
-        private boolean inside(int x, int y)
+        int total()
         {
-            for (int dx = 0; dx < DOT; dx++)
-                for (int dy = 0; dy < DOT; dy++)
-                    if (!mask.filled[(x + dx) * mask.h + y + dy]) return false;
-            return true;
+            return order.length / 2;
+        }
+
+        private boolean touches(int x, int y)
+        {
+            for (int dx = 0; dx < DOT && x + dx < mask.w; dx++)
+                for (int dy = 0; dy < DOT && y + dy < mask.h; dy++)
+                    if (mask.filled[(x + dx) * mask.h + y + dy]) return true;
+            return false;
         }
 
         /** Rebuilds the shape when the dot count changes; false if there's nothing to draw. */
         boolean update(int dots)
         {
-            dots = Math.min(dots, order.length / 2);
+            dots = Math.min(dots, total());
             if (dots <= 0) return false;
             if (dots == count) return true;
 
             boolean[] filled = new boolean[mask.w * mask.h];
             for (int i = 0; i < dots; i++)
-                for (int dx = 0; dx < DOT; dx++)
-                    for (int dy = 0; dy < DOT; dy++)
-                        filled[(order[i * 2] + dx) * mask.h + order[i * 2 + 1] + dy] = true;
+                for (int dx = 0; dx < DOT && order[i * 2] + dx < mask.w; dx++)
+                    for (int dy = 0; dy < DOT && order[i * 2 + 1] + dy < mask.h; dy++)
+                    {
+                        int c = (order[i * 2] + dx) * mask.h + order[i * 2 + 1] + dy;
+                        filled[c] = mask.filled[c];
+                    }
             shape = new Shape(filled, mask.w, mask.h);
             count = dots;
             return true;
         }
     }
 
-    private static final Map<BlockPos, Regen> REGEN = new HashMap<>();
+    private static final Map<TimelessPortalEntity, Regen> REGEN = new WeakHashMap<>();
     private static final Map<ResourceLocation, Mask> MASKS = new HashMap<>();
     /** Start of the layer animation clock; relative so the float seconds stay precise. */
     private static final long START_MILLIS = Util.getMillis();
@@ -553,39 +570,51 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     }
 
     /**
-     * Draws the portal a closed portal block is regenerating: a few dots of the portal's shape, more as progress (0..1)
-     * goes up. The pose stack is at the block's corner (block entity renderer); yaw is the block's facing.
+     * Shape of a regenerating portal: dots grow from {@link #MIN_DOTS} to the full shape with the block's regen
+     * progress. Right after closing it first dissolves from the full shape down to that count instead. Once the block
+     * is removed it dissolves from whatever it showed last down to nothing.
      */
-    public static void renderRegenerating(BlockPos pos, float yaw, float progress, float partialTick, PoseStack ps, MultiBufferSource buffers)
+    private Shape regenShape(TimelessPortalEntity entity, float partialTick)
     {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
-
         ResourceLocation rl = null;
         List<ResourceLocation> list = ECDataEntries.PORTAL_SHAPES.get();
         if (list != null && !list.isEmpty())
-            rl = list.get(Math.floorMod(pos.hashCode(), list.size()));
+            rl = list.get(Math.floorMod(entity.getUUID().hashCode(), list.size()));
 
-        Regen regen = REGEN.get(pos);
+        Regen regen = REGEN.get(entity);
         if (regen == null || !Objects.equals(regen.rl, rl))
         {
-            Mask mask = rl == null ? null : MASKS.computeIfAbsent(rl, o -> Mask.read(mc.getResourceManager(), o));
-            regen = new Regen(rl, mask == null ? slabMask() : mask, pos.immutable());
-            REGEN.put(pos.immutable(), regen);
+            Mask mask = rl == null ? null : MASKS.computeIfAbsent(rl, o -> Mask.read(resources, o));
+            regen = new Regen(rl, mask == null ? slabMask() : mask, entity.getUUID().getLeastSignificantBits());
+            REGEN.put(entity, regen);
         }
 
-        int dots = MIN_DOTS + (int) (progress * Math.max(0, regen.order.length / 2 * MAX_DOT_FRACTION - MIN_DOTS));
-        if (!regen.update(dots)) return;
+        int total = regen.total();
 
-        //real time, so the layers scroll smoothly whatever the tps
-        float time = (Util.getMillis() - START_MILLIS) / 1000f;
+        //dying: last shown dots (or the full shape if it was open) down to nothing
+        if (entity.dyingTicks > 0)
+        {
+            if (regen.dyingFrom < 0)
+                regen.dyingFrom = entity.wasRegenerating && regen.count > 0 ? regen.count : total;
+            float t = Math.min(1, (entity.dyingTicks + partialTick) / TimelessPortalEntity.DISSOLVE_TICKS);
+            float left = Mth.lerp(easeOutCubic(t), regen.dyingFrom, 0);
+            return regen.update(Math.round(left)) ? regen.shape : null;
+        }
 
-        ps.pushPose();
-        ps.translate(0.5, TimelessPortalEntity.Y_OFFSET, 0.5);
-        draw(regen.shape, yaw,
-                pos.getX() + 0.5, pos.getY() + TimelessPortalEntity.Y_OFFSET, pos.getZ() + 0.5,
-                time, 1, partialTick, ps, buffers);
-        ps.popPose();
+        float progress = 0;
+        if (entity.level().getBlockEntity(entity.getPortalPos()) instanceof PortalBlockEntity pbe)
+            progress = pbe.getRegenProgress(partialTick);
+
+        float dots = MIN_DOTS + progress * Math.max(0, total - MIN_DOTS);
+
+        //dissolve: full shape down to the regen dots
+        if (entity.dissolveTicks > 0)
+        {
+            float t = 1 - Math.max(0, entity.dissolveTicks - partialTick) / TimelessPortalEntity.DISSOLVE_TICKS;
+            dots = Mth.lerp(easeOutCubic(t), total, dots);
+        }
+
+        return regen.update(Math.round(dots)) ? regen.shape : null;
     }
 
     // ---------------------------------------------------------------- draw

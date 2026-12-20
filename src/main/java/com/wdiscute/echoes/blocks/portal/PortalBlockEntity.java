@@ -10,6 +10,7 @@ import com.wdiscute.utils.TickableBlockEntity;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -56,8 +57,6 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
         if (state.getValue(PortalBlock.STATE).equals(PortalBlock.State.CLOSED))
             tickRegen(sl, pos, state);
 
-        if (!state.getValue(PortalBlock.STATE).equals(PortalBlock.State.OPEN)) return;
-
         if (!sl.areEntitiesLoaded(ChunkPos.asLong(pos))) return;
 
         if (TimelessPortalEntity.getAt(sl, pos) == null)
@@ -66,13 +65,9 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
 
     private void tickRegen(ServerLevel sl, BlockPos pos, BlockState state)
     {
-        //start the timer
         if (!regenerating)
         {
-            regenerating = true;
-            regenTime = ECConfig.PORTAL_REGEN_TIME.get() * 20;
-            openTime = sl.getGameTime() + regenTime;
-            sync(sl);
+            startRegen(sl);
             return;
         }
 
@@ -85,6 +80,15 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
         sync(sl);
     }
 
+    //starts the timer to reopen
+    public void startRegen(ServerLevel sl)
+    {
+        regenerating = true;
+        regenTime = ECConfig.PORTAL_REGEN_TIME.get() * 20;
+        openTime = sl.getGameTime() + regenTime;
+        sync(sl);
+    }
+
     //takes a percent of the time left, then flat seconds
     public void feed(ServerLevel sl, Utils.Duo<Float, Integer> feeding)
     {
@@ -94,8 +98,17 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
         openTime = sl.getGameTime() + Math.max(0, remaining);
         sync(sl);
 
-        Vec3 center = worldPosition.above(2).getCenter();
-        sl.sendParticles(ParticleTypes.SCULK_SOUL, center.x, center.y, center.z, 12, 1, 0.8, 0.2, 0.02);
+        //spread across the portal width
+        double spreadX = 1.6;
+        double spreadZ = 0.2;
+        if (getBlockState().getValue(PortalBlock.FACING).getAxis() == Direction.Axis.X)
+        {
+            spreadX = 0.2;
+            spreadZ = 1.6;
+        }
+
+        Vec3 center = worldPosition.getCenter().add(0, 2.3, 0);
+        sl.sendParticles(ParticleTypes.SCULK_SOUL, center.x, center.y, center.z, 30, spreadX, 0.8, spreadZ, 0.02);
         sl.playSound(null, worldPosition, ECSounds.PORTAL_FEED.get(), SoundSource.BLOCKS, 1.5f, 1f);
     }
 
