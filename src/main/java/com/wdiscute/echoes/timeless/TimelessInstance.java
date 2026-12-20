@@ -425,9 +425,6 @@ public class TimelessInstance
         //remove has_lantern just in case
         player.removeData(ECDataAttachments.HAS_LANTERN);
 
-        //reset the floating kick counter
-        resetFloating(player);
-
         //make transition
         TeleportTransition trans = new TeleportTransition(sl,
                 new Vec3(spawnPoint.getX(), spawnPoint.getY(), spawnPoint.getZ()),

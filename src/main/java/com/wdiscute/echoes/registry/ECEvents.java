@@ -124,6 +124,10 @@ public class ECEvents
 
                 if (ECConfig.INVENTORY_SWAP.get())
                     sp.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(sp);
+
+                //lands safely at spawn
+                sp.fallDistance = 0;
+                sp.setDeltaMovement(Vec3.ZERO);
                 trans.teleport(sp);
             }
             else
@@ -159,6 +163,9 @@ public class ECEvents
         //reality crumbled, the death goes through
         if (sp.getData(ECDataAttachments.CRUMBLING) > 0)
             RealityCrumble.tick(sp);
+        //falling below the floor kills right away
+        else if (sp.getY() < sp.level().getMinBuildHeight() && !sp.isSpectator() && !sp.isCreative())
+            sp.hurt(sp.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
 
         //souls api logic
         SoulsAPI.tickPendingSouls(sp);
