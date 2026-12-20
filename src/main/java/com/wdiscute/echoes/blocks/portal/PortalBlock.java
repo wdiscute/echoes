@@ -3,8 +3,11 @@ package com.wdiscute.echoes.blocks.portal;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
+import com.wdiscute.echoes.registry.ECDataMaps;
 import com.wdiscute.utils.TickableBlockEntity;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -14,7 +17,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -40,7 +42,7 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     public PortalBlock(Properties properties)
     {
-        super(properties.requiresCorrectToolForDrops().strength(1.5F, 6.0F));
+        super(properties.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.SCULK_CATALYST));
     }
 
     public enum State implements StringRepresentable
@@ -91,13 +93,24 @@ public class PortalBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     protected ItemInteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
-        //echo shard halves the time left to reopen
-        if (itemStack.is(Items.ECHO_SHARD.asItem()) && level.getBlockEntity(pos) instanceof PortalBlockEntity pbe && pbe.regenerating)
+        if (level.getBlockEntity(pos) instanceof PortalBlockEntity pbe && pbe.regenerating && !itemStack.isEmpty())
         {
+            Utils.Duo<Float, Integer> feeding = itemStack.getItemHolder().getData(ECDataMaps.PORTAL_FEEDING);
+
+            //refuses items it can't be fed
+            if (feeding == null)
+            {
+                if (!level.isClientSide())
+                    player.displayClientMessage(Component.translatable("echoes.portal.cant_feed"), true);
+
+                return ItemInteractionResult.CONSUME;
+            }
+
+            //feeding the portal shortens the time left to reopen
             itemStack.consume(1, player);
 
             if (level instanceof ServerLevel sl)
-                pbe.feed(sl);
+                pbe.feed(sl, feeding);
 
             return ItemInteractionResult.SUCCESS;
         }

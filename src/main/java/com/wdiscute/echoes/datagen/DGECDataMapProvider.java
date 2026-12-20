@@ -3,8 +3,10 @@ package com.wdiscute.echoes.datagen;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDataMaps;
+import com.wdiscute.echoes.registry.ECItems;
 import com.wdiscute.echoes.registry.ECMobEffects;
 import com.wdiscute.echoes.registry.ECPerks;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -35,6 +37,10 @@ public class DGECDataMapProvider extends DataMapProvider
 
                 .add(ECMobEffects.HARVEST, stages(ECPerks.EXTRA_PERCENTAGE_SOULS, Perk.VALUE, 0.1f, 0.25f, 0.5f, 0.75f, 1f), false)
                 .add(ECMobEffects.FAMINE, stages(ECPerks.EXTRA_PERCENTAGE_SOULS, Perk.VALUE, -0.1f, -0.25f, -0.5f, -0.75f, -1f), false);
+
+        //percent of the time left and flat seconds a closed portal loses when fed
+        builder(ECDataMaps.PORTAL_FEEDING)
+                .add(ECItems.SCULK_SPAWN, new Utils.Duo<>(0f, 60), false);
     }
 
     //one stage per value, effect level I uses the first

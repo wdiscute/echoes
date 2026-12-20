@@ -121,6 +121,7 @@ public class Echoes
         ECTriggers.register(modEventBus);
         ECStats.register(modEventBus);
         ECDataMaps.register(modEventBus);
+        ECSounds.register(modEventBus);
         ECMobEffects.register(modEventBus);
 
         TimelessProcessor.addDefaultProcessors();

@@ -434,6 +434,7 @@
   "emi.category.echoes.chest_loot" : "Timeless Chest Loot",
   "emi.category.echoes.forging" : "Forging",
   "emi.category.echoes.tempering" : "Tempering",
+  "emi.category.echoes.portal_feeding" : "Feeding the Portal",
 
   "echoes.jei.weight" : "Weight: %s",
   "echoes.jei.timeless_chance" : "Timeless: %s%%",
@@ -441,6 +442,11 @@
   "echoes.jei.restrictions" : "Restrictions:",
   "echoes.jei.portal_info.1" : "Enter the Timeless and fight your way down while collecting loot.",
   "echoes.jei.portal_info.2" : "The deeper you go, the better the rewards.",
+  "echoes.jei.feeding_percent" : "Reopens %s%% sooner",
+  "echoes.jei.feeding_seconds" : "Reopens %ss sooner",
+  "echoes.jei.sculk_spawn_info" : "Can drop when mining sculk.",
+  "subtitles.echoes.portal_feed" : "Portal feeds",
+  "echoes.portal.cant_feed" : "It does not wish to feed on that item.",
 
 
 

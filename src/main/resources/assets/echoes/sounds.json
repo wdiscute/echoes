@@ -1,0 +1,15 @@
+{
+  "portal_feed": {
+    "subtitle": "subtitles.echoes.portal_feed",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_catalyst.bloom",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:block.sculk.charge",
+        "type": "event"
+      }
+    ]
+  }
+}

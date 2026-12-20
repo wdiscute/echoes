@@ -1,0 +1,8 @@
+{
+  "values": {
+    "echoes:sculk_spawn": {
+      "percent": 0.0,
+      "seconds": 60
+    }
+  }
+}

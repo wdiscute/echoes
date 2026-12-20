@@ -4,8 +4,10 @@ import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.ECBlockEntities;
+import com.wdiscute.echoes.registry.ECSounds;
 import com.wdiscute.echoes.registry.ECTriggers;
 import com.wdiscute.utils.TickableBlockEntity;
+import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -83,16 +85,18 @@ public class PortalBlockEntity extends BlockEntity implements TickableBlockEntit
         sync(sl);
     }
 
-    //halves the time left to reopen
-    public void feed(ServerLevel sl)
+    //takes a percent of the time left, then flat seconds
+    public void feed(ServerLevel sl, Utils.Duo<Float, Integer> feeding)
     {
         long remaining = Math.max(0, openTime - sl.getGameTime());
-        openTime = sl.getGameTime() + remaining / 2;
+        remaining -= (long) (remaining * feeding.first() / 100);
+        remaining -= feeding.second() * 20L;
+        openTime = sl.getGameTime() + Math.max(0, remaining);
         sync(sl);
 
         Vec3 center = worldPosition.above(2).getCenter();
         sl.sendParticles(ParticleTypes.SCULK_SOUL, center.x, center.y, center.z, 12, 1, 0.8, 0.2, 0.02);
-        sl.playSound(null, worldPosition, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 1.5f, 1f);
+        sl.playSound(null, worldPosition, ECSounds.PORTAL_FEED.get(), SoundSource.BLOCKS, 1.5f, 1f);
     }
 
     //0 to 1, how close the portal is to reopening

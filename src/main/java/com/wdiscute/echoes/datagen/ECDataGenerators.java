@@ -63,6 +63,9 @@ public class ECDataGenerators
         //entity tags
         gen.addProvider(event.includeServer(), new DGECEntityTypeTagsProvider(output, lookupProvider, existingFileHelper));
 
+        //global loot modifiers
+        gen.addProvider(event.includeServer(), new DGECGlobalLootModifierProvider(output, lookupProvider));
+
         //advancements
         gen.addProvider(event.includeServer(), new AdvancementProvider(output, lookupProvider, existingFileHelper, List.of(new DGECAdvancementProvider())));
 
@@ -70,7 +73,8 @@ public class ECDataGenerators
         gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(DGECBlockLootTableProvider::new, LootContextParamSets.BLOCK),
-                        new LootTableProvider.SubProviderEntry(DGECEntityLootTableProvider::new, LootContextParamSets.ENTITY)
+                        new LootTableProvider.SubProviderEntry(DGECEntityLootTableProvider::new, LootContextParamSets.ENTITY),
+                        new LootTableProvider.SubProviderEntry(DGECExtraLootTableProvider::new, LootContextParamSets.BLOCK)
                 ),
                 lookupProvider));
     }

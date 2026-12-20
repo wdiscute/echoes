@@ -3,6 +3,7 @@ package com.wdiscute.echoes.compat.jei;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.compat.BlacksmithDisplay;
 import com.wdiscute.echoes.compat.BlacksmithLayout;
+import com.wdiscute.echoes.compat.PortalFeedingDisplay;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECDataEntries;
 import com.wdiscute.echoes.registry.ECItems;
@@ -15,11 +16,13 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -40,16 +43,24 @@ public class ECJeiPlugin implements IModPlugin
     public static final RecipeType<BlacksmithDisplay> TEMPERING =
             RecipeType.create(Echoes.MOD_ID, "tempering", BlacksmithDisplay.class);
 
+    public static final RecipeType<PortalFeedingDisplay> PORTAL_FEEDING =
+            RecipeType.create(Echoes.MOD_ID, "portal_feeding", PortalFeedingDisplay.class);
+
     private static IJeiRuntime runtime;
 
     private static List<TimelessLootEntry> shownTimelessLootSource;
     private static List<TimelessLootEntry> shownChestLootSource;
     private static List<TimelessLootDisplay> shownTimelessLoot = new ArrayList<>();
     private static List<TimelessLootDisplay> shownChestLoot = new ArrayList<>();
+    private static List<PortalFeedingDisplay> shownFeeding = new ArrayList<>();
+
+    //portal feeding values synced from the server after jei loaded
+    private static volatile boolean feedingSynced;
 
     public ECJeiPlugin()
     {
         NeoForge.EVENT_BUS.addListener(ECJeiPlugin::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ECJeiPlugin::onDataMapsUpdated);
     }
 
     @Override
@@ -73,7 +84,9 @@ public class ECJeiPlugin implements IModPlugin
                         BlacksmithLayout.of(false, BlacksmithDisplay.getForging())),
                 new BlacksmithCategory(TEMPERING, Component.translatable("emi.category.echoes.tempering"),
                         guiHelper.createDrawableItemLike(ECBlocks.GLEEMSLATE_ANVIL.get()),
-                        BlacksmithLayout.of(true, BlacksmithDisplay.getTempering()))
+                        BlacksmithLayout.of(true, BlacksmithDisplay.getTempering())),
+                new PortalFeedingCategory(PORTAL_FEEDING, Component.translatable("emi.category.echoes.portal_feeding"),
+                        guiHelper.createDrawableItemLike(ECBlocks.PORTAL))
         );
     }
 
@@ -92,6 +105,12 @@ public class ECJeiPlugin implements IModPlugin
         registration.addRecipes(FORGING, BlacksmithDisplay.getForging());
         registration.addRecipes(TEMPERING, BlacksmithDisplay.getTempering());
 
+        shownFeeding = PortalFeedingDisplay.getAll();
+        registration.addRecipes(PORTAL_FEEDING, shownFeeding);
+
+        registration.addIngredientInfo(ECItems.SCULK_SPAWN.get(),
+                Component.translatable("echoes.jei.sculk_spawn_info"));
+
         registration.addIngredientInfo(ECBlocks.PORTAL.get(),
                 Component.translatable("echoes.jei.portal_info.1"),
                 Component.translatable("echoes.jei.portal_info.2"));
@@ -101,7 +120,7 @@ public class ECJeiPlugin implements IModPlugin
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration)
     {
         //checking uses of the portal shows every loot entry
-        registration.addRecipeCatalyst(ECBlocks.PORTAL.get(), TIMELESS_LOOT, CHEST_LOOT);
+        registration.addRecipeCatalyst(ECBlocks.PORTAL.get(), TIMELESS_LOOT, CHEST_LOOT, PORTAL_FEEDING);
         registration.addRecipeCatalyst(ECBlocks.GLEEMSLATE_ANVIL.get(), FORGING, TEMPERING);
     }
 
@@ -136,10 +155,21 @@ public class ECJeiPlugin implements IModPlugin
             shownChestLootSource = chestLoot;
             shownChestLoot = replaceRecipes(recipeManager, CHEST_LOOT, shownChestLoot, toDisplays(chestLoot, true));
         }
+
+        if (feedingSynced)
+        {
+            feedingSynced = false;
+            shownFeeding = replaceRecipes(recipeManager, PORTAL_FEEDING, shownFeeding, PortalFeedingDisplay.getAll());
+        }
     }
 
-    private static List<TimelessLootDisplay> replaceRecipes(IRecipeManager recipeManager, RecipeType<TimelessLootDisplay> type,
-                                                            List<TimelessLootDisplay> old, List<TimelessLootDisplay> fresh)
+    private static void onDataMapsUpdated(DataMapsUpdatedEvent event)
+    {
+        if (event.getCause() == DataMapsUpdatedEvent.UpdateCause.CLIENT_SYNC)
+            event.ifRegistry(Registries.ITEM, o -> feedingSynced = true);
+    }
+
+    private static <T> List<T> replaceRecipes(IRecipeManager recipeManager, RecipeType<T> type, List<T> old, List<T> fresh)
     {
         if (!old.isEmpty())
             recipeManager.hideRecipes(type, old);
