@@ -20,7 +20,7 @@ public interface ECItems
     DeferredRegister.Items ITEMS = DeferredRegister.createItems(Echoes.MOD_ID);
 
     DeferredItem<Item> SOUL_HEART_CONTAINER = ITEMS.registerItem("soul_heart_container", SoulHeartContainer::new);
-    DeferredItem<Item> SOUL = ITEMS.registerItem("soul", BasicItem::new);
+    DeferredItem<Item> SOUL = ITEMS.registerItem("soul", SoulItem::new);
     DeferredItem<Item> BLUEPRINT = ITEMS.registerItem("blueprint", BlueprintItem::new);
     DeferredItem<Item> FLOATER = ITEMS.registerItem("floater", (p) -> new FloaterBlockItem(ECBlocks.FLOATER.get(), p));
     DeferredItem<Item> BUILDING_STICK = ITEMS.registerItem("building_stick", BuildingStickItem::new);

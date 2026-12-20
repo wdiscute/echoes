@@ -430,9 +430,6 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
     @Override
     public void render(TimelessPortalEntity entity, float entityYaw, float partialTick, PoseStack ps, MultiBufferSource buffers, int packedLight)
     {
-        //hidden while dropping loot
-        if (entity.isLooting()) return;
-
         selectShape(entity);
 
         float ticks = entity.tickCount + partialTick;
@@ -440,6 +437,12 @@ public class TimelessPortalRenderer extends EntityRenderer<TimelessPortalEntity>
 
         //open animation: grows from nothing at GROW_PIVOT to full size
         float open = easeOutCubic(Math.min(1, (entity.openTicks + partialTick) / OPEN_TICKS));
+        //close animation: shrinks back into GROW_PIVOT before the portal is discarded
+        if (entity.isClosing())
+        {
+            float t = Math.min(1, (entity.closeTicks + partialTick) / TimelessPortalEntity.CLOSE_TICKS);
+            open *= 1 - t * t * t;
+        }
         if (open < 0.01f) return;
         scale[0] = open;
         scale[1] = open;

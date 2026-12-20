@@ -52,8 +52,13 @@ public class TimelessPortalEntity extends Entity
     //portal entities float this high above the block they stand on
     public static final double Y_OFFSET = 1.1d;
 
-    //while looting the portal is hidden, can't be used, and drops the loot it was given
+    //while looting the portal can't be used and drops the loot it was given
     public static final EntityDataAccessor<Boolean> LOOTING = SynchedEntityData.defineId(TimelessPortalEntity.class, EntityDataSerializers.BOOLEAN);
+
+    //while closing the portal shrinks, then closes the portal block under and discards
+    public static final EntityDataAccessor<Boolean> CLOSING = SynchedEntityData.defineId(TimelessPortalEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public static final int CLOSE_TICKS = 20;
 
     //client side, open portal positions used for post-processing
     public static Set<BlockPos> portals = new HashSet<>();
@@ -77,6 +82,9 @@ public class TimelessPortalEntity extends Entity
 
     //client side, ticks since the portal last opened
     public int openTicks = 0;
+
+    //ticks since the portal started closing
+    public int closeTicks = 0;
 
     public TimelessPortalEntity(EntityType<?> type, Level level)
     {
@@ -147,6 +155,11 @@ public class TimelessPortalEntity extends Entity
         return entityData.get(LOOTING);
     }
 
+    public boolean isClosing()
+    {
+        return entityData.get(CLOSING);
+    }
+
     public void setLooting(List<MaybeStack> loot)
     {
         //add to loot (add instead of setting so hub loot doesn't replace the current loot when closing instances
@@ -211,6 +224,12 @@ public class TimelessPortalEntity extends Entity
         if (pending != null)
             setLooting(pending);
 
+        if (isClosing())
+        {
+            tickClosing(sl);
+            return;
+        }
+
         if (isLooting())
         {
             tickLooting(sl);
@@ -234,13 +253,9 @@ public class TimelessPortalEntity extends Entity
             entityData.set(LOOTING, false);
             sl.playSound(null, bp, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
 
-            //close the portal block under once its run is over
+            //start closing once its run is over
             if (sl.getBlockEntity(bp) instanceof PortalBlockEntity && TimelessManager.getOrNull(sl.getServer(), instanceUUID) == null)
-            {
-                sl.setBlockAndUpdate(bp, sl.getBlockState(bp).setValue(PortalBlock.STATE, PortalBlock.State.CLOSED));
-                TimelessManager.remove(sl.getServer(), instanceUUID);
-                discard();
-            }
+                entityData.set(CLOSING, true);
             return;
         }
 
@@ -265,6 +280,18 @@ public class TimelessPortalEntity extends Entity
             lootCooldown = Math.max(1, (int) Math.round(10.0 / Math.sqrt(loot.size())));
             loot.removeFirst();
         }
+    }
+
+    private void tickClosing(ServerLevel sl)
+    {
+        closeTicks++;
+        if (closeTicks < CLOSE_TICKS) return;
+
+        //close the portal block under
+        BlockPos bp = getPortalPos();
+        sl.setBlockAndUpdate(bp, sl.getBlockState(bp).setValue(PortalBlock.STATE, PortalBlock.State.CLOSED));
+        TimelessManager.remove(sl.getServer(), instanceUUID);
+        discard();
     }
 
     //teleports a player that entered this portal
@@ -376,11 +403,10 @@ public class TimelessPortalEntity extends Entity
         else
             portals.add(pos);
 
-        //open animation restarts once looting ends
-        if (isLooting())
-            openTicks = 0;
-        else
-            openTicks++;
+        openTicks++;
+
+        if (isClosing())
+            closeTicks++;
 
         //sculk particles close
         if (random.nextFloat() > 0.8f)
@@ -445,6 +471,7 @@ public class TimelessPortalEntity extends Entity
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         builder.define(LOOTING, false);
+        builder.define(CLOSING, false);
     }
 
     @Override

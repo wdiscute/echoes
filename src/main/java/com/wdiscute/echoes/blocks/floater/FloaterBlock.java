@@ -14,6 +14,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.EntityBlock;
@@ -34,6 +35,16 @@ public class FloaterBlock extends Block implements EntityBlock
     protected RenderShape getRenderShape(BlockState state)
     {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    {
+        //only targetable in creative
+        if (context instanceof EntityCollisionContext ecc && ecc.getEntity() instanceof Player player && !player.isCreative())
+            return Shapes.empty();
+
+        return Shapes.block();
     }
 
     @Override
