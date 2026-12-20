@@ -124,6 +124,13 @@ public class ECDGBlockModelProvider extends BlockStateProvider
                 modLoc("block/sculk_pillar_top")
         );
 
+        slabBlock(
+                ECBlocks.SCULK_SLAB.get(),
+                models().slab("sculk_slab", modLoc("block/sculk_slab_side"), modLoc("block/sculk_pillar_top"), mcLoc("block/sculk")),
+                models().slabTop("sculk_slab_top", modLoc("block/sculk_slab_side"), mcLoc("block/sculk"), modLoc("block/sculk_pillar_top")),
+                models().cubeColumn("sculk_slab_full", modLoc("block/sculk_slab_side"), modLoc("block/sculk_pillar_top"))
+        );
+
         horizontalBlock(
                 ECBlocks.TIMELESS_MARKER.get(),
                 modLoc("block/timeless_marker_side"),

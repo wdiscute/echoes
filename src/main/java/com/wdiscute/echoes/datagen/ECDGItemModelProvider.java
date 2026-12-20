@@ -87,6 +87,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
 
         simpleBlockItem(ECBlocks.SCULK_PILLAR.get());
+        simpleBlockItem(ECBlocks.SCULK_SLAB.get());
         simpleBlockItem(ECBlocks.TIMELESS_MARKER.get());
 
         //sculked deepslate
