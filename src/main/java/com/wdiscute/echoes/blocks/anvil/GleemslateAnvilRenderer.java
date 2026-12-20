@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.blocks.forge;
+package com.wdiscute.echoes.blocks.anvil;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -10,22 +10,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class PrismaForgeRenderer implements BlockEntityRenderer<PrismaForgeBlockEntity>
+public class GleemslateAnvilRenderer implements BlockEntityRenderer<GleemslateAnvilBlockEntity>
 {
     private final ItemRenderer itemRenderer;
 
-    public PrismaForgeRenderer(BlockEntityRendererProvider.Context context)
+    public GleemslateAnvilRenderer(BlockEntityRendererProvider.Context context)
     {
         itemRenderer = context.getItemRenderer();
     }
 
     @Override
-    public void render(PrismaForgeBlockEntity forge, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
+    public void render(GleemslateAnvilBlockEntity forge, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
     {
         int count = forge.onAnvil.size();
         if (count == 0 && forge.revealed.isEmpty()) return;
 
-        Direction facing = forge.getBlockState().getValue(PrismaForgeBlock.FACING);
+        Direction facing = forge.getBlockState().getValue(GleemslateAnvilBlock.FACING);
 
         poseStack.pushPose();
         poseStack.translate(0.5, 1.01, 0.5);

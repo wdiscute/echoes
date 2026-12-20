@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "echoes:block/gleemslate_anvil",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "echoes:block/gleemslate_anvil",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "echoes:block/gleemslate_anvil",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "echoes:block/gleemslate_anvil"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.blocks.forge;
+package com.wdiscute.echoes.blocks.anvil;
 
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
@@ -30,7 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class PrismaForgeMenu extends AbstractContainerMenu
+public class GleemslateAnvilMenu extends AbstractContainerMenu
 {
     public final BlockPos pos;
     public final Player player;
@@ -44,14 +44,14 @@ public class PrismaForgeMenu extends AbstractContainerMenu
     //inventory slot of the weapon picked on the temper tab
     public @Nullable Integer weaponSlot = null;
 
-    public PrismaForgeMenu(int containerId, Inventory inv, RegistryFriendlyByteBuf buf)
+    public GleemslateAnvilMenu(int containerId, Inventory inv, RegistryFriendlyByteBuf buf)
     {
         this(containerId, inv, buf.readBlockPos());
     }
 
-    public PrismaForgeMenu(int containerId, Inventory inv, BlockPos pos)
+    public GleemslateAnvilMenu(int containerId, Inventory inv, BlockPos pos)
     {
-        super(ECMenus.PRISMA_FORGE.get(), containerId);
+        super(ECMenus.GLEEMSLATE_ANVIL.get(), containerId);
         this.pos = pos;
         this.player = inv.player;
 
@@ -125,7 +125,7 @@ public class PrismaForgeMenu extends AbstractContainerMenu
         }
 
         if (!(player instanceof ServerPlayer sp)) return false;
-        PrismaForgeBlockEntity forge = getForge();
+        GleemslateAnvilBlockEntity forge = getForge();
         if (forge == null) return false;
 
         //forge button
@@ -147,7 +147,7 @@ public class PrismaForgeMenu extends AbstractContainerMenu
         return true;
     }
 
-    private void forge(ServerPlayer player, PrismaForgeBlockEntity forge)
+    private void forge(ServerPlayer player, GleemslateAnvilBlockEntity forge)
     {
         BlacksmithEntry entry = getSelectedEntry();
         if (entry == null) return;
@@ -178,7 +178,7 @@ public class PrismaForgeMenu extends AbstractContainerMenu
         if (info == null) return;
         if (next == null) return;
         if (weaponSlot == null) return;
-        PrismaForgeBlockEntity forge = getForge();
+        GleemslateAnvilBlockEntity forge = getForge();
         if (forge == null) return;
         if (forge.forgeTicks > 0) return;
 
@@ -230,14 +230,14 @@ public class PrismaForgeMenu extends AbstractContainerMenu
     @Override
     public boolean stillValid(Player player)
     {
-        return player.level().getBlockEntity(pos) instanceof PrismaForgeBlockEntity && player.distanceToSqr(pos.getCenter()) <= 64;
+        return player.level().getBlockEntity(pos) instanceof GleemslateAnvilBlockEntity && player.distanceToSqr(pos.getCenter()) <= 64;
     }
 
     //null on the client
-    private @Nullable PrismaForgeBlockEntity getForge()
+    private @Nullable GleemslateAnvilBlockEntity getForge()
     {
         if (player.level().isClientSide) return null;
-        return player.level().getBlockEntity(pos) instanceof PrismaForgeBlockEntity forge ? forge : null;
+        return player.level().getBlockEntity(pos) instanceof GleemslateAnvilBlockEntity forge ? forge : null;
     }
 
     private class ServerData implements ContainerData
@@ -245,7 +245,7 @@ public class PrismaForgeMenu extends AbstractContainerMenu
         @Override
         public int get(int index)
         {
-            PrismaForgeBlockEntity forge = getForge();
+            GleemslateAnvilBlockEntity forge = getForge();
             return forge != null && forge.forgeTicks > 0 ? 1 : 0;
         }
 

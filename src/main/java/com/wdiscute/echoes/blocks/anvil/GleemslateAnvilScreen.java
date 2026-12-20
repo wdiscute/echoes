@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.blocks.forge;
+package com.wdiscute.echoes.blocks.anvil;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
+public class GleemslateAnvilScreen extends AbstractContainerScreen<GleemslateAnvilMenu>
 {
     private static final int LIST_ROWS = 6;
     private static final int ROW_HEIGHT = 26;
@@ -73,7 +73,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
     //shown temper bar fill
     private float shownFill = 0;
 
-    public PrismaForgeScreen(PrismaForgeMenu menu, Inventory inv, Component title)
+    public GleemslateAnvilScreen(GleemslateAnvilMenu menu, Inventory inv, Component title)
     {
         super(menu, inv, title);
         imageWidth = 300;
@@ -86,9 +86,9 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
         super.init();
 
         //opens on the last tab used
-        if (menu.temperTab != PrismaForgeBlockEntity.temperTab)
+        if (menu.temperTab != GleemslateAnvilBlockEntity.temperTab)
         {
-            menu.temperTab = PrismaForgeBlockEntity.temperTab;
+            menu.temperTab = GleemslateAnvilBlockEntity.temperTab;
             click(menu.temperTab ? 1 : 0);
         }
 
@@ -155,16 +155,16 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
 
         //unselected tab, tucked behind the panel
         if (menu.temperTab)
-            drawTab(g, x + 4, Component.translatable("gui.echoes.prisma_forge.forge"), false);
+            drawTab(g, x + 4, Component.translatable("gui.echoes.gleemslate_anvil.forge"), false);
         else
-            drawTab(g, x + 66, Component.translatable("gui.echoes.prisma_forge.temper"), false);
+            drawTab(g, x + 66, Component.translatable("gui.echoes.gleemslate_anvil.temper"), false);
 
         //glass background, lighter towards the top
         g.fillGradient(x, y, x + imageWidth, y + imageHeight, 0xE6F4F7FF, 0xE6DCE6FA);
         g.fillGradient(x, y, x + imageWidth, y + 60, 0x66FFFFFF, 0x00FFFFFF);
 
         //selected tab, opening into the panel
-        drawTab(g, tabX, Component.translatable(menu.temperTab ? "gui.echoes.prisma_forge.temper" : "gui.echoes.prisma_forge.forge"), true);
+        drawTab(g, tabX, Component.translatable(menu.temperTab ? "gui.echoes.gleemslate_anvil.temper" : "gui.echoes.gleemslate_anvil.forge"), true);
 
         //white inner edge, open under the selected tab
         g.fill(x, y, tabX, y + 1, 0xFFFFFFFF);
@@ -235,13 +235,13 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
                 else
                 {
                     drawListText(g, stack.getHoverName(), x + 30, rowY + 8, 0xFF2B3550);
-                    drawListText(g, Component.translatable("gui.echoes.prisma_forge.missing"), x + 30, rowY + 16, 0xFF7A86A8);
+                    drawListText(g, Component.translatable("gui.echoes.gleemslate_anvil.missing"), x + 30, rowY + 16, 0xFF7A86A8);
                 }
             }
             else
             {
                 renderTinted(g, stack, x + 10, rowY + 4, 0);
-                drawListText(g, Component.translatable("gui.echoes.prisma_forge.locked_short"), x + 30, rowY + 8, 0xFFD0414B);
+                drawListText(g, Component.translatable("gui.echoes.gleemslate_anvil.locked_short"), x + 30, rowY + 8, 0xFFD0414B);
                 drawListText(g, Component.literal("???"), x + 30, rowY + 16, 0xFF7A86A8);
             }
         }
@@ -253,13 +253,13 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
 
         if (selected == null)
         {
-            drawCentered(g, Component.translatable("gui.echoes.prisma_forge.pick").getVisualOrderText(), centerX, y + 60, 0xFF7A86A8);
+            drawCentered(g, Component.translatable("gui.echoes.gleemslate_anvil.pick").getVisualOrderText(), centerX, y + 60, 0xFF7A86A8);
             return;
         }
 
         ItemStack output = BlacksmithEntry.makeStack(selected.getBase(), menu.selected);
 
-        //locked, outline in the frame and a hint
+        //locked, outline in the frame and how to unlock it
         if (!isUnlocked(menu.selected))
         {
             PoseStack pose = g.pose();
@@ -270,7 +270,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
             pose.popPose();
 
             drawCentered(g, Component.literal("???").getVisualOrderText(), centerX, y + 60, 0xFF2B3550);
-            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.echoes.prisma_forge.locked"), 160);
+            List<FormattedCharSequence> lines = font.split(selected.unlock().getDescription(), 160);
             for (int i = 0; i < lines.size(); i++)
                 drawCentered(g, lines.get(i), centerX, y + 74 + i * 10, 0xFF7A86A8);
             return;
@@ -301,7 +301,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
         boolean hasAll = drawCosts(g, menu.getForgeCost(), centerX, y + 106);
 
         //forge button, says when someone else is forging
-        Component label = menu.isForgeBusy() ? Component.translatable("gui.echoes.prisma_forge.busy") : Component.translatable("gui.echoes.prisma_forge.forge");
+        Component label = menu.isForgeBusy() ? Component.translatable("gui.echoes.gleemslate_anvil.busy") : Component.translatable("gui.echoes.gleemslate_anvil.forge");
         drawButton(g, centerX - 55, y + 172, 110, label, hasAll && !menu.isForgeBusy(), mouseX, mouseY);
     }
 
@@ -362,7 +362,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
         }
 
         if (rows.isEmpty())
-            drawCentered(g, Component.translatable("gui.echoes.prisma_forge.no_weapons").getVisualOrderText(), x + 61, y + 60, 0xFF7A86A8);
+            drawCentered(g, Component.translatable("gui.echoes.gleemslate_anvil.no_weapons").getVisualOrderText(), x + 61, y + 60, 0xFF7A86A8);
 
         drawScrollbar(g, rows.size());
 
@@ -374,8 +374,8 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
 
         if (info == null)
         {
-            drawCentered(g, Component.translatable("gui.echoes.prisma_forge.place_weapon").getVisualOrderText(), centerX, y + 60, 0xFF7A86A8);
-            drawButton(g, centerX - 55, y + 172, 110, Component.translatable("gui.echoes.prisma_forge.strike"), false, mouseX, mouseY);
+            drawCentered(g, Component.translatable("gui.echoes.gleemslate_anvil.place_weapon").getVisualOrderText(), centerX, y + 60, 0xFF7A86A8);
+            drawButton(g, centerX - 55, y + 172, 110, Component.translatable("gui.echoes.gleemslate_anvil.strike"), false, mouseX, mouseY);
             return;
         }
 
@@ -425,11 +425,11 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
 
         if (next == null)
         {
-            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.echoes.prisma_forge.max_rarity"), 160);
+            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.echoes.gleemslate_anvil.max_rarity"), 160);
             for (int i = 0; i < lines.size(); i++)
                 drawCentered(g, lines.get(i), centerX, y + 110 + i * 10, 0xFF7A86A8);
 
-            drawButton(g, centerX - 55, y + 172, 110, Component.translatable("gui.echoes.prisma_forge.strike"), false, mouseX, mouseY);
+            drawButton(g, centerX - 55, y + 172, 110, Component.translatable("gui.echoes.gleemslate_anvil.strike"), false, mouseX, mouseY);
             return;
         }
 
@@ -462,23 +462,23 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
             int alpha = (int) (255 * (1 - since / 900f));
             pose.pushPose();
             pose.translate(centerX + 28, y + 30 - since / 60f, 400);
-            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.echoes.prisma_forge.perfect_strike"), 50);
+            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.echoes.gleemslate_anvil.perfect_strike"), 50);
             for (int i = 0; i < lines.size(); i++)
                 g.drawString(font, lines.get(i), 0, i * 10, FastColor.ARGB32.color(Math.max(alpha, 5), 0xFFE8A317), false);
             pose.popPose();
         }
 
         //strike stats
-        drawStat(g, centerX - 40, y + 96, Component.translatable("gui.echoes.prisma_forge.per_strike"), "10-30%");
-        drawStat(g, centerX + 40, y + 96, Component.translatable("gui.echoes.prisma_forge.progress"), Math.round(target * 100) + "%");
+        drawStat(g, centerX - 40, y + 96, Component.translatable("gui.echoes.gleemslate_anvil.per_strike"), "10-30%");
+        drawStat(g, centerX + 40, y + 96, Component.translatable("gui.echoes.gleemslate_anvil.progress"), Math.round(target * 100) + "%");
 
         //cost of one strike, paid from the inventory
         boolean hasAll = drawCosts(g, menu.getTapCost(), centerX, y + 132);
 
         //strike button
-        Component label = Component.translatable("gui.echoes.prisma_forge.strike");
+        Component label = Component.translatable("gui.echoes.gleemslate_anvil.strike");
         if (menu.isForgeBusy())
-            label = Component.translatable("gui.echoes.prisma_forge.busy");
+            label = Component.translatable("gui.echoes.gleemslate_anvil.busy");
         drawButton(g, centerX - 55, y + 172, 110, label, hasAll && !menu.isForgeBusy(), mouseX, mouseY);
     }
 
@@ -794,7 +794,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
     {
         if (menu.temperTab == temper) return;
         menu.temperTab = temper;
-        PrismaForgeBlockEntity.temperTab = temper;
+        GleemslateAnvilBlockEntity.temperTab = temper;
         scroll = 0;
         playSound(SoundEvents.COPPER_BULB_TURN_ON, 1.4f);
         click(temper ? 1 : 0);
@@ -918,7 +918,7 @@ public class PrismaForgeScreen extends AbstractContainerScreen<PrismaForgeMenu>
     {
         public SearchBox(int x, int y)
         {
-            super(font, x, y, 104, 16, Component.translatable("gui.echoes.prisma_forge.search"));
+            super(font, x, y, 104, 16, Component.translatable("gui.echoes.gleemslate_anvil.search"));
             setBordered(false);
         }
 

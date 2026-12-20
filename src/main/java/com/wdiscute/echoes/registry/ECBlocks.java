@@ -9,7 +9,7 @@ import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlock;
 import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
-import com.wdiscute.echoes.blocks.forge.PrismaForgeBlock;
+import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlock;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlock;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.*;
@@ -29,7 +29,7 @@ public interface ECBlocks
     DeferredBlock<FloaterBlock> FLOATER = BLOCKS.registerBlock("floater", FloaterBlock::new);
     DeferredBlock<PortalBlock> PORTAL = register("portal", PortalBlock::new);
     DeferredBlock<TimelessMarkerBlock> TIMELESS_MARKER = register("timeless_marker", TimelessMarkerBlock::new);
-    DeferredBlock<PrismaForgeBlock> PRISMA_FORGE = register("upgrader", PrismaForgeBlock::new);
+    DeferredBlock<GleemslateAnvilBlock> GLEEMSLATE_ANVIL = register("gleemslate_anvil", GleemslateAnvilBlock::new);
     DeferredBlock<CasketBlock> CASKET = register("casket", CasketBlock::new);
     DeferredBlock<PrismaStorageBlock> PRISMA_STORAGE = register("prisma_storage", PrismaStorageBlock::new);
 

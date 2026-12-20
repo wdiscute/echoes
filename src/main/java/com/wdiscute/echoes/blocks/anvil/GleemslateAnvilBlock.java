@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.blocks.forge;
+package com.wdiscute.echoes.blocks.anvil;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.registry.ECBlockEntities;
@@ -30,9 +30,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
-public class PrismaForgeBlock extends HorizontalDirectionalBlock implements EntityBlock
+public class GleemslateAnvilBlock extends HorizontalDirectionalBlock implements EntityBlock
 {
-    public PrismaForgeBlock(Properties properties)
+    public GleemslateAnvilBlock(Properties properties)
     {
         super(properties
                 .lightLevel(bs -> 10)
@@ -63,9 +63,9 @@ public class PrismaForgeBlock extends HorizontalDirectionalBlock implements Enti
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
-        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof PrismaForgeBlockEntity)
-            sp.openMenu(new SimpleMenuProvider((id, inv, o) -> new PrismaForgeMenu(id, inv, pos),
-                    Component.translatable("block.echoes.upgrader")), pos);
+        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof GleemslateAnvilBlockEntity)
+            sp.openMenu(new SimpleMenuProvider((id, inv, o) -> new GleemslateAnvilMenu(id, inv, pos),
+                    Component.translatable("block.echoes.gleemslate_anvil")), pos);
 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -74,7 +74,7 @@ public class PrismaForgeBlock extends HorizontalDirectionalBlock implements Enti
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston)
     {
         //removes the trader
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof PrismaForgeBlockEntity forge)
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof GleemslateAnvilBlockEntity forge)
             forge.removeTrader(sl);
 
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -116,6 +116,6 @@ public class PrismaForgeBlock extends HorizontalDirectionalBlock implements Enti
     @Override
     public BlockEntity newBlockEntity(BlockPos worldPosition, BlockState blockState)
     {
-        return ECBlockEntities.PRISMA_FORGE.get().create(worldPosition, blockState);
+        return ECBlockEntities.GLEEMSLATE_ANVIL.get().create(worldPosition, blockState);
     }
 }

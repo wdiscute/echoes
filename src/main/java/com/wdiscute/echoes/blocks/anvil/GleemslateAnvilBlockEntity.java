@@ -1,4 +1,4 @@
-package com.wdiscute.echoes.blocks.forge;
+package com.wdiscute.echoes.blocks.anvil;
 
 import com.wdiscute.echoes.entity.npc.trader.SoulTraderEntity;
 import com.wdiscute.echoes.registry.*;
@@ -28,11 +28,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class PrismaForgeBlockEntity extends BlockEntity implements TickableBlockEntity
+public class GleemslateAnvilBlockEntity extends BlockEntity implements TickableBlockEntity
 {
-    public PrismaForgeBlockEntity(BlockPos worldPosition, BlockState blockState)
+    public GleemslateAnvilBlockEntity(BlockPos worldPosition, BlockState blockState)
     {
-        super(ECBlockEntities.PRISMA_FORGE.get(), worldPosition, blockState);
+        super(ECBlockEntities.GLEEMSLATE_ANVIL.get(), worldPosition, blockState);
     }
 
     //last tab opened, client only
@@ -187,7 +187,7 @@ public class PrismaForgeBlockEntity extends BlockEntity implements TickableBlock
         if (trader == null) return;
 
         //behind the anvil, facing its front
-        Direction facing = state.getValue(PrismaForgeBlock.FACING);
+        Direction facing = state.getValue(GleemslateAnvilBlock.FACING);
         BlockPos behind = pos.relative(facing.getOpposite());
         trader.moveTo(behind.getX() + 0.5, behind.getY(), behind.getZ() + 0.5, facing.toYRot(), 0);
         trader.setYBodyRot(facing.toYRot());
