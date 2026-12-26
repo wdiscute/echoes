@@ -3,7 +3,6 @@ package com.wdiscute.echoes.timeless;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.ECConfig;
-import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
@@ -183,7 +182,7 @@ public class TimelessInstance
         if (sl.getRandom().nextFloat() < extraDrop)
             lootCount++;
 
-        for (int i = 0; i < lootCount; i++)
+        for (int i = 0; i < (int) lootCount; i++)
         {
             TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(sl.getRandom(), this, killer, killedEntity, false);
 
@@ -292,7 +291,7 @@ public class TimelessInstance
 
     public List<ServerPlayer> getPlayers(ServerLevel sl)
     {
-        //get all non-spectator players within 1000 blocks from origin
+        //get all players within 1000 blocks from origin
         return sl.getPlayers(o -> origin.distManhattan(o.blockPosition()) < 1000);
     }
 
@@ -316,24 +315,8 @@ public class TimelessInstance
         //add regen
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 5));
 
-        //save overworld inventory and swap to timeless inventory
-        for (int i = 0; i < 100; i++)
-        {
-            ItemStack stack = player.getInventory().getItem(i);
-
-            //add stack to loot if timeless
-            if (stack.has(ECDataComponents.TIMELESS))
-            {
-                stack.remove(ECDataComponents.TIMELESS);
-                timelessLoot.add(new MaybeStack(stack));
-                player.getInventory().setItem(i, ItemStack.EMPTY);
-                continue;
-            }
-
-            //if item should be removed, set item to empty
-            if (stack.is(ECTags.REMOVED_ON_TIMELESS_EXIT))
-                player.getInventory().setItem(i, ItemStack.EMPTY);
-        }
+        //add timeless items to loot
+        timelessLoot.addAll(TimelessInventory.takeTimelessItems(player));
 
         //return to the portal the run started from, or world spawn without a hub
         HubTimelessType hubType = getHubType(sl.getServer());
@@ -356,7 +339,7 @@ public class TimelessInstance
         //set time to exit so it doesn't render on gui
         TimelessData.setTimeToExit(player, Long.MAX_VALUE);
 
-        //set currentStage to
+        //set currentStage and maxStage
         if (!type.isAnomaly())
         {
             TimelessData.setCurrentStage(player, type.getDepth());
@@ -378,7 +361,7 @@ public class TimelessInstance
             return;
         }
 
-        //teleport player to timeless
+        //teleport player next to the exit position
         float x = sl.getRandom().nextFloat() / 2 - 0.5f;
         float z = sl.getRandom().nextFloat() / 2 - 0.5f;
         Vec3 add = exitPos.getCenter().add(x > 0 ? x + 1 : x - 1, 2, z > 0 ? z + 1 : z - 1);
@@ -398,8 +381,6 @@ public class TimelessInstance
         grace = 200;
         //get timeless server level
         ServerLevel sl = player.level().getServer().getLevel(Echoes.TIMELESS);
-
-        //player.heal(3425);
 
         //load dimension + structures
         attemptLoad(player, sl);
@@ -440,15 +421,14 @@ public class TimelessInstance
         type.onPlayerAdded(player, this);
     }
 
-    private TimelessLevelEntry spawnStructure(ServerLevel sl, ServerPlayer player)
+    private void spawnStructure(ServerLevel sl, ServerPlayer player)
     {
         //no level picked yet, roll one
         if (timelessLevel == TimelessLevelEntry.HUB && !(type instanceof HubTimelessType))
         {
             TimelessLevelEntry randomLevel = TimelessLevelEntry.getRandomLevel(sl, this, player, false);
 
-            if (randomLevel == null)
-                return null;
+            if (randomLevel == null) return;
 
             setLevel(randomLevel);
         }
@@ -456,7 +436,6 @@ public class TimelessInstance
         //actually spawn structure
         doSpawnStructure(sl, timelessLevel.id().withSuffix("/sculk_"), true, player);
         doSpawnStructure(sl, timelessLevel.id().withSuffix("/prisma_"), false, player);
-        return timelessLevel;
     }
 
     private void doSpawnStructure(ServerLevel sl, ResourceLocation template, boolean sculk, ServerPlayer player)
@@ -482,7 +461,7 @@ public class TimelessInstance
 
                     BlockPos placementBP = origin.offset(j * 48, k * 48, i * 48);
                     st.get().placeInWorld(sl, placementBP, origin,
-                            placeSettings, StructureBlockEntity.createRandom(0), 2 | (0));
+                            placeSettings, StructureBlockEntity.createRandom(0), 2);
 
                     //run processors for each block in structure bounds
                     for (int x = placementBP.getX(); x < placementBP.getX() + 48; x++)

@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -104,8 +105,10 @@ public class ECEmiPlugin implements EmiPlugin
                 Echoes.rl("/info/portal")));
     }
 
-    private static void addLootRecipes(EmiRegistry registry, EmiRecipeCategory category, String name, List<TimelessLootEntry> entries)
+    private static void addLootRecipes(EmiRegistry registry, EmiRecipeCategory category, String name, @Nullable List<TimelessLootEntry> entries)
     {
+        if (entries == null) return;
+
         for (int i = 0; i < entries.size(); i++)
         {
             TimelessLootEntry entry = entries.get(i);

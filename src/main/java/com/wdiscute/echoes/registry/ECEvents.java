@@ -20,7 +20,9 @@ import com.wdiscute.echoes.network.*;
 import com.wdiscute.echoes.souls.SoulEndpoint;
 import com.wdiscute.echoes.souls.SoulsAPI;
 import com.wdiscute.echoes.timeless.RealityCrumble;
+import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessHearts;
+import com.wdiscute.echoes.timeless.TimelessInventory;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
@@ -122,8 +124,21 @@ public class ECEvents
                 TeleportTransition trans = new TeleportTransition(respawnInfo.newLevel(), respawnInfo.pos(), Vec3.ZERO,
                         respawnInfo.xRot(), respawnInfo.yRot(), (d) -> {});
 
+                //timeless loot is lost
+                TimelessInventory.takeTimelessItems(sp);
+
                 if (ECConfig.INVENTORY_SWAP.get())
                     sp.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(sp);
+
+                //hide the timer
+                TimelessData.setTimeToExit(sp, Long.MAX_VALUE);
+
+                //reality was still crumbling when they left
+                if (sp.getData(ECDataAttachments.CRUMBLING) > 0)
+                {
+                    sp.removeData(ECDataAttachments.CRUMBLING);
+                    sp.setHealth(10);
+                }
 
                 //lands safely at spawn
                 sp.fallDistance = 0;
@@ -309,16 +324,17 @@ public class ECEvents
         else
             perks = Perk.getActivePerks(player, killingBlow.weapon);
 
+        //calculate souls with the perks the weapon had when it killed
+        int souls = 0;
+        if (player != null)
+            souls = SoulsAPI.calculateSouls(player, killingBlow.weapon, SoulsAPI.getBaseSouls(entityKilled.getType()));
+
         //trigger perks
         for (PerkInstance perk : perks)
             perk.perk().onEntityKilled(killingBlow, perk);
 
         //spawn souls
-        if (player != null)
-        {
-            int souls = SoulsAPI.calculateSouls(player, ItemStack.EMPTY, SoulsAPI.getBaseSouls(entityKilled.getType()));
-            SoulsAPI.spawnSouls(sl, SoulEndpoint.middleOf(entityKilled), souls);
-        }
+        SoulsAPI.spawnSouls(sl, SoulEndpoint.middleOf(entityKilled), souls);
     }
 
     @SubscribeEvent
@@ -355,7 +371,9 @@ public class ECEvents
     {
         if (ECConfig.ALLOW_BLOCK_PLACING.get()) return;
 
-        if (event.getEntity().level().dimension().equals(Echoes.TIMELESS) && event.getEntity() instanceof Player player && !player.hasInfiniteMaterials())
+        if (!(event.getEntity() instanceof Player player)) return;
+
+        if (player.level().dimension().equals(Echoes.TIMELESS) && !player.hasInfiniteMaterials())
             event.setCanceled(true);
     }
 

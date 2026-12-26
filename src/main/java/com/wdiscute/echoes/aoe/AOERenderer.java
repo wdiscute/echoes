@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 
 public abstract class AOERenderer<T extends AbstractAOE<T>>
 {
@@ -36,8 +37,9 @@ public abstract class AOERenderer<T extends AbstractAOE<T>>
         ps.translate(0, 0.01f, 0);
 
         //faint full shape until it triggers
+        boolean shaders = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
         if (progress < 1)
-            renderShape(aoe, ps.last(), buffer, 1f, IrisCompat.isShaderPackInUse() ? 172 : 72, packedLight);
+            renderShape(aoe, ps.last(), buffer, 1f, shaders ? 172 : 72, packedLight);
 
         //move up to avoid z fighting between background and filling
         ps.translate(0, 0.01f, 0);

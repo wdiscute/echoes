@@ -38,13 +38,24 @@ public class QueensFinalePerk extends Perk
         int stacks = Lacerate.getStacks(damage.target);
         if (stacks <= 0) return;
 
-        //consume every stack and add it to this hit
-        Lacerate.addStacks(damage.target, -stacks);
+        //add every stack to this hit
         damage.add(ECDamageTypes.LACERATE, stacks * instance.getDamage());
 
         //bursting doubles all lacerate damage of this hit
         damage.amounts.computeIfPresent(ECDamageTypes.LACERATE, (k, v) -> v * 2);
+    }
 
+    @Override
+    public void onHit(@NotNull EchoDamage damage, PerkInstance instance)
+    {
+        Player player = damage.getPlayer();
+        if (player == null || damage.directEntity != player) return;
+
+        int stacks = Lacerate.getStacks(damage.target);
+        if (stacks <= 0) return;
+
+        //consume every stack
+        Lacerate.addStacks(damage.target, -stacks);
         Lacerate.explode(damage.target, player, stacks);
     }
 

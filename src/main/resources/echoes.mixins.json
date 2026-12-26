@@ -8,6 +8,7 @@
     "FoodDataMixin",
     "GetNameMixin",
     "ItemStackMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "ShaderDimensionMixin",
     "ServerGamePacketListenerAccessor",

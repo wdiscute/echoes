@@ -2,7 +2,6 @@ package com.wdiscute.echoes.blocks.floater;
 
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.utils.TickableBlockEntity;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
@@ -12,7 +11,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FloaterBlockEntity extends BlockEntity implements TickableBlockEntity
+public class FloaterBlockEntity extends BlockEntity
 {
     public List<Utils.Duo<BlockPos, BlockState>> blocks = new ArrayList<>();
 
@@ -100,12 +98,6 @@ public class FloaterBlockEntity extends BlockEntity implements TickableBlockEnti
 
         setChanged();
         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-    }
-
-    @Override
-    public void tick(Level level, BlockPos pos, BlockState state)
-    {
-        TickableBlockEntity.super.tick(level, pos, state);
     }
 
     @Override

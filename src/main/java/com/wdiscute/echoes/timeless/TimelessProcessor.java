@@ -16,11 +16,11 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -78,15 +78,7 @@ public class TimelessProcessor
             {
                 TimelessCorpseEntity corpse = ECEntities.TIMELESS_CORPSE.get().create(sl);
                 corpse.moveTo(bp.getCenter().x, bp.getCenter().y - 0.7, bp.getCenter().z);
-
-                if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.NORTH))
-                    corpse.setYRot(0);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.WEST))
-                    corpse.setYRot(90);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.SOUTH))
-                    corpse.setYRot(180);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.EAST))
-                    corpse.setYRot(270);
+                corpse.setYRot(getYRot(state));
 
                 Optional<BlacksmithEntry> optional = sl.registryAccess().registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY).getOptional(ECDataEntries.STARTER_ITEM.get());
                 optional.ifPresent(entry -> corpse.setStack(BlacksmithEntry.makeStack(entry.getBase(), ECDataEntries.STARTER_ITEM.get())));
@@ -98,14 +90,7 @@ public class TimelessProcessor
             {
                 SculkHeartEntity heart = ECEntities.SCULK_HEART.get().create(sl);
                 heart.setPersistenceRequired();
-                if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.NORTH))
-                    heart.setYRot(0);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.WEST))
-                    heart.setYRot(90);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.SOUTH))
-                    heart.setYRot(180);
-                else if (state.getValue(TimelessMarkerBlock.FACING).equals(Direction.EAST))
-                    heart.setYRot(270);
+                heart.setYRot(getYRot(state));
                 heart.moveTo(bp.getCenter().x, bp.getCenter().y, bp.getCenter().z);
                 sl.addFreshEntityWithPassengers(heart);
             }
@@ -115,7 +100,6 @@ public class TimelessProcessor
             {
                 Entity entity = ECEntities.LANTERN.get().spawn(sl, bp, MobSpawnType.SPAWNER);
                 entity.moveTo(bp.getCenter().x, bp.getCenter().y, bp.getCenter().z);
-                sl.addFreshEntityWithPassengers(entity);
             }
 
             //spawn ground melee enemy
@@ -147,7 +131,7 @@ public class TimelessProcessor
                 TimelessPortalEntity.spawn(sl, bp.below(), state.getValue(TimelessMarkerBlock.FACING).toYRot());
             }
 
-            //spawn portal
+            //spawn casket
             if (type.equals(TimelessMarkerBlock.Type.CHEST))
             {
                 sl.getChunkSource().addRegionTicket(TicketType.PLAYER, new ChunkPos(bp), 1, new ChunkPos(bp));
@@ -165,6 +149,7 @@ public class TimelessProcessor
             {
                 SculkedTraderEntity boss = ECEntities.SCULKED_TRADER.get().spawn(sl, bp, MobSpawnType.STRUCTURE);
                 float yRot = state.getValue(TimelessMarkerBlock.FACING).toYRot();
+                boss.setPersistenceRequired();
                 boss.setYRot(yRot);
                 boss.setYHeadRot(yRot);
                 boss.setYBodyRot(yRot);
@@ -192,13 +177,32 @@ public class TimelessProcessor
         });
     }
 
+    private static float getYRot(BlockState state)
+    {
+        return switch (state.getValue(TimelessMarkerBlock.FACING))
+        {
+            case WEST -> 90;
+            case SOUTH -> 180;
+            case EAST -> 270;
+            default -> 0;
+        };
+    }
+
     private static void spawnEnemy(ServerLevel sl, BlockPos bp, TimelessInstance instance, Player player, List<TimelessEnemyEntry> pool, MobSpawnType spawnType)
     {
         TimelessEnemyEntry randomEnemy = TimelessEnemyEntry.getRandomEnemy(sl, pool, instance, player);
         if (randomEnemy == null) return;
 
-        Entity entity = sl.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, randomEnemy.id()))
-                .value().spawn(sl, bp, spawnType);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(randomEnemy.id()).orElse(null);
+
+        //skip enemies from missing mods
+        if (type == null)
+        {
+            Echoes.LOGGER.error("Enemy {} is not a registered entity type, skipping it", randomEnemy.id());
+            return;
+        }
+
+        Entity entity = type.spawn(sl, bp, spawnType);
 
         if (entity instanceof Mob mob)
         {

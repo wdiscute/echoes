@@ -28,19 +28,9 @@ public record PerkInstance(Perk perk, Map<String, Float> amplifiers)
         this(perk.value(), Map.of(id, value));
     }
 
-    public String format(PerkInstance instance, String id)
-    {
-        return "[" + Echoes.FORMAT.format(instance.get(id)) + "]";
-    }
-
     public float get(String id)
     {
         return amplifiers.getOrDefault(id, 0f);
-    }
-
-    public Map<String, Float> getAsMap(String id)
-    {
-        return new HashMap<>(){{put(id, amplifiers.getOrDefault(id, 0f));}};
     }
 
     public float getCost()

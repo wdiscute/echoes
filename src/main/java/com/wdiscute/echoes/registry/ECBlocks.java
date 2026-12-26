@@ -43,7 +43,7 @@ public interface ECBlocks
     DeferredBlock<ResonanceCrystalBlock> RESONANCE_CRYSTAL = register("resonance_crystal", ResonanceCrystalBlock::new);
     DeferredBlock<PrismaBarrierBlock> PRISMA_BARRIER = register("prisma_barrier", PrismaBarrierBlock::new);
 
-    //gleemslate
+    //gleemslate decorations
     DeferredBlock<RotatedPillarBlock> GLEEMSLATE_PILLAR = register("gleemslate_pillar", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
     DeferredBlock<RotatedPillarBlock> TRIMMED_GLEEMSLATE = register("trimmed_gleemslate", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
     DeferredBlock<GleemslateBlock> CHISELED_GLEEMSLATE = register("chiseled_gleemslate", GleemslateBlock::new);
@@ -106,6 +106,5 @@ public interface ECBlocks
     static void register(IEventBus modEventBus)
     {
         BLOCKS.register(modEventBus);
-        ;
     }
 }

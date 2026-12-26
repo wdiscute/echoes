@@ -1,6 +1,5 @@
 package com.wdiscute.echoes.blocks.marker;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.registry.ECBlockEntities;
 import com.wdiscute.utils.StringRepresentableAutoForEnums;
@@ -10,7 +9,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -71,15 +69,7 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
         CHEST,
         ANOMALY,
         BOSS,
-        DUMMY,
-        ;
-
-        public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
-
-        public Type next()
-        {
-            return values()[(this.ordinal() + 1) % values().length];
-        }
+        DUMMY
     }
 
     @Override

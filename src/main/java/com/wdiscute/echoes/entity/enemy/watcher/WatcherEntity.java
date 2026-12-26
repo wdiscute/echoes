@@ -121,6 +121,14 @@ public class WatcherEntity extends Monster implements EchoAttacker, SyncedSavedD
 
         if (level().isClientSide()) return;
 
+        //stop attacking once killed
+        if (isDeadOrDying())
+        {
+            if (state != State.IDLE)
+                resetToIdle(0);
+            return;
+        }
+
         switch (state)
         {
             case IDLE ->

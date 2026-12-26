@@ -238,8 +238,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))//,
-                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))
         );
 
         allRarities(context, ECItems.TIMELOST_CHESTPLATE.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
@@ -249,8 +248,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))//,
-                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))
         );
 
         allRarities(context, ECItems.TIMELOST_LEGGINGS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
@@ -260,8 +258,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))//,
-                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))
         );
 
         allRarities(context, ECItems.TIMELOST_BOOTS.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.PRISMA, 1000)),
@@ -271,8 +268,7 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
                 ),
 
                 new RaritifiedPerk(ECPerks.FLAT_REDUCE_DAMAGE_TAKEN, new RarityValues(Perk.VALUE, 0.2f, 0.4f, 0.6f, 0.8f, 1f)),
-                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))//,
-                //new RaritifiedPerk(ECPerks.INCREASE_TIME_ON_ENTERING_LEVEL, new RarityValues(Perk.VALUE,500, 800, 1100, 1400, 1700))
+                new RaritifiedPerk(ECPerks.PERCENT_PRISMA_DAMAGE, new RarityValues(Perk.VALUE, 2, 4, 6, 8, 10))
         );
 
         allRarities(context, ECItems.FORSAKEN_HELMET.get(), List.of(new DepthReachedForgeUnlock(10), new DamageDealtForgeUnlock(ECDamageTypes.SOUL, 1000)),
@@ -414,11 +410,6 @@ public class DGECBlacksmithEntriesProvider extends DatapackBuiltinEntriesProvide
         public RarityValues(float common, float uncommon, float rare, float epic, float legendary)
         {
             this("", common, uncommon, rare, epic, legendary);
-        }
-
-        public RarityValues of(String id, float common, float uncommon, float rare, float epic, float legendary)
-        {
-            return new RarityValues(id, common, uncommon, rare, epic, legendary);
         }
 
         float getForRarity(Rarity rarity)

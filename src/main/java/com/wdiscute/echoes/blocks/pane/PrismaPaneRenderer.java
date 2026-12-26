@@ -117,8 +117,8 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
 
     private static final float ATLAS_SIZE = 128.0F;
     private static final float CROP_SIZE = 16.0F;
-    public static final float CROP_SCALE = CROP_SIZE / ATLAS_SIZE; // 0.25
-    private static final int ATLAS_CELLS = 8; // 64 / 16
+    public static final float CROP_SCALE = CROP_SIZE / ATLAS_SIZE;
+    private static final int ATLAS_CELLS = 8;
 
     public static float cellOffset(int worldCoord)
     {

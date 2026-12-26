@@ -58,9 +58,6 @@ public class TimelessPortalEntity extends Entity
     //how long the portal takes to break down into the regen dots after closing
     public static final int DISSOLVE_TICKS = 40;
 
-    //client side, open portal positions used for post-processing
-    public static Set<BlockPos> portals = new HashSet<>();
-
     //server side, loot for portals that weren't loaded when their instance closed, picked up once they tick
     private static final Map<GlobalPos, List<MaybeStack>> PENDING_LOOT = new HashMap<>();
 
@@ -139,25 +136,6 @@ public class TimelessPortalEntity extends Entity
             PENDING_LOOT.computeIfAbsent(GlobalPos.of(sl.dimension(), bp), o -> new ArrayList<>()).addAll(loot);
     }
 
-    public static BlockPos getClosestOpenPortal(BlockPos pos)
-    {
-        float closest = 100000;
-        BlockPos closestBP = BlockPos.ZERO;
-
-        for (BlockPos portal : portals)
-        {
-            int maybeNewDistance = pos.distManhattan(portal);
-
-            if (maybeNewDistance < closest)
-            {
-                closest = maybeNewDistance;
-                closestBP = portal;
-            }
-        }
-
-        return closestBP;
-    }
-
     public boolean isLooting()
     {
         return entityData.get(LOOTING);
@@ -218,6 +196,17 @@ public class TimelessPortalEntity extends Entity
 
         ServerLevel sl = (ServerLevel) level();
 
+        //pick up loot given while this portal wasn't loaded
+        List<MaybeStack> pending = PENDING_LOOT.remove(GlobalPos.of(sl.dimension(), getPortalPos()));
+        if (pending != null)
+            setLooting(pending);
+
+        if (isLooting())
+        {
+            tickLooting(sl);
+            return;
+        }
+
         //block owned portal, dissolves then discards once the block is gone
         if (portalBlock != null && !(sl.getBlockState(portalBlock).getBlock() instanceof PortalBlock))
         {
@@ -227,17 +216,6 @@ public class TimelessPortalEntity extends Entity
             dyingTicks++;
             if (dyingTicks >= DISSOLVE_TICKS)
                 discard();
-            return;
-        }
-
-        //pick up loot given while this portal wasn't loaded
-        List<MaybeStack> pending = PENDING_LOOT.remove(GlobalPos.of(sl.dimension(), getPortalPos()));
-        if (pending != null)
-            setLooting(pending);
-
-        if (isLooting())
-        {
-            tickLooting(sl);
             return;
         }
 
@@ -325,8 +303,17 @@ public class TimelessPortalEntity extends Entity
         if (player.level().dimension().equals(Echoes.TIMELESS))
         {
             TimelessInstance currentInstance = TimelessManager.getClosest(server, player.blockPosition());
+
+            //no instances active, send them out
             if (currentInstance == null)
-                throw new IllegalStateException("player in timeless tried to use    a portal but there's no instances active at all. player should not be in timeless.");
+            {
+                Echoes.LOGGER.error("{} used a portal in the timeless with no instances active, sending them out", player.getScoreboardName());
+                TimelessInstance fallback = TimelessManager.getOrCreate(server, UUID.randomUUID());
+                List<MaybeStack> timelessLoot = new ArrayList<>();
+                fallback.removePlayer(player, timelessLoot);
+                fallback.giveLoot(server, timelessLoot);
+                return;
+            }
 
             currentInstance.type.onPortalUsed(sl, currentInstance, player);
         }
@@ -418,15 +405,9 @@ public class TimelessPortalEntity extends Entity
         if (hasBlock)
             onBlock = true;
 
-        //dying once the portal block under is gone
-        if (onBlock && !hasBlock)
+        //dying once the portal block under is gone and all the loot is out
+        if (onBlock && !hasBlock && !isLooting())
             dyingTicks++;
-
-        //register for post-processing, only while usable
-        if (isLooting() || regenerating || dyingTicks > 0)
-            portals.remove(pos);
-        else
-            portals.add(pos);
 
         openTicks++;
 
@@ -470,15 +451,6 @@ public class TimelessPortalEntity extends Entity
         if (random.nextFloat() > 0.99f)
             level.playLocalSound(center.x, center.y, center.z,
                     SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 1, 1f, false);
-    }
-
-    @Override
-    public void onClientRemoval()
-    {
-        super.onClientRemoval();
-
-        //unregister from post-processing
-        portals.remove(getPortalPos());
     }
 
     @Override

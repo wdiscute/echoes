@@ -34,14 +34,6 @@ public class RamattraItem extends Item
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity)
-    {
-        if (livingEntity instanceof Player player)
-            player.getCooldowns().addCooldown(this, 10);
-        return super.finishUsingItem(stack, level, livingEntity);
-    }
-
-    @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int ticksRemaining)
     {
         if (livingEntity instanceof ServerPlayer player && level.getGameTime() % 3 == 0 && SoulsAPI.consumeSouls(player, 1))

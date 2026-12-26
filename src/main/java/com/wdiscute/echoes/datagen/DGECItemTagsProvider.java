@@ -1,13 +1,11 @@
 package com.wdiscute.echoes.datagen;
 
-import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
@@ -24,11 +22,6 @@ public class DGECItemTagsProvider extends ItemTagsProvider
     @Override
     protected void addTags(HolderLookup.Provider provider)
     {
-        tag(ECTags.REMOVED_ON_TIMELESS_EXIT)
-                .add(Items.POTION)
-                .add(Items.GLASS_BOTTLE)
-        ;
-
         tag(ItemTags.HEAD_ARMOR)
                 .add(ECItems.TIMELOST_HELMET.get())
                 .add(ECItems.FORSAKEN_HELMET.get())

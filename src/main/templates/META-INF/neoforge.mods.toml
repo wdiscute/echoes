@@ -11,8 +11,7 @@ modId="echoes"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/timeless-echoes"
-logoFile = "icon.png"
-mod_authors="${mod_authors}" #optional
+authors="${mod_authors}" #optional
 description='''A roguelike mod about exploring The Timeless'''
 
 [[mixins]]

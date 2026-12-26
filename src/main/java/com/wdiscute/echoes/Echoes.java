@@ -126,7 +126,6 @@ public class Echoes
 
         TimelessProcessor.addDefaultProcessors();
 
-        modContainer.registerConfig(ModConfig.Type.CLIENT, ECConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, ECConfig.SPEC_SERVER);
         Utils.registerConfigScreen(0xff005249);
     }

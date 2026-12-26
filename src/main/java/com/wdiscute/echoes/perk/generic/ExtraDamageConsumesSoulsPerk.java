@@ -27,12 +27,16 @@ public class ExtraDamageConsumesSoulsPerk extends Perk
     @Override
     public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
-        float damageToAdd = instance.getDamage();
-        float soulsToConsume = instance.getCost();
-
-        if(damage.getPlayer() != null && SoulsAPI.consumeSouls(damage.getPlayer(), soulsToConsume))
-            return damageToAdd;
+        if (damage.getPlayer() != null && SoulsAPI.hasEnoughSouls(damage.getPlayer(), instance.getCost()))
+            return instance.getDamage();
         return 0;
+    }
+
+    @Override
+    public void onHit(@NotNull EchoDamage damage, PerkInstance instance)
+    {
+        if (damage.getPlayer() != null)
+            SoulsAPI.consumeSouls(damage.getPlayer(), instance.getCost());
     }
 
     @Override

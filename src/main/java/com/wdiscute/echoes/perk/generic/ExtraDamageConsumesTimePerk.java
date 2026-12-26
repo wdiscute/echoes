@@ -25,12 +25,20 @@ public class ExtraDamageConsumesTimePerk extends Perk
         if (player == null) return 0;
 
         TimelessInstance closest = TimelessManager.getClosest(player.level().getServer(), player.blockPosition());
-        if(closest != null && closest.type instanceof TimedTimelessType && player.level() instanceof ServerLevel sl)
-        {
-            closest.addTime(sl, -(long) instance.getCost());
+        if (closest != null && closest.type instanceof TimedTimelessType)
             return instance.getDamage();
-        }
         return 0;
+    }
+
+    @Override
+    public void onHit(@NotNull EchoDamage damage, PerkInstance instance)
+    {
+        Player player = damage.getPlayer();
+        if (player == null) return;
+
+        TimelessInstance closest = TimelessManager.getClosest(player.level().getServer(), player.blockPosition());
+        if (closest != null && player.level() instanceof ServerLevel sl)
+            closest.addTime(sl, -(long) instance.getCost());
     }
 
     @Override

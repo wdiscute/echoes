@@ -95,8 +95,8 @@ public class ECJeiPlugin implements IModPlugin
     {
         shownTimelessLootSource = ECDataEntries.TIMELESS_LOOT.get();
         shownChestLootSource = ECDataEntries.CHEST_LOOT.get();
-        shownTimelessLoot = toDisplays(shownTimelessLootSource, false);
-        shownChestLoot = toDisplays(shownChestLootSource, true);
+        shownTimelessLoot = toDisplays(shownTimelessLootSource);
+        shownChestLoot = toDisplays(shownChestLootSource);
 
         registration.addRecipes(TIMELESS_LOOT, shownTimelessLoot);
         registration.addRecipes(CHEST_LOOT, shownChestLoot);
@@ -146,14 +146,14 @@ public class ECJeiPlugin implements IModPlugin
         if (timelessLoot != shownTimelessLootSource)
         {
             shownTimelessLootSource = timelessLoot;
-            shownTimelessLoot = replaceRecipes(recipeManager, TIMELESS_LOOT, shownTimelessLoot, toDisplays(timelessLoot, false));
+            shownTimelessLoot = replaceRecipes(recipeManager, TIMELESS_LOOT, shownTimelessLoot, toDisplays(timelessLoot));
         }
 
         List<TimelessLootEntry> chestLoot = ECDataEntries.CHEST_LOOT.get();
         if (chestLoot != shownChestLootSource)
         {
             shownChestLootSource = chestLoot;
-            shownChestLoot = replaceRecipes(recipeManager, CHEST_LOOT, shownChestLoot, toDisplays(chestLoot, true));
+            shownChestLoot = replaceRecipes(recipeManager, CHEST_LOOT, shownChestLoot, toDisplays(chestLoot));
         }
 
         if (feedingSynced)
@@ -180,7 +180,7 @@ public class ECJeiPlugin implements IModPlugin
         return fresh;
     }
 
-    private static List<TimelessLootDisplay> toDisplays(@Nullable List<TimelessLootEntry> entries, boolean isChest)
+    private static List<TimelessLootDisplay> toDisplays(@Nullable List<TimelessLootEntry> entries)
     {
         List<TimelessLootDisplay> displays = new ArrayList<>();
         if (entries == null) return displays;
@@ -191,7 +191,7 @@ public class ECJeiPlugin implements IModPlugin
             if (entry.stack().isEmpty())
                 continue;
 
-            displays.add(new TimelessLootDisplay(entry, isChest));
+            displays.add(new TimelessLootDisplay(entry));
         }
 
         return displays;

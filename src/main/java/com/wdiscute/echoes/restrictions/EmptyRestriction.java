@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class EmptyRestriction extends Restriction
 {
-    public static final EmptyRestriction INSTANCE = new EmptyRestriction();
     public static final MapCodec<EmptyRestriction> CODEC = MapCodec.unit(EmptyRestriction::new);
 
     @Override

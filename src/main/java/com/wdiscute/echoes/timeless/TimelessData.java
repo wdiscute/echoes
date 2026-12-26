@@ -94,12 +94,12 @@ public record TimelessData(long timeToExit,
     public static void resetProgress(ServerPlayer player)
     {
         TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-        player.setData(ECDataAttachments.TIMELESS_DATA, data.withMaxStage(-1));
+        player.setData(ECDataAttachments.TIMELESS_DATA, data.withMaxStage(-1).withStageCount(new Counter<>()));
     }
 
     public static void increaseStageCount(Player player, ResourceLocation stage)
     {
         TimelessData data = player.getData(ECDataAttachments.TIMELESS_DATA);
-        player.setData(ECDataAttachments.TIMELESS_DATA, data.withStageCount(data.levelsCompleted.add(stage)));
+        player.setData(ECDataAttachments.TIMELESS_DATA, data.withStageCount(new Counter<>(data.levelsCompleted.toMap()).add(stage)));
     }
 }

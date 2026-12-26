@@ -210,7 +210,8 @@ public class GleemslateAnvilBlockEntity extends BlockEntity implements TickableB
 
         ListTag anvilTag = new ListTag();
         for (ItemStack material : onAnvil)
-            anvilTag.add(material.save(registries));
+            if (!material.isEmpty())
+                anvilTag.add(material.save(registries));
         tag.put("on_anvil", anvilTag);
         tag.putInt("strikes", strikes);
         tag.put("revealed", revealed.saveOptional(registries));

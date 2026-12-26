@@ -7,6 +7,8 @@ import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalRenderer;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilRenderer;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilScreen;
 import com.wdiscute.echoes.blocks.casket.CasketItemRenderer;
+import com.wdiscute.echoes.blocks.floater.FloaterScreen;
+import com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
 import com.wdiscute.echoes.damage.FesterRenderer;
@@ -45,7 +47,6 @@ import com.wdiscute.echoes.entity.misc.heart.HeartModel;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartRenderer;
 import com.wdiscute.echoes.entity.misc.lantern.LanternModel;
 import com.wdiscute.echoes.entity.misc.lantern.LanternRenderer;
-import com.wdiscute.echoes.ECPostProcessing;
 import com.wdiscute.echoes.souls.LingeringSoulsRenderer;
 import com.wdiscute.echoes.souls.SoulModel;
 import com.wdiscute.echoes.souls.SoulParticle;
@@ -110,7 +111,6 @@ public class ECClientEvents
     public static void registerHUD(RegisterGuiLayersEvent event)
     {
         event.registerAboveAll(Echoes.rl("echoes_gui"), new TimelessGUILayer());
-        event.registerAboveAll(Echoes.rl("post_processing"), new ECPostProcessing());
         event.registerAboveAll(Echoes.rl("building_stick"), new BuildingStickLayer());
         event.registerAboveAll(Echoes.rl("reality_crumble"), new RealityCrumbleLayer());
     }
@@ -364,10 +364,10 @@ public class ECClientEvents
     }
 
     @SubscribeEvent
-    public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event)
+    public static void registerMenuScreens(RegisterMenuScreensEvent event)
     {
-        event.register(ECMenus.FLOATER.get(), com.wdiscute.echoes.blocks.floater.FloaterScreen::new);
-        event.register(ECMenus.TIMELESS_MARKER.get(), com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen::new);
+        event.register(ECMenus.FLOATER.get(), FloaterScreen::new);
+        event.register(ECMenus.TIMELESS_MARKER.get(), TimelessMarkerScreen::new);
         event.register(ECMenus.GLEEMSLATE_ANVIL.get(), GleemslateAnvilScreen::new);
         event.register(ECMenus.BUILDING_STICK.get(), BuildingStickScreen::new);
     }
@@ -470,9 +470,6 @@ public class ECClientEvents
         //empty hearts while reality crumbles
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH))
             RealityCrumbleLayer.hideHealth(mc.player);
-
-        //if (mc.player.level().dimension().equals(Echoes.TIMELESS) && event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR))
-        //    event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -64,6 +64,7 @@ public class TotemItem extends Item
                 {
                     totemEntity.setPerk(instance);
                     totemEntity.player = player;
+                    totemEntity.playerUUID = player.getUUID();
                     //lines around the area depend on the totem's rarity
                     var tradeInfo = stack.get(ECDataComponents.BLACKSMITH_ENTRY);
                     if (tradeInfo != null)
@@ -76,7 +77,7 @@ public class TotemItem extends Item
             }
             else
             {
-                player.displayClientMessage(Component.literal("Not enough souls to summon the totem..."), true);
+                player.displayClientMessage(Component.translatable("echoes.totem.not_enough_souls"), true);
             }
         }
 

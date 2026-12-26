@@ -40,12 +40,16 @@ public record TimelessHearts(int soulHearts, int soulHP)
         return new TimelessHearts(hearts, soulHP);
     }
 
+    //how much of the damage soul hearts can take, doesn't consume them
     public static int getAbsorbedDamage(Player player, int damage)
     {
+        return Math.min(damage, get(player).soulHP);
+    }
+
+    public static void consumeSoulHP(Player player, int amount)
+    {
         TimelessHearts data = player.getData(ECDataAttachments.TIMELESS_HEARTS);
-        int damageAbsorbed = Math.min(damage, data.soulHP);
-        player.setData(ECDataAttachments.TIMELESS_HEARTS, data.withSoulHP(Math.max(0, data.soulHP - damageAbsorbed)));
-        return damageAbsorbed;
+        player.setData(ECDataAttachments.TIMELESS_HEARTS, data.withSoulHP(Math.max(0, data.soulHP - amount)));
     }
 
     public static void addHeart(Player player)

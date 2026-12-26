@@ -8,7 +8,6 @@ import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.HubTimelessType;
 import com.wdiscute.echoes.timeless.type.TimelessType;
-import com.wdiscute.echoes.timeless.type.TutorialTimelessType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +18,6 @@ import java.util.List;
 public record TimelessLevelEntry(ResourceLocation id, int weight, List<Restriction> restrictions, TimelessType type)
 {
     public static final TimelessLevelEntry HUB = new TimelessLevelEntry(Echoes.rl("timeless/hub"), 0, List.of(), new HubTimelessType());
-    public static final TimelessLevelEntry TUTORIAL = new TimelessLevelEntry(Echoes.rl("timeless/starter"), 0, List.of(), new TutorialTimelessType());
 
     public static final Codec<TimelessLevelEntry> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(

@@ -16,7 +16,6 @@ public interface ECTags
 
     TagKey<Block> BREAKABLE_IN_TIMELESS = createBlock("breakable_in_timeless");
 
-    TagKey<Item> REMOVED_ON_TIMELESS_EXIT = createItem("removed_on_timeless_exit");
 
     TagKey<EntityType<?>> PRISMA_ENEMIES = createEntity("prisma_enemies");
 

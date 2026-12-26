@@ -1,7 +1,6 @@
 package com.wdiscute.echoes.blocks.floater;
 
 import com.wdiscute.echoes.registry.ECBlockEntities;
-import com.wdiscute.utils.TickableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,8 +18,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,12 +60,6 @@ public class FloaterBlock extends Block implements EntityBlock
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos)
     {
         return true;
-    }
-
-    @Override
-    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType)
-    {
-        return TickableBlockEntity.getTicketHelper(level);
     }
 
     @Override

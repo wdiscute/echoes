@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.damage;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.mixin.LivingEntityAccessor;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.registry.ECDamageTypes;
@@ -219,13 +220,14 @@ public class EchoDamage
         for (PerkInstance perk : attackerPerks)
             perk.perk().boostDamage(this, perk);
 
+        int absorbed = 0;
         if (timeless && target instanceof Player targetPlayer)
         {
             //soul hearts absorb first
             float total = total();
             if (total > 0)
             {
-                float absorbed = TimelessHearts.getAbsorbedDamage(targetPlayer, (int) total);
+                absorbed = TimelessHearts.getAbsorbedDamage(targetPlayer, (int) total);
                 scale((total - absorbed) / total);
             }
 
@@ -233,6 +235,13 @@ public class EchoDamage
             for (PerkInstance perk : Perk.getActivePerks(targetPlayer, targetPlayer.getMainHandItem()))
                 perk.perk().reduceDamage(this, perk);
         }
+
+        //stop before spending soul hearts and perk costs
+        if (isBlockedByInvulnerabilityFrames(source))
+            return false;
+
+        if (absorbed > 0 && target instanceof Player targetPlayer)
+            TimelessHearts.consumeSoulHP(targetPlayer, absorbed);
 
         if (!boostsOnly)
             for (PerkInstance perk : attackerPerks)
@@ -262,6 +271,16 @@ public class EchoDamage
         {
             APPLYING.pop();
         }
+    }
+
+    //same check vanilla does, stronger hits still go through
+    private boolean isBlockedByInvulnerabilityFrames(DamageSource source)
+    {
+        if (bypassesInvulnerabilityFrames) return false;
+        if (source.is(DamageTypeTags.BYPASSES_COOLDOWN)) return false;
+        if (target.invulnerableTime <= 10) return false;
+
+        return total() <= ((LivingEntityAccessor) target).echoes$getLastHurt();
     }
 
     //damage dealt stats, times 10

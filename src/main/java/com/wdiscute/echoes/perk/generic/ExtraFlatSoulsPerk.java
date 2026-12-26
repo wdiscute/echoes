@@ -26,8 +26,8 @@ public class ExtraFlatSoulsPerk extends Perk
     }
 
     @Override
-    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance insance)
+    public List<MutableComponent> getDescription(ItemStack stack, PerkInstance instance)
     {
-        return List.of(line("echoes.perk.extra_flat_souls.description", "+" + num(insance, Perk.VALUE), ECKeywords.SOULS.name()));
+        return List.of(line("echoes.perk.extra_flat_souls.description", "+" + num(instance, Perk.VALUE), ECKeywords.SOULS.name()));
     }
 }

@@ -1,6 +1,5 @@
 package com.wdiscute.echoes.perk.generic;
 
-import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
@@ -34,12 +33,6 @@ public class ExtraTicksPerKillPerk extends Perk
     public MutableComponent getTitle(ItemStack stack, PerkInstance value)
     {
         return Component.translatable("echoes.perk.extra_ticks_per_kill.title");
-    }
-
-    @Override
-    public String format(PerkInstance instance, String id)
-    {
-        return "[" + Echoes.FORMAT.format(instance.get(id) / 20) + "]";
     }
 
     @Override

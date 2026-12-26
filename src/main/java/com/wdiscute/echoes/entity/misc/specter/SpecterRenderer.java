@@ -15,13 +15,13 @@ import net.minecraft.world.phys.Vec3;
 
 public class SpecterRenderer extends EntityRenderer<SpecterEntity>
 {
-    public SpecterModel soulTraderModel;
+    public SpecterModel model;
 
     public SpecterRenderer(EntityRendererProvider.Context context)
     {
         super(context);
 
-        soulTraderModel = new SpecterModel(
+        model = new SpecterModel(
                 context.getModelSet().bakeLayer(SpecterModel.LAYER_LOCATION)
         );
     }
@@ -32,8 +32,6 @@ public class SpecterRenderer extends EntityRenderer<SpecterEntity>
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
 
         LocalPlayer player = Minecraft.getInstance().player;
-
-        boolean shouldRender = true;
 
         if (player != null
             && entity.getEntityData().get(SpecterEntity.PLAYER_UUID).equals(player.getUUID())
@@ -48,11 +46,9 @@ public class SpecterRenderer extends EntityRenderer<SpecterEntity>
         Vec3 renderPosition = entity.getRenderPosition(partialTick);
         Vec3 networkPosition = entity.getNetworkPosition(partialTick);
 
-        if (!shouldRender)
-            return;
-
         Vec3 offset = renderPosition.subtract(networkPosition);
 
+        poseStack.pushPose();
         poseStack.translate(offset.x, offset.y, offset.z);
 
         poseStack.translate(0, 3.5, 0);
@@ -67,13 +63,15 @@ public class SpecterRenderer extends EntityRenderer<SpecterEntity>
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getRenderYRot(partialTick)));
 
-        soulTraderModel.renderToBuffer(
+        model.renderToBuffer(
                 poseStack,
                 bufferSource.getBuffer(RenderType.entityTranslucent(SoulTraderModel.TEXTURE_LOCATION)),
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
                 -1
         );
+
+        poseStack.popPose();
     }
 
     @Override

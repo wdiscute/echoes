@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class Restriction implements Comparable<Restriction>
+public abstract class Restriction
 {
     //returned by adjustWeight when the entry can never be picked
     public static final int IMPOSSIBLE = -9999;
@@ -118,16 +118,5 @@ public abstract class Restriction implements Comparable<Restriction>
     public boolean isEnabled()
     {
         return true;
-    }
-
-    public int getSortPriority()
-    {
-        return 0;
-    }
-
-    @Override
-    public int compareTo(Restriction other)
-    {
-        return Integer.compare(this.getSortPriority(), other.getSortPriority());
     }
 }

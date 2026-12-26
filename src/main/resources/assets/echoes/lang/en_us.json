@@ -167,6 +167,7 @@
 
   "item.echoes.recovery_totem_item" : "Recovery Totem",
   "item.echoes.haunting_totem_item" : "Haunting Totem",
+  "echoes.totem.not_enough_souls" : "Not enough souls to summon the totem...",
 
 
 
@@ -498,6 +499,52 @@
   "stat.echoes.lacerate_damage_dealt" : "Lacerate Damage Dealt",
   "stat.echoes.soul_damage_dealt" : "Soul Damage Dealt",
   "stat.echoes.fester_damage_dealt" : "Fester Damage Dealt",
+
+
+
+  "_comment.config" : "CONFIG",
+
+  "echoes.configuration.loot" : "Loot",
+  "echoes.configuration.loot.tooltip" : "Loot found inside the Timeless",
+
+  "echoes.configuration.global_extra_timeless_loot_drops" : "Loot Drops Multiplier",
+  "echoes.configuration.global_extra_timeless_loot_drops.tooltip" : "Each level will multiply the loot drops by this amount",
+
+  "echoes.configuration.base_chest_rolls" : "Base Chest Rolls",
+  "echoes.configuration.base_chest_rolls.tooltip" : "How many base rolls to do per chest",
+
+  "echoes.configuration.timeless" : "Timeless",
+  "echoes.configuration.timeless.tooltip" : "What players can do inside the Timeless",
+
+  "echoes.configuration.inventory_swap" : "Inventory Swap",
+  "echoes.configuration.inventory_swap.tooltip" : "If true, players swap to a separate inventory inside the Timeless. If false, they keep the same inventory inside and outside.",
+
+  "echoes.configuration.allow_block_placing" : "Allow Block Placing",
+  "echoes.configuration.allow_block_placing.tooltip" : "If true, players can place blocks inside the Timeless.",
+
+  "echoes.configuration.allow_block_breaking" : "Allow Block Breaking",
+  "echoes.configuration.allow_block_breaking.tooltip" : "If true, players can break any block inside the Timeless. If false, only blocks tagged echoes:breakable_in_timeless can be broken.",
+
+  "echoes.configuration.allow_crafting" : "Allow Crafting",
+  "echoes.configuration.allow_crafting.tooltip" : "If true, players can craft items inside the Timeless.",
+
+  "echoes.configuration.natural_regeneration" : "Natural Regeneration",
+  "echoes.configuration.natural_regeneration.tooltip" : "If true, players slowly regenerate health inside the Timeless like they would with a full hunger bar.",
+
+  "echoes.configuration.gleemslate_anvil" : "Gleemslate Anvil",
+  "echoes.configuration.gleemslate_anvil.tooltip" : "Tempering at the Gleemslate Anvil",
+
+  "echoes.configuration.temper_double_chance" : "Double Temper Chance",
+  "echoes.configuration.temper_double_chance.tooltip" : "Chance for a strike at the Gleemslate Anvil to give double temper progress.",
+
+  "echoes.configuration.show_forge_unlocks" : "Show Forge Unlocks",
+  "echoes.configuration.show_forge_unlocks.tooltip" : "If true, locked entries at the Gleemslate Anvil show how to unlock them.",
+
+  "echoes.configuration.portal" : "Portal",
+  "echoes.configuration.portal.tooltip" : "Timeless portals",
+
+  "echoes.configuration.portal_regen_time" : "Portal Regen Time",
+  "echoes.configuration.portal_regen_time.tooltip" : "Seconds a closed portal takes to reopen. Feeding it an echo shard halves the time left.",
 
 
 

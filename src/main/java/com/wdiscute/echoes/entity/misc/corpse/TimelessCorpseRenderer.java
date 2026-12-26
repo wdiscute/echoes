@@ -37,6 +37,8 @@ public class TimelessCorpseRenderer extends EntityRenderer<TimelessCorpseEntity>
     {
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
 
+        poseStack.pushPose();
+
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
 
         poseStack.translate(0, 1.7, 0);
@@ -61,8 +63,8 @@ public class TimelessCorpseRenderer extends EntityRenderer<TimelessCorpseEntity>
                 model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
             }
 
-            //render sword
-            if (!entity.getStack().isEmpty())
+            //render sword until the local player takes it
+            if (!entity.getStack().isEmpty() && !entity.lootedBy.contains(player.getUUID()))
             {
                 poseStack.pushPose();
 
@@ -87,5 +89,7 @@ public class TimelessCorpseRenderer extends EntityRenderer<TimelessCorpseEntity>
                 poseStack.popPose();
             }
         }
+
+        poseStack.popPose();
     }
 }

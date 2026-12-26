@@ -104,7 +104,7 @@ public record TimelessLootEntry(MaybeStack stack, int weight, float timelessChan
         if (randomSource.nextFloat() < rolls % 1)
             rolls++;
 
-        for (int i = 0; i < rolls; i++)
+        for (int i = 0; i < (int) rolls; i++)
         {
             TimelessLootEntry randomLoot = TimelessLootEntry.getRandomLoot(randomSource, instance, player, killedEntity, isChest);
             if (randomLoot != null)

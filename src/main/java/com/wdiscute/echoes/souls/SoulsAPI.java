@@ -59,10 +59,10 @@ public class SoulsAPI
 
         List<PerkInstance> activePerks = Perk.getActivePerks(player, weapon);
         for (PerkInstance activePerk : activePerks)
-            soulsToSpawn += activePerk.perk().addFlatSouls(player, ItemStack.EMPTY, null, activePerk, baseSouls);
+            soulsToSpawn += activePerk.perk().addFlatSouls(player, weapon, null, activePerk, baseSouls);
 
         for (PerkInstance activePerk : activePerks)
-            percentSouls += activePerk.perk().addPercentSouls(player, ItemStack.EMPTY, null, activePerk, soulsToSpawn);
+            percentSouls += activePerk.perk().addPercentSouls(player, weapon, null, activePerk, soulsToSpawn);
 
         soulsToSpawn *= percentSouls;
         return (int) (player.level().getRandom().nextFloat() < soulsToSpawn % 1 ? soulsToSpawn + 1 : soulsToSpawn);
@@ -92,13 +92,9 @@ public class SoulsAPI
         player.setData(ECDataAttachments.SOULS, Math.min(getSouls(player) + receive.remaining, getMaxSouls(player)));
     }
 
-    //returns if souls were consumed. souls are only consumed if player has enough
-    public static boolean consumeSouls(Player player, float souls)
+    //souls taken for a cost after the player's perks reduce it
+    private static float getReducedCost(Player player, float souls)
     {
-        //creative has infinite souls
-        if (player.hasInfiniteMaterials())
-            return true;
-
         List<PerkInstance> activePerks = Perk.getActivePerks(player, player.getMainHandItem());
 
         float flatToReduce = 0;
@@ -107,7 +103,7 @@ public class SoulsAPI
 
         souls = souls - flatToReduce;
         if (souls <= 0)
-            return true;
+            return 0;
 
         float percentToReduce = 0;
         for (PerkInstance activePerk : activePerks)
@@ -115,8 +111,27 @@ public class SoulsAPI
 
         percentToReduce = Math.clamp(100 - percentToReduce, 0, 100) / 100f;
 
-        souls = souls * percentToReduce;
+        return souls * percentToReduce;
+    }
 
+    //if the player can pay a cost, without consuming anything
+    public static boolean hasEnoughSouls(Player player, float souls)
+    {
+        //creative has infinite souls
+        if (player.hasInfiniteMaterials())
+            return true;
+
+        return getSouls(player) >= getReducedCost(player, souls);
+    }
+
+    //returns if souls were consumed. souls are only consumed if player has enough
+    public static boolean consumeSouls(Player player, float souls)
+    {
+        //creative has infinite souls
+        if (player.hasInfiniteMaterials())
+            return true;
+
+        souls = getReducedCost(player, souls);
         if (souls <= 0)
             return true;
 

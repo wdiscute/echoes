@@ -180,6 +180,14 @@ public class DefaultTimelessType extends TimelessType
         return null;
     }
 
+    //plays a sound for everyone in the level
+    private static void playSound(ServerLevel sl, SculkHeartEntity heart, String sound, float volume, float pitch)
+    {
+        PacketDistributor.sendToPlayersNear(
+                sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
+                new ECCBPlaySoundPayload(sound, volume, pitch));
+    }
+
     @Override
     public void tick(ServerLevel sl, TimelessInstance instance)
     {
@@ -201,55 +209,34 @@ public class DefaultTimelessType extends TimelessType
                 heart.getEntityData().set(SculkHeartEntity.CLOSING, closingSequence);
 
                 if (closingSequence == 1)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 1));
+                    playSound(sl, heart, "shriek", 1, 1);
 
                 if (closingSequence == 20)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 0.4f, 0.8f));
+                    playSound(sl, heart, "shriek", 0.4f, 0.8f);
 
                 if (closingSequence == 40)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 1.3f));
+                    playSound(sl, heart, "shriek", 1, 1.3f);
 
                 if (closingSequence == 60)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 0.3f, 1f));
+                    playSound(sl, heart, "shriek", 0.3f, 1f);
 
                 if (closingSequence == 80)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 0.4f));
+                    playSound(sl, heart, "shriek", 1, 0.4f);
 
                 if (closingSequence == 100)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("shriek", 1, 0.5f));
+                    playSound(sl, heart, "shriek", 1, 0.5f);
 
                 if (closingSequence == 70)
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_deactivate", 1, 1f));
-
-                if (closingSequence == 70)
+                {
+                    playSound(sl, heart, "beacon_deactivate", 1, 1f);
                     instance.aura.submitRing(heart.position(), 50, -1.7f);
-
-                if (closingSequence == 90)
-                    instance.aura.submitRing(heart.position(), 50, -1.7f);
+                }
 
                 if (closingSequence == 90)
                 {
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_deactivate", 1, 1f));
-
-                    PacketDistributor.sendToPlayersNear(
-                            sl, null, heart.getX(), heart.getY(), heart.getZ(), 1000,
-                            new ECCBPlaySoundPayload("beacon_activate", 1, 1f));
+                    instance.aura.submitRing(heart.position(), 50, -1.7f);
+                    playSound(sl, heart, "beacon_deactivate", 1, 1f);
+                    playSound(sl, heart, "beacon_activate", 1, 1f);
                 }
 
                 if (closingSequence > CLOSING_PORTAL_TICK - 15)
@@ -270,7 +257,7 @@ public class DefaultTimelessType extends TimelessType
                     sl.getEntitiesOfClass(LanternEntity.class, new AABB(instance.origin).inflate(1000))
                             .forEach(o -> o.remove(Entity.RemovalReason.DISCARDED));
 
-                    //remove heard
+                    //remove heart
                     heart.remove(Entity.RemovalReason.DISCARDED);
                 }
             }

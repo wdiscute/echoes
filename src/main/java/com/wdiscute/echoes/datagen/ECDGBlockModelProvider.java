@@ -4,7 +4,6 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECItems;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -173,13 +172,5 @@ public class ECDGBlockModelProvider extends BlockStateProvider
                 ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL.get(),
                 blockTexture(ECBlocks.SCULKED_DEEPSLATE_BRICKS.get())
         );
-    }
-
-    private String name(Block block)
-    {
-        return block.toString()
-                .replace(Echoes.MOD_ID + ":", "")
-                .replace("Block{", "")
-                .replace("}", "");
     }
 }

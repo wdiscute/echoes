@@ -22,15 +22,16 @@ public class ExtraDamageConsumesHealthPerk extends Perk
     @Override
     public float addDamage(@NotNull EchoDamage damage, PerkInstance instance)
     {
-        float damageToAdd = instance.getDamage();
-        float healthToConsume = instance.getCost();
+        return instance.getDamage();
+    }
 
+    @Override
+    public void onHit(@NotNull EchoDamage damage, PerkInstance instance)
+    {
         //health cost goes straight through, it can't be reduced
         Player player = damage.getPlayer();
         if (player != null)
-            player.hurt(player.damageSources().source(ECDamageTypes.ECHO_NO_KNOCKBACK), healthToConsume);
-
-        return damageToAdd;
+            player.hurt(player.damageSources().source(ECDamageTypes.ECHO_NO_KNOCKBACK), instance.getCost());
     }
 
     @Override

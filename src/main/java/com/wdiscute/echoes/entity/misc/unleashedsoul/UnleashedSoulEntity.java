@@ -114,22 +114,6 @@ public class UnleashedSoulEntity extends Projectile
     }
 
     @Override
-    protected void onHit(HitResult result)
-    {
-        super.onHit(result);
-
-        switch (result.getType())
-        {
-            case ENTITY -> onHitEntity((EntityHitResult) result);
-            case BLOCK -> onHitBlock((BlockHitResult) result);
-
-            default ->
-            {
-            }
-        }
-    }
-
-    @Override
     protected void onHitEntity(EntityHitResult result)
     {
         if (!this.level().isClientSide())
@@ -144,6 +128,8 @@ public class UnleashedSoulEntity extends Projectile
     @Override
     protected void onHitBlock(BlockHitResult result)
     {
+        super.onHitBlock(result);
+
         if (!this.level().isClientSide())
             this.discard();
     }

@@ -41,7 +41,7 @@ import java.util.*;
 
 public interface ECCommands
 {
-    DynamicCommandExceptionType ERROR_ROD = new DynamicCommandExceptionType(
+    DynamicCommandExceptionType ERROR_NO_INSTANCE = new DynamicCommandExceptionType(
             o -> Component.literal("No Timeless Instance found close-by")
     );
 
@@ -404,7 +404,7 @@ public interface ECCommands
         ServerLevel sl = player.serverLevel();
 
         if (!sl.dimension().equals(Echoes.TIMELESS) || TimelessManager.getClosest(sl.getServer(), player.blockPosition(), 1000) == null)
-            throw ERROR_ROD.create(null);
+            throw ERROR_NO_INSTANCE.create(null);
 
         TimelessLevelEntry entry = TimelessLevelEntry.get(id);
         if (entry == null || !entry.type().isAnomaly())
@@ -496,30 +496,6 @@ public interface ECCommands
             mainHandItem.set(ECDataComponents.TIMELESS, UUID.randomUUID());
         }
 
-        return 1;
-    }
-
-    private static int advanceTime(ServerPlayer player, int ticks) throws CommandSyntaxException
-    {
-        ServerLevel sl = player.serverLevel();
-        TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), player.blockPosition());
-
-        if (closest == null)
-            throw ERROR_ROD.create(null);
-
-        closest.addTime(sl, -ticks);
-        return 1;
-    }
-
-    private static int addTime(ServerPlayer player, int ticks) throws CommandSyntaxException
-    {
-        ServerLevel sl = player.serverLevel();
-        TimelessInstance closest = TimelessManager.getClosest(sl.getServer(), player.blockPosition());
-
-        if (closest == null)
-            throw ERROR_ROD.create(null);
-
-        closest.addTime(sl, ticks);
         return 1;
     }
 

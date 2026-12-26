@@ -52,7 +52,27 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL.get())
         ;
 
+        tag(BlockTags.STAIRS)
+                .add(ECBlocks.GLEEMSLATE_STAIRS.get())
+                .add(ECBlocks.CUT_GLEEMSLATE_STAIRS.get())
+                .add(ECBlocks.GLEEMSLATE_TILES_STAIRS.get())
+                .add(ECBlocks.GLEEMSLATE_BRICKS_STAIRS.get())
+                .add(ECBlocks.SCULKED_DEEPSLATE_STAIRS.get())
+                .add(ECBlocks.SCULKED_DEEPSLATE_BRICKS_STAIRS.get())
+        ;
+
+        tag(BlockTags.SLABS)
+                .add(ECBlocks.GLEEMSLATE_SLAB.get())
+                .add(ECBlocks.CUT_GLEEMSLATE_SLAB.get())
+                .add(ECBlocks.GLEEMSLATE_TILES_SLAB.get())
+                .add(ECBlocks.GLEEMSLATE_BRICKS_SLAB.get())
+                .add(ECBlocks.SCULKED_DEEPSLATE_SLAB.get())
+                .add(ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB.get())
+                .add(ECBlocks.SCULK_SLAB.get())
+        ;
+
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(ECBlocks.GLEEMSLATE_ANVIL.get())
                 .add(ECBlocks.PORTAL.get())
                 .add(ECBlocks.TIMELESS_MARKER.get())
                 .add(ECBlocks.PRISMA_STORAGE.get())

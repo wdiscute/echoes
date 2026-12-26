@@ -85,14 +85,14 @@ dependencies {
     jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-1.21.1"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:3.6-NEOFORGE-1.21.1"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.8-NEOFORGE-1.21.1"))
 
     //tiny multiblock lib`
     //jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-1.21.1:4.0.1"))
 
     //fancy tab sections
     //jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-1.21.1"))
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-1.21.1"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-1.21.1"))
 
 
     //EMI

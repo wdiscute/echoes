@@ -4,7 +4,6 @@ import com.wdiscute.echoes.Echoes;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
@@ -20,8 +19,6 @@ public interface ECArmorMaterials
     DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             DeferredRegister.create(Registries.ARMOR_MATERIAL,
                     Echoes.MOD_ID);
-
-    ResourceKey<ArmorMaterial> TIMELOST = ResourceKey.create(Registries.ARMOR_MATERIAL, Echoes.rl("timelost"));
 
     Holder<ArmorMaterial> TIMELOST_MATERIAL =
             ARMOR_MATERIALS.register("custom", () ->

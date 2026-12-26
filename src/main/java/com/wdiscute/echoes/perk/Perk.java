@@ -85,11 +85,6 @@ public abstract class Perk
         return perks;
     }
 
-    public String format(PerkInstance instance, String id)
-    {
-        return "[" + Echoes.FORMAT.format(instance.get(id)) + "]";
-    }
-
     public String num(PerkInstance instance, String id)
     {
         return Echoes.FORMAT.format(instance.get(id));

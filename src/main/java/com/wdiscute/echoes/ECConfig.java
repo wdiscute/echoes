@@ -4,19 +4,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ECConfig
 {
-    private static final ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
-
-    public static final ModConfigSpec.BooleanValue ENABLE_PORTAL_POST_PROCESSING = BUILDER_CLIENT
-            .comment("How portals look")
-            .translation("echoes.configuration.rendering")
-            .push("rendering")
-            .comment("Whether portals should apply the post-processing effects.")
-            .translation("echoes.configuration.enable_portal_post_processing")
-            .define("enable_portal_post_processing", false);
-
-    static final ModConfigSpec SPEC = BUILDER_CLIENT.pop().build();
-
-
     private static final ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.DoubleValue GLOBAL_EXTRA_TIMELESS_LOOT_DROPS = BUILDER_SERVER
@@ -24,7 +11,7 @@ public class ECConfig
             .translation("echoes.configuration.loot")
             .push("loot")
             .comment("Each level will multiply the loot drops by this amount")
-            .translation("echoes.configuration.global_extra_timeless_duration")
+            .translation("echoes.configuration.global_extra_timeless_loot_drops")
             .defineInRange("global_extra_timeless_loot_drops", 0.1d, 0, Float.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue BASE_CHEST_ROLLS = BUILDER_SERVER

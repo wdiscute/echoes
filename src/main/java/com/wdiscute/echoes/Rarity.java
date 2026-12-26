@@ -48,7 +48,7 @@ public enum Rarity implements StringRepresentableAutoForEnums
 
     public Rarity next()
     {
-        int lenght = vals.length;
-        return vals[(this.ordinal() + 1) % lenght];
+        int length = vals.length;
+        return vals[(this.ordinal() + 1) % length];
     }
 }

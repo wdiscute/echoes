@@ -6,6 +6,7 @@ import com.wdiscute.echoes.perk.totem.TotemPerk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.ValueHelper;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class TotemEntity extends Entity implements SyncedSavedDataEntity
 {
@@ -30,6 +32,8 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
     private static final int AREA_TRAIL_TICKS = 40;
 
     public Player player;
+    //saved, finds the player again after they were gone
+    public UUID playerUUID;
     public PerkInstance perkInstance;
     public int cooldown;
 
@@ -83,6 +87,14 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
                 discard();
                 return;
             }
+
+            //owner left or respawned
+            if (player != null && player.isRemoved())
+                player = null;
+
+            //check if the owner is back
+            if (player == null && playerUUID != null)
+                player = level().getPlayerByUUID(playerUUID);
 
             age++;
             perk.onTick(this, perkInstance);
@@ -187,6 +199,7 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
     {
         perkInstance = ValueHelper.read("perk", PerkInstance.CODEC, compoundTag).orElse(null);
         cooldown = ValueHelper.read("cooldown", Codec.INT, compoundTag).orElse(0);
+        playerUUID = ValueHelper.read("player", UUIDUtil.CODEC, compoundTag).orElse(null);
         age = ValueHelper.read("age", Codec.INT, compoundTag).orElse(0);
         rarity = ValueHelper.read("rarity", Rarity.CODEC, compoundTag).orElse(Rarity.COMMON);
         item = ItemStack.parseOptional(registryAccess(), compoundTag.getCompound("item"));
@@ -197,6 +210,8 @@ public class TotemEntity extends Entity implements SyncedSavedDataEntity
     {
         ValueHelper.store("perk", PerkInstance.CODEC, perkInstance, compoundTag);
         ValueHelper.store("cooldown", Codec.INT, cooldown, compoundTag);
+        if (playerUUID != null)
+            ValueHelper.store("player", UUIDUtil.CODEC, playerUUID, compoundTag);
         ValueHelper.store("age", Codec.INT, age, compoundTag);
         ValueHelper.store("rarity", Rarity.CODEC, rarity, compoundTag);
         if (!item.isEmpty())

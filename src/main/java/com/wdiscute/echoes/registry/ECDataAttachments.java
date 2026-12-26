@@ -81,10 +81,10 @@ public interface ECDataAttachments
     //ticks left before the last player alive dies while reality crumbles
     Supplier<AttachmentType<Integer>> CRUMBLING = ATTACHMENT_TYPES.register(
             "crumbling", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT)
                     .build()
     );
 
-    //used for checking if an entity can pick up a lantern of if it already has one
     //lacerate stacks on an entity, synced so clients can show them
     Supplier<AttachmentType<Integer>> LACERATE = ATTACHMENT_TYPES.register(
             "lacerate", () -> AttachmentType.builder(() -> 0)
@@ -101,6 +101,7 @@ public interface ECDataAttachments
                     .build()
     );
 
+    //used for checking if an entity can pick up a lantern of if it already has one
     Supplier<AttachmentType<Boolean>> HAS_LANTERN = ATTACHMENT_TYPES.register(
             "has_lantern", () -> AttachmentType.builder(() -> false)
                     .build()
