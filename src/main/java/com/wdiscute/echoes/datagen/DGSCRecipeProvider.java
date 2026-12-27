@@ -41,6 +41,23 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy(getHasName(ECBlocks.GLEEMSLATE), has(ECBlocks.GLEEMSLATE))
                 .save(output, Echoes.rl("gleemslate_grass"));
 
+        //gleemslate grass slab
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ECBlocks.GLEEMSLATE_GRASS_SLAB, 6)
+                .define('#', ECBlocks.GLEEMSLATE_GRASS)
+                .pattern("###")
+                .unlockedBy(getHasName(ECBlocks.GLEEMSLATE_GRASS), has(ECBlocks.GLEEMSLATE_GRASS))
+                .save(output, Echoes.rl("gleemslate_grass_slab"));
+
+        //prisma block, glass with 4 prisma shards around it
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ECBlocks.PRISMA_BLOCK)
+                .define('P', ECItems.PRISMA_SHARD)
+                .define('G', Items.GLASS)
+                .pattern(" P ")
+                .pattern("PGP")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ECItems.PRISMA_SHARD), has(ECItems.PRISMA_SHARD))
+                .save(output, Echoes.rl("prisma_block"));
+
         //prisma pane, glass pane with 4 prisma shards around it
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ECBlocks.PRISMA_PANE)
                 .define('P', ECItems.PRISMA_SHARD)
@@ -61,6 +78,16 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("NGN")
                 .unlockedBy(getHasName(ECBlocks.PRISMA_PANE), has(ECBlocks.PRISMA_PANE))
                 .save(output, Echoes.rl("prisma_lantern"));
+
+        //prisma lamp, prisma block with 4 gleemslate bricks around it
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ECBlocks.PRISMA_LAMP)
+                .define('G', ECBlocks.GLEEMSLATE_BRICKS)
+                .define('P', ECBlocks.PRISMA_BLOCK)
+                .pattern(" G ")
+                .pattern("GPG")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ECBlocks.PRISMA_BLOCK), has(ECBlocks.PRISMA_BLOCK))
+                .save(output, Echoes.rl("prisma_lamp"));
 
         //gleemslate > gleemslate bricks > cut gleemslate > gleemslate tiles
         //same idea as stone > stone bricks, each 2x2 makes 4 of the next
@@ -127,6 +154,16 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("NDN")
                 .unlockedBy(getHasName(ECItems.SCULK_SPAWN), has(ECItems.SCULK_SPAWN))
                 .save(output, Echoes.rl("sculk_lantern"));
+
+        //sculk lamp, sculk spawn with 4 polished deepslate around it
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ECBlocks.SCULK_LAMP)
+                .define('D', Items.POLISHED_DEEPSLATE)
+                .define('S', ECItems.SCULK_SPAWN)
+                .pattern(" D ")
+                .pattern("DSD")
+                .pattern(" D ")
+                .unlockedBy(getHasName(ECItems.SCULK_SPAWN), has(ECItems.SCULK_SPAWN))
+                .save(output, Echoes.rl("sculk_lamp"));
 
         square(output, ECBlocks.SCULKED_DEEPSLATE_BRICKS, ECBlocks.SCULKED_DEEPSLATE);
 

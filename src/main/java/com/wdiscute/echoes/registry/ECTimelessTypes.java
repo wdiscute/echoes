@@ -29,7 +29,7 @@ public interface ECTimelessTypes
             TIMELESS_TYPES.register("kill_enemies", KillEnemiesTimelessType::new);
 
     DeferredHolder<TimelessType, TimelessType> BOSS_SHORTCUT =
-            TIMELESS_TYPES.register("boss_shortcut", BossShortcutTimelessType::new);
+            TIMELESS_TYPES.register("boss_shortcut", () -> new BossShortcutTimelessType());
 
     static void register(IEventBus eventBus)
     {

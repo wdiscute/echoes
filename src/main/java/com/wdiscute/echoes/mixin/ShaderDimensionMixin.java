@@ -32,5 +32,6 @@ public class ShaderDimensionMixin
         if (!this.dimensionIds.contains("world1")) return;
 
         this.dimensionMap.putIfAbsent(new NamespacedId("echoes", "timeless"), "world1");
+        this.dimensionMap.putIfAbsent(new NamespacedId("echoes", "builder"), "world1");
     }
 }

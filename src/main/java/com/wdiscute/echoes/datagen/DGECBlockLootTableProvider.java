@@ -2,12 +2,22 @@ package com.wdiscute.echoes.datagen;
 
 import com.wdiscute.echoes.blocks.GleemslateBlock;
 import com.wdiscute.echoes.registry.ECBlocks;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyExplosionDecay;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.ArrayList;
@@ -29,7 +39,9 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         //silk touch only, like glass panes
         dropWhenSilkTouch(ECBlocks.PRISMA_PANE.get());
+        dropWhenSilkTouch(ECBlocks.PRISMA_BLOCK.get());
         dropSelf(ECBlocks.PRISMA_LANTERN.get());
+        dropSelf(ECBlocks.PRISMA_LAMP.get());
 
         dropSelf(ECBlocks.GLEEMSLATE_PILLAR.get());
         dropSelf(ECBlocks.TRIMMED_GLEEMSLATE.get());
@@ -37,6 +49,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
 
         //drops gleemslate without silk touch, like grass blocks drop dirt
         add(ECBlocks.GLEEMSLATE_GRASS.get(), b -> createSingleItemTableWithSilkTouch(b, ECBlocks.GLEEMSLATE.get()));
+        add(ECBlocks.GLEEMSLATE_GRASS_SLAB.get(), b -> createGrassSlabTable(b, ECBlocks.GLEEMSLATE_SLAB.get()));
 
         dropSelf(ECBlocks.GLEEMSLATE.get());
         dropSelf(ECBlocks.GLEEMSLATE_STAIRS.get());
@@ -71,9 +84,24 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
         add(ECBlocks.SCULK_SLAB.get(), this::createSlabItemTable);
         dropSelf(ECBlocks.SCULK_PILLAR.get());
         dropSelf(ECBlocks.SCULK_LANTERN.get());
+        dropSelf(ECBlocks.SCULK_LAMP.get());
 
         //shears only, like vines
         add(ECBlocks.SCULK_TENDRIL.get(), createShearsOnlyDrop(ECBlocks.SCULK_TENDRIL.get()));
+    }
+
+    //2 when it's a double slab
+    private LootTable.Builder createGrassSlabTable(Block slab, Block withoutSilkTouch)
+    {
+        return LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .add(LootItem.lootTableItem(slab)
+                        .when(hasSilkTouch())
+                        .otherwise(LootItem.lootTableItem(withoutSilkTouch)))
+                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2))
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(slab)
+                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SlabBlock.TYPE, SlabType.DOUBLE))))
+                .apply(ApplyExplosionDecay.explosionDecay()));
     }
 
     @Override
@@ -84,13 +112,16 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
         list.add(ECBlocks.PORTAL.get());
         list.add(ECBlocks.PRISMA_STORAGE.get());
 
+        list.add(ECBlocks.PRISMA_BLOCK.get());
         list.add(ECBlocks.PRISMA_PANE.get());
         list.add(ECBlocks.PRISMA_LANTERN.get());
+        list.add(ECBlocks.PRISMA_LAMP.get());
 
         list.add(ECBlocks.GLEEMSLATE_PILLAR.get());
         list.add(ECBlocks.TRIMMED_GLEEMSLATE.get());
         list.add(ECBlocks.CHISELED_GLEEMSLATE.get());
         list.add(ECBlocks.GLEEMSLATE_GRASS.get());
+        list.add(ECBlocks.GLEEMSLATE_GRASS_SLAB.get());
 
         list.add(ECBlocks.GLEEMSLATE.get());
         list.add(ECBlocks.GLEEMSLATE_STAIRS.get());
@@ -126,6 +157,7 @@ public class DGECBlockLootTableProvider extends BlockLootSubProvider
         list.add(ECBlocks.SCULK_SLAB.get());
         list.add(ECBlocks.SCULK_PILLAR.get());
         list.add(ECBlocks.SCULK_LANTERN.get());
+        list.add(ECBlocks.SCULK_LAMP.get());
         list.add(ECBlocks.SCULK_TENDRIL.get());
 
 

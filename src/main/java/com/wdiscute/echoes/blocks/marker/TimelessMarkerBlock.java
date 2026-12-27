@@ -2,6 +2,7 @@ package com.wdiscute.echoes.blocks.marker;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.registry.ECBlockEntities;
+import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -39,13 +40,15 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
     {
-        ItemStack stack = new ItemStack(this);
+        return makeStack(state.getValue(TYPE));
+    }
 
-        stack.update(
-                DataComponents.BLOCK_STATE,
-                BlockItemStateProperties.EMPTY,
-                props -> props.with(TYPE, state)
-        );
+    //marker item that places the given type
+    public static ItemStack makeStack(Type type)
+    {
+        ItemStack stack = new ItemStack(ECBlocks.TIMELESS_MARKER.get());
+        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(TYPE, type));
+        stack.set(DataComponents.ITEM_NAME, Component.translatable("echoes.timeless_marker.named", type.getName()));
         return stack;
     }
 
@@ -69,7 +72,12 @@ public class TimelessMarkerBlock extends HorizontalDirectionalBlock implements E
         CHEST,
         ANOMALY,
         BOSS,
-        DUMMY
+        DUMMY;
+
+        public Component getName()
+        {
+            return Component.translatable("echoes.timeless_marker." + getSerializedName());
+        }
     }
 
     @Override

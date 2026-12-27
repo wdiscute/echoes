@@ -3,6 +3,9 @@ package com.wdiscute.echoes.timeless.type;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.builder.BuilderField;
+import com.wdiscute.echoes.builder.BuilderManager;
+import com.wdiscute.echoes.builder.BuilderReport;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEntity;
 import com.wdiscute.echoes.registry.ECEntities;
 import com.wdiscute.echoes.timeless.TimelessData;
@@ -10,10 +13,14 @@ import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.echoes.timeless.TimelessManager;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.ValueHelper;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +53,8 @@ public abstract class TimelessType
                         return Echoes.TIMELESS_TYPE_REGISTRY.get(loc).codec();
                     });
 
+    public static final StreamCodec<ByteBuf, TimelessType> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+
     public abstract MapCodec<? extends TimelessType> codec();
 
     public abstract DeferredHolder<TimelessType, TimelessType> getRegistryHolder();
@@ -57,6 +66,43 @@ public abstract class TimelessType
         if (getRegistryHolder() == null)
             throw new IllegalStateException("Timeless type " + this + " does not have a registry holder!");
         return getRegistryHolder();
+    }
+
+    public ResourceLocation getId()
+    {
+        return getRegistryHolderOrThrow().getId();
+    }
+
+    public Component getName()
+    {
+        return Component.translatable(getId().toLanguageKey("timeless_type"));
+    }
+
+    public Component getInfo()
+    {
+        return Component.translatable(getId().toLanguageKey("timeless_type", "info"));
+    }
+
+    //if levels of this type can be made in the level builder
+    public boolean isBuildable()
+    {
+        return true;
+    }
+
+    //fields the level builder shows for this type
+    public List<BuilderField<TimelessType>> getBuilderFields()
+    {
+        return List.of();
+    }
+
+    //adds what's missing in a level of this type to the level builder checks
+    public void checkLevel(BuilderReport report)
+    {
+    }
+
+    public static List<TimelessType> getBuildableTypes()
+    {
+        return Echoes.TIMELESS_TYPE_REGISTRY.stream().filter(TimelessType::isBuildable).toList();
     }
 
     //fresh copy with the same params
@@ -185,7 +231,12 @@ public abstract class TimelessType
     public static void markCompleted(TimelessInstance instance, ServerPlayer... players)
     {
         for (ServerPlayer player : players)
-            TimelessData.increaseStageCount(player, instance.timelessLevel.id());
+        {
+            if (instance.builderLevel != null)
+                BuilderManager.setBeaten(player, instance);
+            else
+                TimelessData.increaseStageCount(player, instance.timelessLevel.id());
+        }
     }
 
     //turns the player into a spectator with a specter where they died

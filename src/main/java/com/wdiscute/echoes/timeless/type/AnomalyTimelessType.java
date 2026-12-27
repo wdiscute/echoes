@@ -20,6 +20,10 @@ public abstract class AnomalyTimelessType extends TimelessType
     //where players get sent back to in the parent level
     public BlockPos returnPos = BlockPos.ZERO;
 
+    //non saved
+    //depth of a level builder playtest
+    public int playtestDepth = 0;
+
     @Override
     public final boolean isAnomaly()
     {
@@ -29,7 +33,7 @@ public abstract class AnomalyTimelessType extends TimelessType
     @Override
     public int getDepth()
     {
-        if (parentInstance == null) return 0;
+        if (parentInstance == null) return playtestDepth;
 
         TimelessInstance parent = TimelessManager.getOrNull(ServerLifecycleHooks.getCurrentServer(), parentInstance);
         return parent == null ? 0 : parent.type.getDepth();

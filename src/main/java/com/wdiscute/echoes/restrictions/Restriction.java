@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.builder.BuilderField;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -71,6 +72,44 @@ public abstract class Restriction
     public Component getDefaultJeiText()
     {
         return Component.empty();
+    }
+
+    public ResourceLocation getId()
+    {
+        return getRegistryHolderOrThrow().getId();
+    }
+
+    public Component getName()
+    {
+        return Component.translatable(getId().toLanguageKey("restriction"));
+    }
+
+    public Component getInfo()
+    {
+        return Component.translatable(getId().toLanguageKey("restriction", "info"));
+    }
+
+    //if it can be added to levels in the level builder
+    public boolean isBuildable()
+    {
+        return true;
+    }
+
+    //fields the level builder shows for this restriction
+    public List<BuilderField<Restriction>> getBuilderFields()
+    {
+        return List.of();
+    }
+
+    //version used by an exported level, for restrictions that need its id
+    public Restriction forLevel(ResourceLocation level)
+    {
+        return this;
+    }
+
+    public static List<Restriction> getBuildableRestrictions()
+    {
+        return Echoes.RESTRICTION_REGISTRY.stream().filter(Restriction::isBuildable).toList();
     }
 
     public abstract MapCodec<? extends Restriction> codec();

@@ -67,6 +67,12 @@ public class KilledEntityRestriction extends Restriction
     }
 
     @Override
+    public boolean isBuildable()
+    {
+        return false;
+    }
+
+    @Override
     public MapCodec<? extends Restriction> codec()
     {
         return CODEC;

@@ -35,7 +35,7 @@ public record TimelessInventory(Map<ResourceLocation, MaybeStack> inventory)
     }
 
     //replaces the items in every swapper's slots, returns the ones that were there
-    private static Map<ResourceLocation, MaybeStack> replaceItems(Player player, Map<ResourceLocation, MaybeStack> newItems)
+    public static Map<ResourceLocation, MaybeStack> replaceItems(Player player, Map<ResourceLocation, MaybeStack> newItems)
     {
         Map<ResourceLocation, MaybeStack> oldItems = new ConcurrentHashMap<>();
 

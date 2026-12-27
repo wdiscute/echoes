@@ -8,9 +8,14 @@ import com.wdiscute.echoes.restrictions.Restriction;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.HubTimelessType;
 import com.wdiscute.echoes.timeless.type.TimelessType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -28,9 +33,21 @@ public record TimelessLevelEntry(ResourceLocation id, int weight, List<Restricti
             ).apply(instance, TimelessLevelEntry::new)
     );
 
+    public static final StreamCodec<RegistryFriendlyByteBuf, TimelessLevelEntry> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+
     public int getWeight(@Nullable TimelessInstance instance, @Nullable Player player)
     {
         return Restriction.resolveWeight(weight, restrictions, instance, player, null);
+    }
+
+    //translated name, or one made from the id
+    public Component getName()
+    {
+        String[] words = id.getPath().substring(id.getPath().lastIndexOf('/') + 1).split("_");
+        for (int i = 0; i < words.length; i++)
+            words[i] = StringUtils.capitalize(words[i]);
+
+        return Component.translatableWithFallback("echoes." + id.toLanguageKey(), String.join(" ", words));
     }
 
     public static @Nullable TimelessLevelEntry get(ResourceLocation id)

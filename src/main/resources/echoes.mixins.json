@@ -8,6 +8,7 @@
     "FoodDataMixin",
     "GetNameMixin",
     "ItemStackMixin",
+    "LevelChunkMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
     "ShaderDimensionMixin",
@@ -18,6 +19,7 @@
     "defaultRequire": 1
   },
   "client": [
+    "KeyMappingLookupMixin",
     "AdvancementWidgetMixin",
     "GuiMixin"
   ]

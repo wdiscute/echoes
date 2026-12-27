@@ -3,6 +3,8 @@ package com.wdiscute.echoes.timeless.type;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.echoes.builder.BuilderField;
+import com.wdiscute.echoes.builder.BuilderReport;
 import com.wdiscute.echoes.registry.ECTimelessTypes;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import com.wdiscute.utils.ValueHelper;
@@ -19,6 +21,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class KillEnemiesTimelessType extends AnomalyTimelessType implements TimedTimelessType
 {
@@ -126,6 +129,21 @@ public class KillEnemiesTimelessType extends AnomalyTimelessType implements Time
         super.loadAdditional(tag);
         kills = ValueHelper.read("kills", Codec.INT, tag).orElse(0);
         timeToExit = ValueHelper.read("time_to_exit", Codec.LONG, tag).orElse(Long.MAX_VALUE);
+    }
+
+    @Override
+    public List<BuilderField<TimelessType>> getBuilderFields()
+    {
+        return List.of(
+                BuilderField.number("echoes.level_builder.kills_label", killsNeeded, 1, 999, o -> new KillEnemiesTimelessType(o, durationTicks)),
+                BuilderField.number("echoes.level_builder.seconds_label", durationTicks / 20, 1, 3600, o -> new KillEnemiesTimelessType(killsNeeded, o * 20)));
+    }
+
+    @Override
+    public void checkLevel(BuilderReport report)
+    {
+        if (report.getEnemies() < killsNeeded)
+            report.warn("few_enemies", null, killsNeeded, report.getEnemies());
     }
 
     @Override

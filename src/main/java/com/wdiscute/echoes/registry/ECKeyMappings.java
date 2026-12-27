@@ -24,6 +24,22 @@ public interface ECKeyMappings {
             CATEGORY
     );
 
+    //opens the page of the level being built
+    KeyMapping BUILDER_MENU = new KeyMapping(
+            "key.echoes.builder_menu",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_B),
+            CATEGORY
+    );
+
+    //jumps between the prisma and sculk side in the level builder
+    KeyMapping BUILDER_SWITCH_SIDE = new KeyMapping(
+            "key.echoes.builder_switch_side",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_G),
+            CATEGORY
+    );
+
     //held over an item to show its keywords
     KeyMapping KEYWORDS = new KeyMapping(
             "key.echoes.keywords",

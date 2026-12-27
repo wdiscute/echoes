@@ -181,6 +181,12 @@ public class HubTimelessType extends TimelessType
     }
 
     @Override
+    public boolean isBuildable()
+    {
+        return false;
+    }
+
+    @Override
     public MapCodec<? extends TimelessType> codec()
     {
         return CODEC;

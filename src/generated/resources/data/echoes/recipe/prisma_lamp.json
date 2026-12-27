@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": {
+      "item": "echoes:gleemslate_bricks"
+    },
+    "P": {
+      "item": "echoes:prisma_block"
+    }
+  },
+  "pattern": [
+    " G ",
+    "GPG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "echoes:prisma_lamp"
+  }
+}

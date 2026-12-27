@@ -3,6 +3,8 @@ package com.wdiscute.echoes.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageContainer;
+import com.wdiscute.echoes.builder.BuilderReturn;
+import com.wdiscute.echoes.builder.PlaytestReturn;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.damage.Fester;
 import com.wdiscute.echoes.timeless.TimelessData;
@@ -141,6 +143,22 @@ public interface ECDataAttachments
     Supplier<AttachmentType<Map<ResourceKey<EchoDamageType>, Float>>> DAMAGE_DEALT = ATTACHMENT_TYPES.register(
             "damage_dealt", () -> AttachmentType.builder(() -> Map.<ResourceKey<EchoDamageType>, Float>of())
                     .serialize(Codec.unboundedMap(ResourceKey.codec(Echoes.DAMAGE_TYPE_KEY), Codec.FLOAT))
+                    .copyOnDeath()
+                    .build()
+    );
+
+    //where the player was and what they carried before entering the level builder
+    Supplier<AttachmentType<BuilderReturn>> BUILDER_RETURN = ATTACHMENT_TYPES.register(
+            "builder_return", () -> AttachmentType.builder(() -> BuilderReturn.EMPTY)
+                    .serialize(BuilderReturn.CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
+
+    //everything a playtest changes on the player, put back once it ends
+    Supplier<AttachmentType<PlaytestReturn>> PLAYTEST_RETURN = ATTACHMENT_TYPES.register(
+            "playtest_return", () -> AttachmentType.builder(() -> PlaytestReturn.EMPTY)
+                    .serialize(PlaytestReturn.CODEC)
                     .copyOnDeath()
                     .build()
     );

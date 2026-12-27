@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
+import com.wdiscute.echoes.builder.BuilderManager;
+import com.wdiscute.echoes.builder.BuilderSession;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.mixin.ServerGamePacketListenerAccessor;
 import com.wdiscute.echoes.registry.*;
@@ -218,6 +220,8 @@ public class TimelessInstance
     public TimelessLevelEntry timelessLevel;
     public TimelessType type;
     public int grace;
+    //level being playtested from the builder, null in normal runs
+    public @Nullable UUID builderLevel;
     public final SculkAuraProcessor aura = new SculkAuraProcessor();
 
     //non saved
@@ -308,6 +312,16 @@ public class TimelessInstance
 
         type.onPlayerRemoved(player, this);
 
+        //playtest over, back to the builder
+        if (player.hasData(ECDataAttachments.PLAYTEST_RETURN))
+        {
+            if (phase == Phase.FINISHED && !player.isSpectator())
+                BuilderManager.setBeaten(player, this);
+
+            BuilderSession.endPlaytest(player);
+            return;
+        }
+
         //set to survival
         if (player.isSpectator())
             player.setGameMode(GameType.SURVIVAL);
@@ -386,7 +400,7 @@ public class TimelessInstance
         attemptLoad(player, sl);
 
         //if player is not on timeless (hub/previous level), swap inventory
-        if (!player.level().dimension().equals(Echoes.TIMELESS) && ECConfig.INVENTORY_SWAP.get())
+        if (!player.level().dimension().equals(Echoes.TIMELESS) && ECConfig.INVENTORY_SWAP.get() && !player.hasData(ECDataAttachments.PLAYTEST_RETURN))
             player.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(player);
 
         //trigger perks
@@ -434,15 +448,23 @@ public class TimelessInstance
         }
 
         //actually spawn structure
-        doSpawnStructure(sl, timelessLevel.id().withSuffix("/sculk_"), true, player);
-        doSpawnStructure(sl, timelessLevel.id().withSuffix("/prisma_"), false, player);
+        doSpawnStructure(sl, "sculk", true, player);
+        doSpawnStructure(sl, "prisma", false, player);
     }
 
-    private void doSpawnStructure(ServerLevel sl, ResourceLocation template, boolean sculk, ServerPlayer player)
+    private void doSpawnStructure(ServerLevel sl, String layer, boolean sculk, ServerPlayer player)
     {
         StructureTemplateManager manager = sl.getStructureManager();
-        StructurePlaceSettings placeSettings = new StructurePlaceSettings().setKnownShape(false);
 
+        //whole layer in one structure
+        Optional<StructureTemplate> whole = manager.get(timelessLevel.id().withSuffix("/" + layer));
+        if (whole.isPresent())
+        {
+            placeTemplate(sl, whole.get(), origin, sculk, player);
+            return;
+        }
+
+        //layer split into 48 block pieces, from a11 to z99
         for (int i = 0; i < 26; i++)
         {
             String letter = String.valueOf((char) ('a' + i));
@@ -451,25 +473,36 @@ public class TimelessInstance
             {
                 for (int k = 0; k < 9; k++)
                 {
-                    //from a00 to k99
-                    ResourceLocation id = template.withSuffix(letter + (j + 1) + (k + 1));
-                    Optional<StructureTemplate> st = manager.get(id);
+                    ResourceLocation id = timelessLevel.id().withSuffix("/" + layer + "_" + letter + (j + 1) + (k + 1));
+                    Optional<StructureTemplate> piece = manager.get(id);
 
-                    //if "structure_`letter``i`" doesn't exist, skip to next
-                    if (st.isEmpty())
+                    //if the piece doesn't exist, skip to next
+                    if (piece.isEmpty())
                         break;
 
-                    BlockPos placementBP = origin.offset(j * 48, k * 48, i * 48);
-                    st.get().placeInWorld(sl, placementBP, origin,
-                            placeSettings, StructureBlockEntity.createRandom(0), 2);
-
-                    //run processors for each block in structure bounds
-                    for (int x = placementBP.getX(); x < placementBP.getX() + 48; x++)
-                        for (int y = placementBP.getY(); y < placementBP.getY() + 48; y++)
-                            for (int z = placementBP.getZ(); z < placementBP.getZ() + 48; z++)
-                                TimelessProcessor.process(this, sl, sl.getBlockState(new BlockPos(x, y, z)), new BlockPos(x, y, z), sculk, player);
+                    placeTemplate(sl, piece.get(), origin.offset(j * 48, k * 48, i * 48), sculk, player);
                 }
             }
+        }
+    }
+
+    //places a structure of any size and runs processors for each of its blocks
+    private void placeTemplate(ServerLevel sl, StructureTemplate template, BlockPos corner, boolean sculk, ServerPlayer player)
+    {
+        template.placeInWorld(sl, corner, origin,
+                new StructurePlaceSettings().setKnownShape(false), StructureBlockEntity.createRandom(0), 2);
+
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(template.getSize()).offset(-1, -1, -1)))
+        {
+            BlockState state = sl.getBlockState(pos);
+            if (state.isAir()) continue;
+
+            BlockPos bp = pos.immutable();
+            TimelessProcessor.process(this, sl, state, bp, sculk, player);
+
+            //leave nothing from the sculk layer in the world
+            if (sculk)
+                sl.setBlock(bp, Blocks.AIR.defaultBlockState(), FLAGS);
         }
     }
 
@@ -487,9 +520,11 @@ public class TimelessInstance
                             TimelessLevelEntry structure,
                             Optional<TimelessType> type,
                             CompoundTag typeData,
-                            int grace
+                            int grace,
+                            Optional<UUID> builderLevel
     )
     {
+        this.builderLevel = builderLevel.orElse(null);
         this.grace = grace;
         this.uuid = uuid;
         this.origin = origin;
@@ -514,7 +549,8 @@ public class TimelessInstance
                 TimelessLevelEntry.HUB,
                 Optional.of(new DefaultTimelessType()),
                 new CompoundTag(),
-                200
+                200,
+                Optional.empty()
         );
     }
 
@@ -529,6 +565,7 @@ public class TimelessInstance
                     TimelessLevelEntry.CODEC.fieldOf("level").forGetter(o -> o.timelessLevel),
                     TimelessType.CODEC.optionalFieldOf("type").forGetter(o -> Optional.of(o.type)),
                     CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save()),
-                    Codec.INT.optionalFieldOf("grace", 200).forGetter(o -> o.grace)
+                    Codec.INT.optionalFieldOf("grace", 200).forGetter(o -> o.grace),
+                    UUIDUtil.CODEC.optionalFieldOf("builder_level").forGetter(o -> Optional.ofNullable(o.builderLevel))
             ).apply(instance, TimelessInstance::new));
 }

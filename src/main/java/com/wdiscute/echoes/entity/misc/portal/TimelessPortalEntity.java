@@ -290,6 +290,9 @@ public class TimelessPortalEntity extends Entity
     //instanceUUID is the hub to send players to when outside timeless, or the anomaly instance for anomaly portals
     public void usePortal(ServerLevel sl, ServerPlayer player)
     {
+        //only decoration in the level builder
+        if (sl.dimension().equals(Echoes.BUILDER)) return;
+
         BlockPos portalPos = getPortalPos();
         MinecraftServer server = sl.getServer();
 

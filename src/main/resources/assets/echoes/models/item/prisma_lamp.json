@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "echoes:block/prisma_lamp",
+    "frame": "echoes:block/prisma_lamp",
+    "prisma": "echoes:block/prisma_pane_particle"
+  },
+  "elements": [
+    {
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "down": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" },
+        "up": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" },
+        "north": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" },
+        "south": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" },
+        "west": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" },
+        "east": { "uv": [ 0, 0, 16, 16 ], "texture": "#frame" }
+      }
+    },
+    {
+      "from": [ 0.25, 0.25, 0.25 ],
+      "to": [ 15.75, 15.75, 15.75 ],
+      "faces": {
+        "down": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" },
+        "up": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" },
+        "north": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" },
+        "south": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" },
+        "west": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" },
+        "east": { "uv": [ 0, 0, 16, 16 ], "texture": "#prisma" }
+      }
+    }
+  ]
+}

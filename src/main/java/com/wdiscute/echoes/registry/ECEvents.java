@@ -5,6 +5,9 @@ import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.builder.BuilderManager;
+import com.wdiscute.echoes.builder.BuilderMirror;
+import com.wdiscute.echoes.builder.BuilderSession;
 import com.wdiscute.echoes.damage.EchoDamage;
 import com.wdiscute.echoes.damage.EchoDamageType;
 import com.wdiscute.echoes.damage.Fester;
@@ -82,6 +85,13 @@ public class ECEvents
 
         if (sl.dimension().equals(Echoes.TIMELESS))
             TimelessManager.getSavedData(sl.getServer()).tick(sl);
+
+        //mirror this tick's changes to the sculk side
+        if (sl.dimension().equals(Echoes.BUILDER))
+        {
+            BuilderMirror.applyChanges(sl);
+            BuilderManager.get(sl.getServer()).ticking = false;
+        }
     }
 
     @SubscribeEvent
@@ -116,6 +126,13 @@ public class ECEvents
             //if not inside any instance
             if (TimelessManager.getClosest(sl.getServer(), sp.blockPosition(), 1000) == null)
             {
+                //playtest closed while they were away
+                if (sp.hasData(ECDataAttachments.PLAYTEST_RETURN))
+                {
+                    BuilderSession.endPlaytest(sp);
+                    return;
+                }
+
                 if (sp.isSpectator())
                     sp.setGameMode(GameType.SURVIVAL);
 
@@ -154,6 +171,31 @@ public class ECEvents
     }
 
     @SubscribeEvent
+    public static void builderTick(LevelTickEvent.Pre event)
+    {
+        if (event.getLevel() instanceof ServerLevel sl && sl.dimension().equals(Echoes.BUILDER))
+        {
+            BuilderManager.get(sl.getServer()).ticking = true;
+            BuilderSession.keepSidesLoaded(sl);
+            BuilderSession.sendOverlay(sl);
+        }
+    }
+
+    @SubscribeEvent
+    public static void playerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event)
+    {
+        if (event.getEntity() instanceof ServerPlayer sp)
+            BuilderSession.onChangedDimension(sp);
+    }
+
+    @SubscribeEvent
+    public static void playerRespawned(PlayerEvent.PlayerRespawnEvent event)
+    {
+        if (event.getEntity() instanceof ServerPlayer sp)
+            BuilderSession.onChangedDimension(sp);
+    }
+
+    @SubscribeEvent
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
     {
         SoulsAPI.receivePendingSouls(event.getEntity());
@@ -171,6 +213,10 @@ public class ECEvents
     {
         //return if not server
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+
+        //falling out of the level builder brings them back up
+        if (sp.level().dimension().equals(Echoes.BUILDER) && sp.getY() < sp.level().getMinBuildHeight() - 16)
+            sp.teleportTo(sp.getX(), 100, sp.getZ());
 
         //return if not in timeless
         if (!sp.level().dimension().equals(Echoes.TIMELESS)) return;
@@ -386,6 +432,48 @@ public class ECEvents
                 ECCBPlaySoundPayload.TYPE,
                 ECCBPlaySoundPayload.STREAM_CODEC,
                 ECCBPlaySoundPayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBMyLevelsPayload.TYPE,
+                ECCBMyLevelsPayload.STREAM_CODEC,
+                ECCBMyLevelsPayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBBuilderLevelPayload.TYPE,
+                ECCBBuilderLevelPayload.STREAM_CODEC,
+                ECCBBuilderLevelPayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBBuilderOverlayPayload.TYPE,
+                ECCBBuilderOverlayPayload.STREAM_CODEC,
+                ECCBBuilderOverlayPayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBLevelFilePayload.TYPE,
+                ECCBLevelFilePayload.STREAM_CODEC,
+                ECCBLevelFilePayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBBuilderActionPayload.TYPE,
+                ECSBBuilderActionPayload.STREAM_CODEC,
+                ECSBBuilderActionPayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBBuilderPairPayload.TYPE,
+                ECSBBuilderPairPayload.STREAM_CODEC,
+                ECSBBuilderPairPayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBLevelFilePayload.TYPE,
+                ECSBLevelFilePayload.STREAM_CODEC,
+                ECSBLevelFilePayload::handle
         );
 
         registrar.playToServer(

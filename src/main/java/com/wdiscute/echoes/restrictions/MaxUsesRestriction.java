@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.builder.BuilderField;
 import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessData;
 import com.wdiscute.echoes.timeless.TimelessInstance;
@@ -12,6 +13,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class MaxUsesRestriction extends Restriction
 {
@@ -26,7 +29,7 @@ public class MaxUsesRestriction extends Restriction
 
     public MaxUsesRestriction()
     {
-        this(Echoes.MISSINGNO, Integer.MAX_VALUE);
+        this(Echoes.MISSINGNO, 1);
     }
 
     public MaxUsesRestriction(ResourceLocation level, int max)
@@ -44,6 +47,19 @@ public class MaxUsesRestriction extends Restriction
         if (TimelessData.get(player).levelsCompleted().get(level) >= max) return IMPOSSIBLE;
 
         return 0;
+    }
+
+    @Override
+    public List<BuilderField<Restriction>> getBuilderFields()
+    {
+        return List.of(BuilderField.number("echoes.level_builder.max_uses_label", max, 1, 9999, o -> new MaxUsesRestriction(level, o)));
+    }
+
+    //without a level it's about the one that has it
+    @Override
+    public Restriction forLevel(ResourceLocation level)
+    {
+        return this.level.equals(Echoes.MISSINGNO) ? new MaxUsesRestriction(level, max) : this;
     }
 
     @Override

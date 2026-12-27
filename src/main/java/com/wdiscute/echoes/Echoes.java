@@ -37,6 +37,9 @@ public class Echoes
 
     public static final ResourceKey<Level> TIMELESS = ResourceKey.create(Registries.DIMENSION, rl("timeless"));
 
+    //dimension players build levels in
+    public static final ResourceKey<Level> BUILDER = ResourceKey.create(Registries.DIMENSION, rl("builder"));
+
     public static final ResourceKey<Registry<Perk>> PERK =
             ResourceKey.createRegistryKey(Echoes.rl("perk"));
 
@@ -127,6 +130,7 @@ public class Echoes
         TimelessProcessor.addDefaultProcessors();
 
         modContainer.registerConfig(ModConfig.Type.SERVER, ECConfig.SPEC_SERVER);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ECConfig.SPEC_CLIENT);
         Utils.registerConfigScreen(0xff005249);
     }
 

@@ -1,6 +1,7 @@
 package com.wdiscute.echoes.registry;
 
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.item.BlueprintItem;
 import com.wdiscute.echoes.upgrades.BlacksmithEntry;
 import net.mcexpanded.fancytabsections.FancyTabSections;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,7 +37,7 @@ public interface ECCreativeModeTabs
                         .setBannerColor(0xff344545)
 
                         .add(ECBlocks.PORTAL)
-                        .add(ECBlocks.TIMELESS_MARKER)
+                        .add((registryAccess) -> Arrays.stream(TimelessMarkerBlock.Type.values()).map(TimelessMarkerBlock::makeStack).toList())
                         .add(ECBlocks.FLOATER)
                         .add(ECBlocks.GLEEMSLATE_ANVIL)
                         .add(ECItems.SOUL_HEART_CONTAINER)
@@ -136,8 +138,8 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.SCULK_PILLAR)
                         .add(ECBlocks.SCULK_SLAB)
                         .add(ECBlocks.SCULK_LANTERN)
+                        .add(ECBlocks.SCULK_LAMP)
 
-                        .add(Items.AIR)
                         .add(Items.AIR)
                         .add(Items.AIR)
                         .add(Items.AIR)
@@ -182,15 +184,15 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.GLEEMSLATE_BRICKS_SLAB)
                         .add(ECBlocks.GLEEMSLATE_BRICKS)
 
-                        .add(Items.AIR)
                         .add(ECBlocks.GLEEMSLATE_GRASS)
+                        .add(ECBlocks.GLEEMSLATE_GRASS_SLAB)
                         .add(ECBlocks.CHISELED_GLEEMSLATE)
-                        .add(Items.AIR)
+                        .add(ECBlocks.PRISMA_BLOCK)
                         .add(ECBlocks.PRISMA_PANE)
                         .add(ECBlocks.PRISMA_LANTERN)
+                        .add(ECBlocks.PRISMA_LAMP)
                         .add(ECBlocks.GLEEMSLATE_PILLAR)
                         .add(ECBlocks.TRIMMED_GLEEMSLATE)
-                        .add(Items.AIR)
         );
     }
 

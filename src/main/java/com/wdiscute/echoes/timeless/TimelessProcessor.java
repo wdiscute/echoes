@@ -177,7 +177,7 @@ public class TimelessProcessor
         });
     }
 
-    private static float getYRot(BlockState state)
+    public static float getYRot(BlockState state)
     {
         return switch (state.getValue(TimelessMarkerBlock.FACING))
         {

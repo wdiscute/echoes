@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.registry;
 
+import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.RealityCrumbleLayer;
 import com.wdiscute.echoes.TimelessGUILayer;
@@ -11,6 +12,9 @@ import com.wdiscute.echoes.blocks.floater.FloaterScreen;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerScreen;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageItemRenderer;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageRenderer;
+import com.wdiscute.echoes.builder.client.BuilderButton;
+import com.wdiscute.echoes.builder.client.BuilderClient;
+import com.wdiscute.echoes.builder.client.BuilderOverlayLayer;
 import com.wdiscute.echoes.damage.FesterRenderer;
 import com.wdiscute.echoes.damage.LacerateRenderer;
 import com.wdiscute.echoes.item.buildingstick.BuildingStickItem;
@@ -29,6 +33,7 @@ import com.wdiscute.echoes.blocks.floater.FloaterBlockRenderer;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerRenderer;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternRenderer;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneRenderer;
+import com.wdiscute.echoes.blocks.prismablock.PrismaBlockRenderer;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderModel;
 import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderRenderer;
@@ -72,6 +77,9 @@ import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -112,6 +120,7 @@ public class ECClientEvents
     {
         event.registerAboveAll(Echoes.rl("echoes_gui"), new TimelessGUILayer());
         event.registerAboveAll(Echoes.rl("building_stick"), new BuildingStickLayer());
+        event.registerAboveAll(Echoes.rl("level_builder"), new BuilderOverlayLayer());
         event.registerAboveAll(Echoes.rl("reality_crumble"), new RealityCrumbleLayer());
     }
 
@@ -121,6 +130,58 @@ public class ECClientEvents
         event.register(ECKeyMappings.EMOTE);
         event.register(ECKeyMappings.KEYWORDS);
         event.register(ECKeyMappings.BUILDING_WHEEL);
+        event.register(ECKeyMappings.BUILDER_MENU);
+        event.register(ECKeyMappings.BUILDER_SWITCH_SIDE);
+    }
+
+    @SubscribeEvent
+    public static void clientTick(ClientTickEvent.Post event)
+    {
+        BuilderClient.tick();
+    }
+
+    //the level builder overlay is moved from the chat
+    @SubscribeEvent
+    public static void overlayPressed(ScreenEvent.MouseButtonPressed.Pre event)
+    {
+        if (event.getScreen() instanceof ChatScreen && event.getButton() == 0 && BuilderOverlayLayer.startDrag(event.getMouseX(), event.getMouseY()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void overlayDragged(ScreenEvent.MouseDragged.Pre event)
+    {
+        if (BuilderOverlayLayer.drag(event.getMouseX(), event.getMouseY()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void overlayReleased(ScreenEvent.MouseButtonReleased.Pre event)
+    {
+        BuilderOverlayLayer.stopDrag();
+    }
+
+    @SubscribeEvent
+    public static void overlayScreenClosed(ScreenEvent.Closing event)
+    {
+        BuilderOverlayLayer.stopDrag();
+    }
+
+    @SubscribeEvent
+    public static void builderButtons(ScreenEvent.Init.Post event)
+    {
+        //main menu
+        if (event.getScreen() instanceof TitleScreen)
+        {
+            BuilderClient.pending = null;
+
+            if (ECConfig.SHOW_BUILDER_BUTTON.get())
+                BuilderButton.addNextTo(event, "menu.singleplayer");
+        }
+
+        //escape menu
+        if (event.getScreen() instanceof PauseScreen && BuilderClient.canOpen())
+            BuilderButton.addNextTo(event, "menu.returnToGame");
     }
 
     @SubscribeEvent
@@ -378,6 +439,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.FLOATER.get(), FloaterBlockRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.TIMELESS_MARKER.get(), TimelessMarkerRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_PANE.get(), PrismaPaneRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_BLOCK.get(), PrismaBlockRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_LANTERN.get(), PrismaLanternRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.CASKET.get(), CasketRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.GLEEMSLATE_ANVIL.get(), GleemslateAnvilRenderer::new);
@@ -480,7 +542,8 @@ public class ECClientEvents
                         level != null && pos != null
                                 ? BiomeColors.getAverageGrassColor(level, pos)
                                 : GrassColor.get(0.5D, 1.0D),
-                ECBlocks.GLEEMSLATE_GRASS.get()
+                ECBlocks.GLEEMSLATE_GRASS.get(),
+                ECBlocks.GLEEMSLATE_GRASS_SLAB.get()
         );
     }
 
@@ -490,7 +553,8 @@ public class ECClientEvents
         //same default grass color vanilla uses for the grass block item
         event.register(
                 (stack, tintIndex) -> GrassColor.get(0.5D, 1.0D),
-                ECBlocks.GLEEMSLATE_GRASS.get()
+                ECBlocks.GLEEMSLATE_GRASS.get(),
+                ECBlocks.GLEEMSLATE_GRASS_SLAB.get()
         );
     }
 }

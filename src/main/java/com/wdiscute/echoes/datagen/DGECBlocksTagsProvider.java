@@ -62,6 +62,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
         ;
 
         tag(BlockTags.SLABS)
+                .add(ECBlocks.GLEEMSLATE_GRASS_SLAB.get())
                 .add(ECBlocks.GLEEMSLATE_SLAB.get())
                 .add(ECBlocks.CUT_GLEEMSLATE_SLAB.get())
                 .add(ECBlocks.GLEEMSLATE_TILES_SLAB.get())
@@ -77,8 +78,10 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.TIMELESS_MARKER.get())
                 .add(ECBlocks.PRISMA_STORAGE.get())
 
+                .add(ECBlocks.PRISMA_BLOCK.get())
                 .add(ECBlocks.PRISMA_PANE.get())
                 .add(ECBlocks.PRISMA_LANTERN.get())
+                .add(ECBlocks.PRISMA_LAMP.get())
                 .add(ECBlocks.RESONANCE_CRYSTAL.get())
                 .add(ECBlocks.PRISMA_BARRIER.get())
 
@@ -86,6 +89,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.TRIMMED_GLEEMSLATE.get())
                 .add(ECBlocks.CHISELED_GLEEMSLATE.get())
                 .add(ECBlocks.GLEEMSLATE_GRASS.get())
+                .add(ECBlocks.GLEEMSLATE_GRASS_SLAB.get())
 
                 .add(ECBlocks.GLEEMSLATE.get())
                 .add(ECBlocks.GLEEMSLATE_SLAB.get())
@@ -110,6 +114,7 @@ public class DGECBlocksTagsProvider extends BlockTagsProvider
                 .add(ECBlocks.SCULK_PILLAR.get())
                 .add(ECBlocks.SCULK_SLAB.get())
                 .add(ECBlocks.SCULK_LANTERN.get())
+                .add(ECBlocks.SCULK_LAMP.get())
 
 
                 .add(ECBlocks.SCULKED_DEEPSLATE.get())

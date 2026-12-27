@@ -19,7 +19,7 @@ public class TutorialTimelessType extends DefaultTimelessType
     {
         //display name
         player.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("echoes." + instance.timelessLevel.id().toLanguageKey())));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(instance.timelessLevel.getName()));
 
         //display depth
         player.displayClientMessage(Component.literal("Depth ???"), true);
@@ -44,6 +44,12 @@ public class TutorialTimelessType extends DefaultTimelessType
         }
 
         hub.addPlayer(player);
+    }
+
+    @Override
+    public boolean isBuildable()
+    {
+        return false;
     }
 
     @Override

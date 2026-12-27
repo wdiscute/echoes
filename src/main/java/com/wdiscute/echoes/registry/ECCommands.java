@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.builder.BuilderSession;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.item.BlueprintItem;
 import com.wdiscute.echoes.souls.SoulsAPI;
@@ -135,6 +136,15 @@ public interface ECCommands
                                                         )
                                                 )
                                         )
+                                )
+                        )
+                )
+
+                //timeless build
+                .then(Commands.literal("build")
+                        .executes(c ->
+                                build(
+                                        c.getSource().getPlayerOrException()
                                 )
                         )
                 )
@@ -371,6 +381,10 @@ public interface ECCommands
 
     private static int playtest(ServerPlayer player, ResourceLocation id) throws CommandSyntaxException
     {
+        //the builder has its own playtest
+        if (player.level().dimension().equals(Echoes.BUILDER))
+            throw new SimpleCommandExceptionType(Component.translatable("echoes.level_builder.leave_first")).create();
+
         TimelessInstance instance = TimelessManager.getOrCreate(player.level().getServer(), UUID.randomUUID());
 
         instance.setLevel(new TimelessLevelEntry(id, 0, List.of(), new DefaultTimelessType()));
@@ -479,6 +493,12 @@ public interface ECCommands
         //clamp souls to the new max
         player.setData(ECDataAttachments.SOULS, Math.min(SoulsAPI.getSouls(player), max));
         player.sendSystemMessage(Component.literal("Souls set to " + SoulsAPI.getSouls(player) + "/" + max));
+        return 1;
+    }
+
+    private static int build(ServerPlayer player)
+    {
+        BuilderSession.open(player);
         return 1;
     }
 

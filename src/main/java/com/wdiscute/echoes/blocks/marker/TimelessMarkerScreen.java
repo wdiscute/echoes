@@ -45,7 +45,7 @@ public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessM
             int x = i % 2 == 0 ? width / 2 - 125 : width / 2 + 5;
             int buttonY = y + (i / 2) * 22;
 
-            Button button = addRenderableWidget(Button.builder(Component.literal(types[i].getSerializedName()), o ->
+            Button button = addRenderableWidget(Button.builder(types[i].getName(), o ->
             {
                 click(id);
                 onClose();

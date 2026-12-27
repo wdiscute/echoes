@@ -5,6 +5,8 @@ import com.wdiscute.echoes.blocks.*;
 import com.wdiscute.echoes.blocks.barrier.PrismaBarrierBlock;
 import com.wdiscute.echoes.blocks.casket.CasketBlock;
 import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalBlock;
+import com.wdiscute.echoes.blocks.prismablock.PrismaBlock;
+import com.wdiscute.echoes.blocks.prismablock.PrismaLampBlock;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlock;
 import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
@@ -36,8 +38,10 @@ public interface ECBlocks
 
 
     //prisma
+    DeferredBlock<PrismaBlock> PRISMA_BLOCK = register("prisma_block", PrismaBlock::new);
     DeferredBlock<PrismaPaneBlock> PRISMA_PANE = register("prisma_pane", PrismaPaneBlock::new);
     DeferredBlock<PrismaLanternBlock> PRISMA_LANTERN = register("prisma_lantern", PrismaLanternBlock::new);
+    DeferredBlock<PrismaLampBlock> PRISMA_LAMP = register("prisma_lamp", PrismaLampBlock::new);
 
     //puzzles
     DeferredBlock<ResonanceCrystalBlock> RESONANCE_CRYSTAL = register("resonance_crystal", ResonanceCrystalBlock::new);
@@ -48,6 +52,7 @@ public interface ECBlocks
     DeferredBlock<RotatedPillarBlock> TRIMMED_GLEEMSLATE = register("trimmed_gleemslate", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
     DeferredBlock<GleemslateBlock> CHISELED_GLEEMSLATE = register("chiseled_gleemslate", GleemslateBlock::new);
     DeferredBlock<GleemslateBlock> GLEEMSLATE_GRASS = register("gleemslate_grass", GleemslateBlock::new);
+    DeferredBlock<GleemslateSlabBlock> GLEEMSLATE_GRASS_SLAB = register("gleemslate_grass_slab", GleemslateSlabBlock::new);
 
     //gleemslate
     DeferredBlock<GleemslateBlock> GLEEMSLATE = register("gleemslate", GleemslateBlock::new);
@@ -81,6 +86,7 @@ public interface ECBlocks
     DeferredBlock<SlabBlock> SCULK_SLAB = register("sculk_slab", (d) -> new SlabBlock(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.BONE_BLOCK)));
     DeferredBlock<SculkTendrilBlock> SCULK_TENDRIL = register("sculk_tendril", SculkTendrilBlock::new);
     DeferredBlock<SculkLanternBlock> SCULK_LANTERN = register("sculk_lantern", SculkLanternBlock::new);
+    DeferredBlock<Block> SCULK_LAMP = register("sculk_lamp", (d) -> new Block(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE)));
 
     //sculked deepslate
     DeferredBlock<Block> SCULKED_DEEPSLATE = register("sculked_deepslate", (d) -> new Block(d.requiresCorrectToolForDrops().strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE)));

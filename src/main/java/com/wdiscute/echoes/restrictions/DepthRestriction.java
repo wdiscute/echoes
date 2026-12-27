@@ -3,6 +3,7 @@ package com.wdiscute.echoes.restrictions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.echoes.builder.BuilderField;
 import com.wdiscute.echoes.registry.ECRestrictions;
 import com.wdiscute.echoes.timeless.TimelessInstance;
 import net.minecraft.network.chat.Component;
@@ -10,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class DepthRestriction extends Restriction
 {
@@ -66,6 +69,14 @@ public class DepthRestriction extends Restriction
             return Component.translatable("echoes.restriction.depth.max", max);
 
         return Component.empty();
+    }
+
+    @Override
+    public List<BuilderField<Restriction>> getBuilderFields()
+    {
+        return List.of(
+                BuilderField.optionalNumber("echoes.level_builder.min_depth_label", min, Integer.MIN_VALUE, -1, 10000, o -> new DepthRestriction(o, max)),
+                BuilderField.optionalNumber("echoes.level_builder.max_depth_label", max, Integer.MAX_VALUE, -1, 10000, o -> new DepthRestriction(min, o)));
     }
 
     @Override

@@ -2,6 +2,8 @@ package com.wdiscute.echoes.timeless.type;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
+import com.wdiscute.echoes.builder.BuilderReport;
 import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.lantern.LanternEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
@@ -59,7 +61,7 @@ public class DefaultTimelessType extends TimelessType
     {
         //display name
         player.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("echoes." + instance.timelessLevel.id().toLanguageKey())));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(instance.timelessLevel.getName()));
 
         //display depth
         player.displayClientMessage(Component.literal("Depth " + depth), true);
@@ -277,6 +279,19 @@ public class DefaultTimelessType extends TimelessType
     public void loadAdditional(CompoundTag tag)
     {
         depth = ValueHelper.read("depth", Codec.INT, tag).orElse(0);
+    }
+
+    @Override
+    public void checkLevel(BuilderReport report)
+    {
+        report.checkSingle(TimelessMarkerBlock.Type.HEART);
+
+        if (report.getEnemies() == 0)
+            report.warn("no_enemies", null);
+        if (report.getMarkers(TimelessMarkerBlock.Type.CHEST).isEmpty())
+            report.warn("no_chests", null);
+        if (report.getMarkers(TimelessMarkerBlock.Type.LANTERN).isEmpty())
+            report.warn("no_lanterns", null);
     }
 
     @Override

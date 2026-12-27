@@ -4,6 +4,7 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.PrismaPaneBlock;
 import com.wdiscute.echoes.blocks.casket.CasketBlockEntity;
 import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalBlockEntity;
+import com.wdiscute.echoes.blocks.prismablock.PrismaBlockEntity;
 import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlockEntity;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
@@ -36,6 +37,9 @@ public interface ECBlockEntities
 
     Supplier<BlockEntityType<PrismaPaneBlockEntity>> PRISMA_PANE = BLOCK_ENTITIES.register("prisma_pane",
             () -> BlockEntityType.Builder.of(PrismaPaneBlockEntity::new, ECBlocks.PRISMA_PANE.get(), ECBlocks.PRISMA_BARRIER.get()).build(null));
+
+    Supplier<BlockEntityType<PrismaBlockEntity>> PRISMA_BLOCK = BLOCK_ENTITIES.register("prisma_block",
+            () -> BlockEntityType.Builder.of(PrismaBlockEntity::new, ECBlocks.PRISMA_BLOCK.get(), ECBlocks.PRISMA_LAMP.get()).build(null));
 
     Supplier<BlockEntityType<PrismaLanternBlockEntity>> PRISMA_LANTERN = BLOCK_ENTITIES.register("prisma_lantern",
             () -> BlockEntityType.Builder.of(PrismaLanternBlockEntity::new, ECBlocks.PRISMA_LANTERN.get()).build(null));

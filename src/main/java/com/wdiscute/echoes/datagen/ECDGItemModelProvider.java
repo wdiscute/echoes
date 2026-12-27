@@ -31,6 +31,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         //non family blocks
         simpleBlockItem(ECBlocks.GLEEMSLATE_GRASS.get());
+        simpleBlockItem(ECBlocks.GLEEMSLATE_GRASS_SLAB.get());
         simpleBlockItem(ECBlocks.CHISELED_GLEEMSLATE.get());
         simpleBlockItem(ECBlocks.FLOATER.get());
 
@@ -88,6 +89,7 @@ public class ECDGItemModelProvider extends ItemModelProvider
 
         simpleBlockItem(ECBlocks.SCULK_PILLAR.get());
         simpleBlockItem(ECBlocks.SCULK_SLAB.get());
+        simpleBlockItem(ECBlocks.SCULK_LAMP.get());
         simpleBlockItem(ECBlocks.TIMELESS_MARKER.get());
 
         //sculked deepslate

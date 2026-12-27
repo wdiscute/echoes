@@ -72,4 +72,26 @@ public class ECConfig
             .defineInRange("portal_regen_time", 900, 1, Integer.MAX_VALUE);
 
     static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();
+
+    private static final ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.BooleanValue SHOW_BUILDER_BUTTON = BUILDER_CLIENT
+            .comment("Make your own Timeless levels")
+            .translation("echoes.level_builder")
+            .push("level_builder")
+            .comment("If true, the main menu and the escape menu have a button for the Level Builder.")
+            .translation("echoes.configuration.show_builder_button")
+            .define("show_builder_button", false);
+
+    public static final ModConfigSpec.IntValue BUILDER_OVERLAY_X = BUILDER_CLIENT
+            .comment("Position of the level info while building. It can also be dragged while the chat is open.")
+            .translation("echoes.configuration.builder_overlay_x")
+            .defineInRange("builder_overlay_x", 6, 0, 10000);
+
+    public static final ModConfigSpec.IntValue BUILDER_OVERLAY_Y = BUILDER_CLIENT
+            .comment("Position of the level info while building. It can also be dragged while the chat is open.")
+            .translation("echoes.configuration.builder_overlay_y")
+            .defineInRange("builder_overlay_y", 6, 0, 10000);
+
+    static final ModConfigSpec SPEC_CLIENT = BUILDER_CLIENT.pop().build();
 }
