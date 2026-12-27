@@ -49,87 +49,6 @@ public interface ECCreativeModeTabs
         );
 
         FancyTabSections.addSection(echoes,
-                new SectionColored(Echoes.rl("blacksmith_trades"))
-                        .setBannerColor(0xff344545)
-
-                        .add((registryAccess) ->
-                        {
-                            List<ItemStack> stacks = new ArrayList<>();
-
-                            //every rarity of every entry, then their blueprints
-                            Registry<BlacksmithEntry> registry = registryAccess.registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY);
-                            for (BlacksmithEntry entry : registry)
-                                for (BlacksmithEntry.Tier tier : entry.tiers())
-                                    stacks.add(BlacksmithEntry.makeStack(tier, registry.getKey(entry)));
-
-                            for (BlacksmithEntry entry : registry)
-                                stacks.add(BlueprintItem.create(registry.getKey(entry), entry));
-
-                            return stacks;
-                        })
-        );
-
-        FancyTabSections.addSection(echoes,
-                new SectionColored(Echoes.rl("potions"))
-                        .setBannerColor(0xff344545)
-
-                        .add((registryAccess) ->
-                        {
-                            List<ItemStack> stacks = new ArrayList<>();
-
-                            //one row per effect, levels I to V then empty slots until the end of the row
-                            for (Holder<MobEffect> effect : ECMobEffects.MOB_EFFECTS.getEntries())
-                            {
-                                for (int amplifier = 0; amplifier < 5; amplifier++)
-                                    stacks.add(effectPotion(effect, amplifier));
-
-                                for (int i = 0; i < 4; i++)
-                                    stacks.add(ItemStack.EMPTY);
-                            }
-
-                            return stacks;
-                        })
-        );
-
-        FancyTabSections.addSection(echoes,
-                new SectionColored(Echoes.rl("materials"))
-                        .setBannerColor(0xff344545)
-
-                        .add(ECItems.SCULK_SPAWN)
-                        .add(ECItems.HOLLOWED_SPINE)
-                        .add(ECItems.SCULKED_TEETH)
-                        .add(ECBlocks.SCULK_TENDRIL)
-                        .add(ECItems.ECHOING_MARROW)
-                        .add(ECItems.ROT_BRAIN)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-
-                        .add(ECItems.PRISMA_SHARD)
-                        .add(ECItems.LATTICE)
-                        .add(ECItems.LUCENT_SHARD)
-                        .add(ECItems.CRYSTAL_CORE)
-                        .add(ECItems.LUCENT_DIE)
-        );
-
-        FancyTabSections.addSection(echoes,
-                new SectionColored(Echoes.rl("spawn_eggs"))
-                        .setBannerColor(0xff344545)
-
-                        .add(ECItems.SCULKED_SPAWN_EGG)
-                        .add(ECItems.HOLLOWED_SPAWN_EGG)
-                        .add(ECItems.SCULKED_TRADER_SPAWN_EGG)
-                        .add(ECItems.DUMMY_SPAWN_EGG)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-                        .add(Items.AIR)
-
-                        .add(ECItems.WATCHER_SPAWN_EGG)
-        );
-
-        FancyTabSections.addSection(echoes,
                 new SectionColored(Echoes.rl("sculk"))
                         .setBannerColor(0xff344545)
 
@@ -193,6 +112,87 @@ public interface ECCreativeModeTabs
                         .add(ECBlocks.PRISMA_LAMP)
                         .add(ECBlocks.GLEEMSLATE_PILLAR)
                         .add(ECBlocks.TRIMMED_GLEEMSLATE)
+        );
+
+        FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("blacksmith_trades"))
+                        .setBannerColor(0xff344545)
+
+                        .add((registryAccess) ->
+                        {
+                            List<ItemStack> stacks = new ArrayList<>();
+
+                            //every rarity of every entry, then their blueprints
+                            Registry<BlacksmithEntry> registry = registryAccess.registryOrThrow(Echoes.BLACKSMITH_ENTRY_KEY);
+                            for (BlacksmithEntry entry : registry)
+                                for (BlacksmithEntry.Tier tier : entry.tiers())
+                                    stacks.add(BlacksmithEntry.makeStack(tier, registry.getKey(entry)));
+
+                            for (BlacksmithEntry entry : registry)
+                                stacks.add(BlueprintItem.create(registry.getKey(entry), entry));
+
+                            return stacks;
+                        })
+        );
+
+        FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("materials"))
+                        .setBannerColor(0xff344545)
+
+                        .add(ECItems.SCULK_SPAWN)
+                        .add(ECItems.HOLLOWED_SPINE)
+                        .add(ECItems.SCULKED_TEETH)
+                        .add(ECBlocks.SCULK_TENDRIL)
+                        .add(ECItems.ECHOING_MARROW)
+                        .add(ECItems.ROT_BRAIN)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+
+                        .add(ECItems.PRISMA_SHARD)
+                        .add(ECItems.LATTICE)
+                        .add(ECItems.LUCENT_SHARD)
+                        .add(ECItems.CRYSTAL_CORE)
+                        .add(ECItems.LUCENT_DIE)
+        );
+
+        FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("spawn_eggs"))
+                        .setBannerColor(0xff344545)
+
+                        .add(ECItems.SCULKED_SPAWN_EGG)
+                        .add(ECItems.HOLLOWED_SPAWN_EGG)
+                        .add(ECItems.SCULKED_TRADER_SPAWN_EGG)
+                        .add(ECItems.DUMMY_SPAWN_EGG)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+                        .add(Items.AIR)
+
+                        .add(ECItems.WATCHER_SPAWN_EGG)
+        );
+
+        FancyTabSections.addSection(echoes,
+                new SectionColored(Echoes.rl("potions"))
+                        .setBannerColor(0xff344545)
+
+                        .add((registryAccess) ->
+                        {
+                            List<ItemStack> stacks = new ArrayList<>();
+
+                            //one row per effect, levels I to V then empty slots until the end of the row
+                            for (Holder<MobEffect> effect : ECMobEffects.MOB_EFFECTS.getEntries())
+                            {
+                                for (int amplifier = 0; amplifier < 5; amplifier++)
+                                    stacks.add(effectPotion(effect, amplifier));
+
+                                for (int i = 0; i < 4; i++)
+                                    stacks.add(ItemStack.EMPTY);
+                            }
+
+                            return stacks;
+                        })
         );
     }
 
