@@ -33,54 +33,58 @@ public class PrismaBlockRenderer implements BlockEntityRenderer<PrismaBlockEntit
         float min = -offset;
         float max = 1 + offset;
 
+        //edges of the face
+        float start = Math.max(0, min);
+        float end = Math.min(1, max);
+
         switch (face)
         {
             case SOUTH ->
             {
-                addVertex(pose, buffer, pos, face, 0, 0, max, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, 0, max, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, 1, max, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 0, 1, max, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, start, max, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, start, max, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, end, max, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, end, max, color1, color2, uDrift, vDrift, light);
             }
 
             case NORTH ->
             {
-                addVertex(pose, buffer, pos, face, 1, 0, min, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 0, 0, min, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 0, 1, min, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, 1, min, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, start, min, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, start, min, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, end, min, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, end, min, color1, color2, uDrift, vDrift, light);
             }
 
             case EAST ->
             {
-                addVertex(pose, buffer, pos, face, max, 0, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, max, 0, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, max, 1, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, max, 1, 1, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, max, start, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, max, start, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, max, end, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, max, end, end, color1, color2, uDrift, vDrift, light);
             }
 
             case WEST ->
             {
-                addVertex(pose, buffer, pos, face, min, 0, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, min, 0, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, min, 1, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, min, 1, 0, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, min, start, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, min, start, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, min, end, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, min, end, start, color1, color2, uDrift, vDrift, light);
             }
 
             case UP ->
             {
-                addVertex(pose, buffer, pos, face, 0, max, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, max, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, max, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 0, max, 0, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, max, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, max, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, max, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, max, start, color1, color2, uDrift, vDrift, light);
             }
 
             case DOWN ->
             {
-                addVertex(pose, buffer, pos, face, 0, min, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, min, 0, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 1, min, 1, color1, color2, uDrift, vDrift, light);
-                addVertex(pose, buffer, pos, face, 0, min, 1, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, min, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, min, start, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, end, min, end, color1, color2, uDrift, vDrift, light);
+                addVertex(pose, buffer, pos, face, start, min, end, color1, color2, uDrift, vDrift, light);
             }
         }
     }
@@ -136,10 +140,10 @@ public class PrismaBlockRenderer implements BlockEntityRenderer<PrismaBlockEntit
         BlockPos pos = be.getBlockPos();
         BlockState bs = be.getBlockState();
 
-        //lamp prisma sits right behind the frame
+        //lamp prisma is half a pixel inside the frame
         float offset = 0;
         if (bs.is(ECBlocks.PRISMA_LAMP))
-            offset = -0.25F / 16;
+            offset = -0.5F / 16;
 
         int color1 = 0xFFbeb0eb;
         int color2 = 0xFF5d8fd4;

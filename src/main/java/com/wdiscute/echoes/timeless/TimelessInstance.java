@@ -396,12 +396,12 @@ public class TimelessInstance
         //get timeless server level
         ServerLevel sl = player.level().getServer().getLevel(Echoes.TIMELESS);
 
-        //load dimension + structures
-        attemptLoad(player, sl);
-
         //if player is not on timeless (hub/previous level), swap inventory
         if (!player.level().dimension().equals(Echoes.TIMELESS) && ECConfig.INVENTORY_SWAP.get() && !player.hasData(ECDataAttachments.PLAYTEST_RETURN))
             player.getData(ECDataAttachments.TIMELESS_INVENTORY).swap(player);
+
+        //load dimension + structures
+        attemptLoad(player, sl);
 
         //trigger perks
         for (PerkInstance activePerk : Perk.getActivePerks(player, ItemStack.EMPTY))

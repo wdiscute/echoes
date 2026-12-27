@@ -108,12 +108,12 @@ public class BuilderPairsScreen extends BuilderScreen
     //the delete button sticks out of the corner
     private boolean overPair(int i, int y, double mouseX, double mouseY)
     {
-        return ConfigScreen.inside(mouseX, mouseY, getPairX(i), getPairY(i, y) - 2, 54, 22);
+        return ConfigScreen.inside(mouseX, mouseY, getPairX(i) - 2, getPairY(i, y) - 2, 54, 22);
     }
 
     private boolean overDelete(int i, int y, double mouseX, double mouseY)
     {
-        return ConfigScreen.inside(mouseX, mouseY, getPairX(i) + 45, getPairY(i, y) - 2, 9, 9);
+        return ConfigScreen.inside(mouseX, mouseY, getPairX(i) - 2, getPairY(i, y) - 2, 9, 9);
     }
 
     private int getPairY(int i, int y)
@@ -181,8 +181,8 @@ public class BuilderPairsScreen extends BuilderScreen
                 //delete button, above the items
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(0, 0, 200);
-                ConfigScreen.rect(guiGraphics, x + 45, rowY - 2, 9, 9, delete ? ConfigScreen.ERROR : 0xFFC03A3A);
-                ScreenUtils.fill(guiGraphics, x + 47, rowY + 2, 5, 1, 0xFFFFFFFF);
+                ConfigScreen.rect(guiGraphics, x - 2, rowY - 2, 9, 9, delete ? ConfigScreen.ERROR : 0xFFC03A3A);
+                ScreenUtils.fill(guiGraphics, x, rowY + 2, 5, 1, 0xFFFFFFFF);
                 guiGraphics.pose().popPose();
 
                 List<Component> tooltip = delete ? getDeleteTooltip() : getPairTooltip(block, sculk);

@@ -27,9 +27,9 @@ public class ECDGBlockModelProvider extends BlockStateProvider
         simpleBlock(ECBlocks.PRISMA_BLOCK.get(), models().getBuilder("prisma_block")
                 .texture("particle", modLoc("block/prisma_pane_particle")));
 
-        simpleBlock(ECBlocks.PRISMA_LAMP.get(), models().cubeAll("prisma_lamp", modLoc("block/prisma_lamp")).renderType("cutout"));
+        simpleBlock(ECBlocks.PRISMA_LAMP.get(), models().getExistingFile(modLoc("block/prisma_lamp")));
 
-        simpleBlock(ECBlocks.SCULK_LAMP.get());
+        simpleBlock(ECBlocks.SCULK_LAMP.get(), models().getExistingFile(modLoc("block/sculk_lamp")));
 
         slabBlock(
                 ECBlocks.GLEEMSLATE_GRASS_SLAB.get(),

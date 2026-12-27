@@ -10,6 +10,8 @@ import com.wdiscute.echoes.restrictions.DepthRestriction;
 import com.wdiscute.echoes.restrictions.EmptyRestriction;
 import com.wdiscute.echoes.restrictions.HasItemRestriction;
 import com.wdiscute.echoes.restrictions.KilledEntityRestriction;
+import com.wdiscute.echoes.restrictions.TimelessItemsRestriction;
+import com.wdiscute.echoes.restrictions.TotalItemsRestriction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -35,6 +37,12 @@ public interface ECRestrictions
 
     DeferredHolder<Restriction, Restriction> HAS_ITEM =
             registerRestriction("has_item", HasItemRestriction::new);
+
+    DeferredHolder<Restriction, Restriction> TOTAL_ITEMS =
+            registerRestriction("total_items", TotalItemsRestriction::new);
+
+    DeferredHolder<Restriction, Restriction> TIMELESS_ITEMS =
+            registerRestriction("timeless_items", TimelessItemsRestriction::new);
 
     DeferredHolder<Restriction, Restriction> KILLED_ENTITY =
             registerRestriction("killed_entity", KilledEntityRestriction::new);

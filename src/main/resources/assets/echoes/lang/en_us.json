@@ -175,6 +175,10 @@
   "restriction.echoes.chance.info" : "Has to win this roll every time to show up",
   "restriction.echoes.has_item" : "Has Item",
   "restriction.echoes.has_item.info" : "The player needs to be carrying this item",
+  "restriction.echoes.total_items" : "Total Items",
+  "restriction.echoes.total_items.info" : "The player needs to be carrying at least this many items",
+  "restriction.echoes.timeless_items" : "Timeless Items",
+  "restriction.echoes.timeless_items.info" : "The player needs to be carrying at least this many timeless items",
   "restriction.echoes.advancement" : "Advancement",
   "restriction.echoes.advancement.info" : "The player needs to have this advancement",
   "restriction.echoes.max_uses" : "Max Times",
@@ -580,6 +584,8 @@
   "echoes.restriction.depth_bias" : "Best at depth %s (±%s), +%s weight",
   "echoes.restriction.advancement" : "Requires advancement %s",
   "echoes.restriction.has_item" : "Requires %sx %s",
+  "echoes.restriction.total_items" : "Requires %s items in the inventory",
+  "echoes.restriction.timeless_items" : "Requires %s timeless items in the inventory",
   "echoes.restriction.killed_entity" : "Dropped by %s",
 
 

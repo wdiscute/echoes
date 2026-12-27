@@ -31,7 +31,8 @@ public abstract class BuilderScreen extends Screen
     int leftFooterX;
     //room for buttons at the bottom
     boolean hasFooter = true;
-    //room for the title
+    //left side of the title and the room it has
+    int titleX;
     int titleW;
     @Nullable Component subtitle = Component.translatable("echoes.level_builder");
 
@@ -57,6 +58,7 @@ public abstract class BuilderScreen extends Screen
         panelH = Math.min(height - 20, maxH);
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
+        titleX = panelX + 12;
         titleW = panelW - 24;
         footerX = panelX + panelW - 4;
         leftFooterX = panelX + 4;
@@ -169,9 +171,9 @@ public abstract class BuilderScreen extends Screen
         ConfigScreen.rect(guiGraphics, panelX, panelY, panelW, panelH, ConfigScreen.PANEL);
 
         //header
-        ScreenUtils.text(guiGraphics, font, getTitle(), panelX + 12, panelY + (subtitle == null ? 12 : 8), ConfigScreen.TEXT, false, titleW);
+        ScreenUtils.text(guiGraphics, font, getTitle(), titleX, panelY + (subtitle == null ? 12 : 8), ConfigScreen.TEXT, false, titleW);
         if (subtitle != null)
-            ScreenUtils.text(guiGraphics, font, subtitle, panelX + 12, panelY + 18, ConfigScreen.TEXT_DIM, false);
+            ScreenUtils.text(guiGraphics, font, subtitle, titleX, panelY + 18, ConfigScreen.TEXT_DIM, false);
         ScreenUtils.fill(guiGraphics, panelX, panelY + 31, panelW, 1, ConfigScreen.LINE);
 
         //footer

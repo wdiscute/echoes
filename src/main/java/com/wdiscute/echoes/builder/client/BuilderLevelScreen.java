@@ -69,15 +69,15 @@ public class BuilderLevelScreen extends BuilderScreen
         boolean errors = payload.checks().stream().anyMatch(BuilderReport.Check::error);
 
         //level selector
-        BuilderFlatButton selector = addTopButton(Component.translatable("echoes.level_builder.level_selector"), () -> send(Action.MY_LEVELS, 0));
+        addTopButton(Component.translatable("echoes.level_builder.level_selector"), () -> send(Action.MY_LEVELS, 0));
 
         //settings
-        int settingsX = selector.getX() - 22;
-        BuilderFlatButton settings = addRenderableWidget(new BuilderFlatButton(Component.translatable("echoes.level_builder.settings"), false, settingsX, panelY + 7, 18,
+        BuilderFlatButton settings = addRenderableWidget(new BuilderFlatButton(Component.translatable("echoes.level_builder.settings"), false, panelX + 7, panelY + 7, 18,
                 () -> openScreen(new BuilderSettingsScreen(payload))));
         settings.icon = "settings";
         settings.setTooltip(tooltip("settings"));
-        titleW = settingsX - panelX - 18;
+        titleX += 20;
+        titleW -= 20;
 
         //playtest and its depth
         BuilderFlatButton playtest = addFooterButton(Component.translatable("echoes.level_builder.playtest"), true, () -> sendAndClose(Action.PLAYTEST));
@@ -141,7 +141,7 @@ public class BuilderLevelScreen extends BuilderScreen
     private void startRename()
     {
         subtitle = null;
-        nameBox = addRenderableWidget(new BuilderTextBox(font, panelX + 7, panelY + 7, titleW + 5, Component.translatable("echoes.level_builder.name")));
+        nameBox = addRenderableWidget(new BuilderTextBox(font, titleX - 5, panelY + 7, titleW + 5, Component.translatable("echoes.level_builder.name")));
         nameBox.setValue(name);
         setFocused(nameBox);
     }
@@ -206,7 +206,7 @@ public class BuilderLevelScreen extends BuilderScreen
 
     private boolean isOverTitle(double mouseX, double mouseY)
     {
-        return ConfigScreen.inside(mouseX, mouseY, panelX + 8, panelY + 5, Math.min(font.width(name), titleW) + 8, 13);
+        return ConfigScreen.inside(mouseX, mouseY, titleX - 4, panelY + 5, Math.min(font.width(name), titleW) + 8, 13);
     }
 
     @Override
