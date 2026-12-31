@@ -42,7 +42,7 @@ public record ECSBBuildingStickSizePayload(int change) implements CustomPacketPa
 
             BuildingStickSettings settings = BuildingStickItem.getSettings(stack);
             int size = Mth.clamp(settings.size() + change, 1, BuildingStickSettings.MAX_SIZE);
-            stack.set(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(settings.mode(), size, settings.block(), settings.from(), settings.to()));
+            stack.set(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(settings.mode(), size, settings.face(), settings.block(), settings.from(), settings.to()));
         });
     }
 }

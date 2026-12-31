@@ -148,6 +148,7 @@ public class BuilderSession
             case IMPORT_TEMPLATE -> importTemplate(player, payload.name(), payload.template());
             case PLAYTEST_TEMPLATE -> playtestTemplate(player, payload.template());
             case SWITCH_SIDE -> switchSide(player);
+            case MOVE -> manager.move(payload.level(), payload.template());
         }
 
         //the rest needs a level
@@ -291,6 +292,7 @@ public class BuilderSession
             }
             case PLAYTEST -> startPlaytest(player, sl, level);
             case EXPORT -> export(player, sl, level);
+            case SAVE_TO_MOD -> saveToMod(player, sl, level);
         }
     }
 
@@ -582,6 +584,30 @@ public class BuilderSession
         catch (IOException e)
         {
             Echoes.LOGGER.error("Could not export level {}", level.name, e);
+            player.sendSystemMessage(Component.translatable("echoes.level_builder.export_failed"));
+        }
+    }
+
+    //development only, doesn't need to be beaten
+    private static void saveToMod(ServerPlayer player, ServerLevel sl, BuilderLevel level)
+    {
+        if (!BuilderFiles.canSaveToMod()) return;
+
+        BuilderReport report = new BuilderReport(sl, level);
+        if (report.bounds == null) return;
+
+        try
+        {
+            BuilderFiles.saveToMod(sl, level, report.bounds);
+            player.sendSystemMessage(Component.translatable("echoes.level_builder.saved_to_mod", level.getId().getPath()));
+
+            //new level
+            if (TimelessLevelEntry.get(level.getId()) == null)
+                player.sendSystemMessage(Component.translatable("echoes.level_builder.saved_to_mod.new"));
+        }
+        catch (IOException e)
+        {
+            Echoes.LOGGER.error("Could not save level {} to the mod", level.name, e);
             player.sendSystemMessage(Component.translatable("echoes.level_builder.export_failed"));
         }
     }

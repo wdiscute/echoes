@@ -9,11 +9,13 @@ import com.wdiscute.echoes.blocks.prismastorage.PrismaStorageBlockEntity;
 import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlockEntity;
+import com.wdiscute.echoes.blocks.lantern.EmptySoulLanternBlockEntity;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlockEntity;
 import com.wdiscute.echoes.blocks.lantern.SculkLanternBlockEntity;
 import com.wdiscute.echoes.blocks.pane.PrismaPaneBlockEntity;
 import com.wdiscute.echoes.blocks.portal.PortalBlockEntity;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlockEntity;
+import com.wdiscute.echoes.wisps.WispLanternBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -47,6 +49,9 @@ public interface ECBlockEntities
     Supplier<BlockEntityType<SculkLanternBlockEntity>> SCULK_LANTERN = BLOCK_ENTITIES.register("sculk_lantern",
             () -> BlockEntityType.Builder.of(SculkLanternBlockEntity::new, ECBlocks.SCULK_LANTERN.get()).build(null));
 
+    Supplier<BlockEntityType<EmptySoulLanternBlockEntity>> EMPTY_SOUL_LANTERN = BLOCK_ENTITIES.register("empty_soul_lantern",
+            () -> BlockEntityType.Builder.of(EmptySoulLanternBlockEntity::new, ECBlocks.EMPTY_SOUL_LANTERN.get()).build(null));
+
     Supplier<BlockEntityType<GleemslateAnvilBlockEntity>> GLEEMSLATE_ANVIL = BLOCK_ENTITIES.register("gleemslate_anvil",
             () -> BlockEntityType.Builder.of(GleemslateAnvilBlockEntity::new, ECBlocks.GLEEMSLATE_ANVIL.get()).build(null));
 
@@ -58,6 +63,9 @@ public interface ECBlockEntities
 
     Supplier<BlockEntityType<ResonanceCrystalBlockEntity>> RESONANCE_CRYSTAL = BLOCK_ENTITIES.register("resonance_crystal",
             () -> BlockEntityType.Builder.of(ResonanceCrystalBlockEntity::new, ECBlocks.RESONANCE_CRYSTAL.get()).build(null));
+
+    Supplier<BlockEntityType<WispLanternBlockEntity>> WISP_LANTERN = BLOCK_ENTITIES.register("wisp_lantern",
+            () -> BlockEntityType.Builder.of(WispLanternBlockEntity::new, ECBlocks.WISP_LANTERN.get()).build(null));
 
     static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

@@ -44,15 +44,28 @@ public class ECDGDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, ECDataEntries.TIMELESS_LEVELS,
                         List.of(
                                 //starter
-                                new TimelessLevelEntry(Echoes.rl("timeless/starter"), 10, List.of(new DepthRestriction(-1, -1)), new TutorialTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/somewhere_in_between"), 10, List.of(new DepthRestriction(-1, -1)), new TutorialTimelessType()),
 
                                 //arenas
-                                new TimelessLevelEntry(Echoes.rl("timeless/first"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
-                                new TimelessLevelEntry(Echoes.rl("timeless/second"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
-                                new TimelessLevelEntry(Echoes.rl("timeless/third"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
-                                new TimelessLevelEntry(Echoes.rl("timeless/forth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
-                                new TimelessLevelEntry(Echoes.rl("timeless/fifth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
-                                new TimelessLevelEntry(Echoes.rl("timeless/sixth"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType())
+                                new TimelessLevelEntry(Echoes.rl("timeless/the_outskirts"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/stairways"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/the_waning_crescent"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/hanging_reflections"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/lost_steps"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                new TimelessLevelEntry(Echoes.rl("timeless/split_paths"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType())//,
+                                //new TimelessLevelEntry(Echoes.rl("timeless/borrowed_time"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/wandering_stars"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/the_sleeping_giant"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/fractured_light"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/fallen_blades"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/the_weeping_gardens"), 10, List.of(new DepthRestriction(0, Integer.MAX_VALUE)), new DefaultTimelessType()),
+
+                                //boss arenas
+                                //new TimelessLevelEntry(Echoes.rl("timeless/the_last_bough"), 0, List.of(), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/the_black_sun"), 0, List.of(), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/silent_choir"), 0, List.of(), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/suspended_bloom"), 0, List.of(), new DefaultTimelessType()),
+                                //new TimelessLevelEntry(Echoes.rl("timeless/the_bound_forge"), 0, List.of(), new DefaultTimelessType())
                         )
                 )
         );

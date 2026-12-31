@@ -22,6 +22,7 @@ public class SoulModel extends Model
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(Echoes.rl("soul"), "main");
     public static final ResourceLocation TEXTURE_LOCATION = Echoes.rl("textures/entity/soul.png");
+    public static final ResourceLocation WISP_TEXTURE_LOCATION = Echoes.rl("textures/entity/wisp.png");
 
     private final ModelPart root;
 
@@ -59,16 +60,16 @@ public class SoulModel extends Model
     }
 
     //soul at the pose's origin, head pointing along yaw and pitch
-    public void renderSoul(PoseStack ps, MultiBufferSource bufferSource, float yaw, float pitch, float scale, float alpha)
+    public void renderSoul(PoseStack ps, MultiBufferSource bufferSource, ResourceLocation texture, float yaw, float pitch, float scale, float alpha)
     {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(yaw));
         ps.mulPose(Axis.XP.rotationDegrees(pitch));
         ps.scale(scale, scale, scale);
-        ps.translate(0f, -1f, -0.22f);
+        ps.translate(0f, -1.125f, -0.22f);
 
         int color = FastColor.ARGB32.color((int) (alpha * 255), 0xFFFFFF);
-        renderToBuffer(ps, bufferSource.getBuffer(renderType(TEXTURE_LOCATION)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
+        renderToBuffer(ps, bufferSource.getBuffer(renderType(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
         ps.popPose();
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "echoes:block/prisma_lantern_hanging",
+  "textures": {
+    "lantern": "minecraft:block/soul_lantern",
+    "particle": "minecraft:block/soul_lantern"
+  }
+}

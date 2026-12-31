@@ -30,7 +30,8 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
 
     public boolean triggered = false;
     public boolean removed = false;
-    public int tickCount;
+    public float tickCount;
+    public float speed = 1;
 
     //server only
     public BiConsumer<AOEEntity, T> onRemoved = Utils::nothing;
@@ -80,10 +81,20 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
         return aoeEntity;
     }
 
+    //creates the aoe entity at a fixed position
+    public AOEEntity spawnAt(Level level, Vec3 pos)
+    {
+        AOEEntity aoeEntity = ECEntities.AOE.get().create(level);
+        aoeEntity.aoe = this;
+        aoeEntity.moveTo(pos);
+        level.addFreshEntity(aoeEntity);
+        return aoeEntity;
+    }
+
     @SuppressWarnings("unchecked")
     public void tick(AOEEntity aoeEntity)
     {
-        tickCount++;
+        tickCount += speed;
 
         Entity linked = aoeEntity.level().getEntity(linkedEntityId);
         if (linked != null)
@@ -107,13 +118,13 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
     //0 to 1 as the telegraph fills up
     public float getProgress(float partial)
     {
-        return Mth.clamp((tickCount + partial) / duration, 0f, 1f);
+        return Mth.clamp((tickCount + partial * speed) / duration, 0f, 1f);
     }
 
     //255 until linger ends, then fades to 0
     public int getFillAlpha(float partial)
     {
-        float fade = Mth.clamp((tickCount - duration - getLinger() + partial) / FADE_TICKS, 0f, 1f);
+        float fade = Mth.clamp((tickCount - duration - getLinger() + partial * speed) / FADE_TICKS, 0f, 1f);
         return (int) (255 * (1f - fade));
     }
 

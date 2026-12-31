@@ -150,26 +150,33 @@ public class ResonanceCrystalRenderer implements BlockEntityRenderer<ResonanceCr
             buffers = bufferSource;
         }
 
+        boolean layers = PrismaPaneRenderer.shouldRenderLayers(pos);
+
         //base
         submitCrystal(swell, PrismaPaneRenderer.BASE, poseStack, buffers, pos, spin, centerY, color1, color2, uBase, vBase, light);
 
         //drifting layers
-        submitCrystal(swell + 0.002F, PrismaPaneRenderer.LAYER_1, poseStack, buffers, pos, spin, centerY, color21, color22,
-                uBase + PrismaPaneRenderer.drift(86000F, 1F), vBase + PrismaPaneRenderer.drift(30000F, -1F), light);
+        if (layers)
+        {
+            submitCrystal(swell + 0.002F, PrismaPaneRenderer.LAYER_1, poseStack, buffers, pos, spin, centerY, color21, color22,
+                    uBase + PrismaPaneRenderer.drift(86000F, 1F), vBase + PrismaPaneRenderer.drift(30000F, -1F), light);
 
-        submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_2, poseStack, buffers, pos, spin, centerY, color21, color22,
-                uBase + PrismaPaneRenderer.drift(53000F, 1F), vBase + PrismaPaneRenderer.drift(44000F, 1F), light);
+            submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_2, poseStack, buffers, pos, spin, centerY, color21, color22,
+                    uBase + PrismaPaneRenderer.drift(53000F, 1F), vBase + PrismaPaneRenderer.drift(44000F, 1F), light);
 
-        submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_3, poseStack, buffers, pos, spin, centerY, color21, color22,
-                uBase + PrismaPaneRenderer.drift(93000F, 1F), vBase + PrismaPaneRenderer.drift(94000F, -1F), light);
+            submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_3, poseStack, buffers, pos, spin, centerY, color21, color22,
+                    uBase + PrismaPaneRenderer.drift(93000F, 1F), vBase + PrismaPaneRenderer.drift(94000F, -1F), light);
 
-        submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_4, poseStack, buffers, pos, spin, centerY, color21, color22,
-                uBase + PrismaPaneRenderer.drift(113000F, -1F), vBase + PrismaPaneRenderer.drift(114000F, -1F), light);
+            submitCrystal(swell + 0.004F, PrismaPaneRenderer.LAYER_4, poseStack, buffers, pos, spin, centerY, color21, color22,
+                    uBase + PrismaPaneRenderer.drift(113000F, -1F), vBase + PrismaPaneRenderer.drift(114000F, -1F), light);
+        }
 
         //stand, only with a block under
         if (be.getLevel().getBlockState(pos.below()).isAir()) return;
 
         submitStand(0, PrismaPaneRenderer.BASE, poseStack, buffers, pos, 0xFFbeb0eb, 0xFF5d8fd4, uBase, vBase, light);
+
+        if (!layers) return;
 
         submitStand(0.002F, PrismaPaneRenderer.LAYER_1, poseStack, buffers, pos, 0xFFdecced, 0xFFd9c0ed,
                 uBase + PrismaPaneRenderer.drift(86000F, 1F), vBase + PrismaPaneRenderer.drift(30000F, -1F), light);

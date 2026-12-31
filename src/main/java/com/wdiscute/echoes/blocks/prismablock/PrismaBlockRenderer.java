@@ -163,6 +163,8 @@ public class PrismaBlockRenderer implements BlockEntityRenderer<PrismaBlockEntit
 
         Vector3f camera = new Matrix4f(poseStack.last().pose()).invert().transformPosition(new Vector3f());
 
+        boolean layers = PrismaPaneRenderer.shouldRenderLayers(pos);
+
         for (Direction face : Direction.values())
         {
             //all sides cast shadows with shaders
@@ -174,6 +176,8 @@ public class PrismaBlockRenderer implements BlockEntityRenderer<PrismaBlockEntit
             //base
             submitFace(face, offset, PrismaPaneRenderer.BASE, poseStack, buffers, pos, color1, color2,
                     0, 0, light);
+
+            if (!layers) continue;
 
             //drifting layers
             submitFace(face, offset + 0.002F, PrismaPaneRenderer.LAYER_1, poseStack, buffers, pos, color21, color22,

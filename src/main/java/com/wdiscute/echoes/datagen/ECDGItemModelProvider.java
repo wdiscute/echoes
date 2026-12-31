@@ -91,6 +91,8 @@ public class ECDGItemModelProvider extends ItemModelProvider
         simpleBlockItem(ECBlocks.SCULK_SLAB.get());
         simpleBlockItem(ECBlocks.SCULK_LAMP.get());
         simpleBlockItem(ECBlocks.TIMELESS_MARKER.get());
+        withExistingParent("wisp_lantern", modLoc("item/prisma_lantern"));
+        withExistingParent("empty_soul_lantern", mcLoc("item/soul_lantern"));
 
         //sculked deepslate
         {

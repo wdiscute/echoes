@@ -28,13 +28,13 @@ public class BuilderMirror
         pairs.put(ECBlocks.GLEEMSLATE.get(), ECBlocks.SCULKED_DEEPSLATE.get());
         pairs.put(ECBlocks.GLEEMSLATE_SLAB.get(), ECBlocks.SCULKED_DEEPSLATE_SLAB.get());
         pairs.put(ECBlocks.GLEEMSLATE_STAIRS.get(), ECBlocks.SCULKED_DEEPSLATE_STAIRS.get());
-        pairs.put(ECBlocks.GLEEMSLATE_WALL.get(), ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL.get());
+        pairs.put(ECBlocks.GLEEMSLATE_WALL.get(), ECBlocks.SCULKED_DEEPSLATE_WALL.get());
 
         //cut gleemslate
-        pairs.put(ECBlocks.CUT_GLEEMSLATE.get(), ECBlocks.SCULKED_DEEPSLATE.get());
-        pairs.put(ECBlocks.CUT_GLEEMSLATE_SLAB.get(), ECBlocks.SCULKED_DEEPSLATE_SLAB.get());
-        pairs.put(ECBlocks.CUT_GLEEMSLATE_STAIRS.get(), ECBlocks.SCULKED_DEEPSLATE_STAIRS.get());
-        pairs.put(ECBlocks.CUT_GLEEMSLATE_WALL.get(), ECBlocks.SCULKED_DEEPSLATE_WALL.get());
+        pairs.put(ECBlocks.CUT_GLEEMSLATE.get(), ECBlocks.SCULKED_DEEPSLATE_BRICKS.get());
+        pairs.put(ECBlocks.CUT_GLEEMSLATE_SLAB.get(), ECBlocks.SCULKED_DEEPSLATE_BRICKS_SLAB.get());
+        pairs.put(ECBlocks.CUT_GLEEMSLATE_STAIRS.get(), ECBlocks.SCULKED_DEEPSLATE_BRICKS_STAIRS.get());
+        pairs.put(ECBlocks.CUT_GLEEMSLATE_WALL.get(), ECBlocks.SCULKED_DEEPSLATE_BRICKS_WALL.get());
 
         //gleemslate tiles
         pairs.put(ECBlocks.GLEEMSLATE_TILES.get(), ECBlocks.SCULKED_DEEPSLATE.get());

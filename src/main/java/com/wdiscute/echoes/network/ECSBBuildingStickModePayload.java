@@ -39,7 +39,7 @@ public record ECSBBuildingStickModePayload(BuildingStickSettings.Mode mode) impl
                 return;
 
             BuildingStickSettings settings = BuildingStickItem.getSettings(stack);
-            stack.set(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(mode, settings.size(), settings.block(), settings.from(), settings.to()));
+            stack.set(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(mode, settings.size(), settings.face(), settings.block(), settings.from(), settings.to()));
         });
     }
 }

@@ -11,5 +11,43 @@
         "type": "event"
       }
     ]
+  },
+  "wisp_hum": {
+    "subtitle": "subtitles.echoes.wisp_hum",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/idle_air1",
+        "volume": 0.35,
+        "pitch": 0.7,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air2",
+        "volume": 0.35,
+        "pitch": 0.7,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air3",
+        "volume": 0.35,
+        "pitch": 0.7,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air4",
+        "volume": 0.35,
+        "pitch": 0.7,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "wisp_tick": {
+    "sounds": [
+      {
+        "name": "minecraft:random/click",
+        "volume": 0.12,
+        "attenuation_distance": 12
+      }
+    ]
   }
 }

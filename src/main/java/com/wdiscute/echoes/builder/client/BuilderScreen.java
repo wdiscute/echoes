@@ -21,23 +21,25 @@ public abstract class BuilderScreen extends Screen
 
     final int maxW;
     final int maxH;
-    int panelX;
-    int panelY;
-    int panelW;
-    int panelH;
+    public int panelX;
+    public int panelY;
+    public int panelW;
+    public int panelH;
     //left side of the last footer button
     int footerX;
     //right side of the last footer button on the left
     int leftFooterX;
     //room for buttons at the bottom
-    boolean hasFooter = true;
+    public boolean hasFooter = true;
+    //darkens the world behind the panel
+    public boolean darkBackground = true;
     //left side of the title and the room it has
     int titleX;
     int titleW;
-    @Nullable Component subtitle = Component.translatable("echoes.level_builder");
+    public @Nullable Component subtitle = Component.translatable("echoes.level_builder");
 
     //scrolling part of the panel
-    int listY;
+    public int listY;
     int listH;
     double scroll = 0;
     double scrollTarget = 0;
@@ -164,7 +166,8 @@ public abstract class BuilderScreen extends Screen
 
         //background
         renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        ScreenUtils.fill(guiGraphics, 0, 0, width, height, 0xA0000000);
+        if (darkBackground)
+            ScreenUtils.fill(guiGraphics, 0, 0, width, height, 0xA0000000);
 
         //panel
         ConfigScreen.rect(guiGraphics, panelX - 1, panelY - 1, panelW + 2, panelH + 2, 0x60000000);

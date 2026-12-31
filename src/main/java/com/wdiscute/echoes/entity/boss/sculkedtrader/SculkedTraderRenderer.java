@@ -14,6 +14,7 @@ public class SculkedTraderRenderer extends MobRenderer<SculkedTraderEntity, Scul
     public SculkedTraderRenderer(EntityRendererProvider.Context context)
     {
         super(context, new SculkedTraderModel(context.getModelSet().bakeLayer(SculkedTraderModel.LAYER_LOCATION)), 0);
+        //addLayer(new SculkedTraderSpearLayer(this));
     }
 
     @Override

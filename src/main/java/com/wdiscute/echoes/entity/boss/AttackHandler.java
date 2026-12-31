@@ -1,6 +1,10 @@
 package com.wdiscute.echoes.entity.boss;
 
+import com.wdiscute.echoes.aoe.AbstractAOE;
+import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
+import com.wdiscute.utils.SyncedSavedDataEntity;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -8,37 +12,136 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class AttackHandler
+public class AttackHandler<T extends Mob>
 {
-    public AttackHandler(Attack... attacks)
+    @SafeVarargs
+    public AttackHandler(Attack<T>... attacks)
     {
         this.attacks = Arrays.stream(attacks).toList();
     }
 
-    public List<Attack> attacks;
-    public Attack current;
-    public int ticks;
-    private Attack pending;
+    public List<Attack<T>> attacks;
+    public Attack<T> current;
+    public float ticks;
+    public float lastTicks;
+    public Player target;
+    public List<UUID> aggroed = new ArrayList<>();
+    public List<AOEEntity> aoes = new ArrayList<>();
+    private Attack<T> pending;
     private float lockedYaw;
 
-    public void tick(Mob mob)
+    //speed is picked up when an attack starts, attackSpeed is the one of the current attack
+    public float speed = 1;
+    public float attackSpeed = 1;
+
+    //client
+    public Attack<T> animated;
+    public AnimationState animation = new AnimationState();
+
+    //true once when the attack gets to this tick
+    public boolean at(int tick)
     {
+        return lastTicks < tick && ticks >= tick;
+    }
+
+    //true once every interval, starting on tick 0
+    public boolean every(int interval)
+    {
+        return Math.floor(lastTicks / interval) != Math.floor(ticks / interval);
+    }
+
+    //the aoe plays at the attack speed and is removed if the boss dies
+    public void spawn(Mob mob, AbstractAOE<?> aoe)
+    {
+        aoe.speed = attackSpeed;
+        aoes.add(aoe.spawn(mob.level()));
+    }
+
+    public void spawnAt(Mob mob, AbstractAOE<?> aoe, Vec3 pos)
+    {
+        aoe.speed = attackSpeed;
+        aoes.add(aoe.spawnAt(mob.level(), pos));
+    }
+
+    public void removeAOEs()
+    {
+        aoes.forEach(Entity::discard);
+        aoes.clear();
+    }
+
+    //client, plays the animation of the attack that started
+    public void handleEntityEvent(Mob mob, byte id)
+    {
+        for (Attack<T> attack : attacks)
+        {
+            if (attack.attackId == id)
+            {
+                animated = attack;
+                animation.start(mob.tickCount);
+            }
+        }
+    }
+
+    public void aggro(Mob mob, Player player)
+    {
+        if (aggroed.contains(player.getUUID())) return;
+
+        aggroed.add(player.getUUID());
+        if (mob instanceof SyncedSavedDataEntity synced)
+            synced.syncSavedData();
+    }
+
+    //starts an attack right away, replaces the current one
+    public void start(T mob, Attack<T> attack)
+    {
+        current = attack;
+        pending = null;
+        ticks = 0;
+        lastTicks = -1;
+        lockedYaw = mob.getYHeadRot();
+
+        if (attackSpeed != speed)
+        {
+            attackSpeed = speed;
+            if (mob instanceof SyncedSavedDataEntity synced)
+                synced.syncSavedData();
+        }
+
+        current.onTick.accept(mob);
+        mob.level().broadcastEntityEvent(mob, current.attackId);
+    }
+
+    public void tick(T mob)
+    {
+        if (!mob.isAlive()) return;
+
+        aoes.removeIf(Entity::isRemoved);
+
+        //aggro visible players within 16 blocks
+        TargetingConditions nearby = TargetingConditions.forCombat().range(16).ignoreInvisibilityTesting();
+        for (Player player : mob.level().getNearbyPlayers(nearby, mob, mob.getBoundingBox().inflate(16)))
+            aggro(mob, player);
+
         if (current == null)
         {
             //roll once, keep it while walking/turning
             if (pending == null)
             {
-                List<Attack> list = attacks.stream().filter(o -> o.canUse.apply(mob)).toList();
+                List<Attack<T>> list = attacks.stream().filter(o -> o.canUse.apply(mob)).toList();
                 if (list.isEmpty()) return;
                 pending = list.get(mob.getRandom().nextInt(list.size()));
             }
 
-            Player player = mob.level().getNearestPlayer(TargetingConditions.forCombat(), mob);
+            //nearest aggroed player, any distance
+            TargetingConditions conditions = TargetingConditions.forCombat().selector(o -> aggroed.contains(o.getUUID()));
+            Player player = mob.level().getNearestPlayer(conditions, mob);
             if (player == null)
             {
                 mob.getNavigation().stop();
@@ -75,12 +178,8 @@ public class AttackHandler
                 return; //still turning
 
             //start attack
-            current = pending;
-            pending = null;
-            lockedYaw = mob.getYHeadRot();
-            current.onAttackStart.accept(mob);
-            mob.level().broadcastEntityEvent(mob, current.attackId);
-            ticks = 0;
+            target = player;
+            start(mob, pending);
         }
         else
         {
@@ -92,12 +191,16 @@ public class AttackHandler
             mob.setYHeadRot(lockedYaw);
             mob.setYBodyRot(lockedYaw);
 
-            ticks++;
+            lastTicks = ticks;
+            ticks += attackSpeed;
             if (ticks > current.cooldown)
             {
                 current.onAttackEnd.accept(mob);
                 current = null;
+                return;
             }
+
+            current.onTick.accept(mob);
         }
     }
 
@@ -124,8 +227,9 @@ public class AttackHandler
         return true;
     }
 
-    public record Attack(byte attackId, int cooldown, float range, Consumer<Mob> onAttackStart,
-                         Consumer<Mob> onAttackEnd, Function<Mob, Boolean> canUse)
+    //cooldown is the whole length of the attack, all times are in ticks at speed 1
+    public record Attack<T extends Mob>(byte attackId, int cooldown, float range, Consumer<T> onTick,
+                                        Consumer<T> onAttackEnd, Function<T, Boolean> canUse)
     {
 
     }

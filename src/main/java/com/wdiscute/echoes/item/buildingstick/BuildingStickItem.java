@@ -1,10 +1,14 @@
 package com.wdiscute.echoes.item.buildingstick;
 
+import com.wdiscute.echoes.blocks.floater.FloaterBlockEntity;
+import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECDataComponents;
+import com.wdiscute.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -21,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +41,7 @@ public class BuildingStickItem extends Item
     public static BuildingStickSettings getSettings(ItemStack stack)
     {
         List<Block> empty = Collections.nCopies(BuildingStickSettings.ROWS, Blocks.AIR);
-        return stack.getOrDefault(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(BuildingStickSettings.Mode.CUBE, 3, Blocks.AIR, empty, empty));
+        return stack.getOrDefault(ECDataComponents.BUILDING_STICK.get(), new BuildingStickSettings(BuildingStickSettings.Mode.CUBE, 3, BuildingStickSettings.Face.CLICKED, Blocks.AIR, empty, empty));
     }
 
     public static Block getPlaceBlock(Player player, BuildingStickSettings settings)
@@ -82,12 +87,61 @@ public class BuildingStickItem extends Item
         if (!player.isCreative()) return;
         if (!(player.getMainHandItem().getItem() instanceof BuildingStickItem)) return;
 
+        //floating pillar, goes where the player is
+        if (getSettings(player.getMainHandItem()).mode() == BuildingStickSettings.Mode.FLOATING_PILLAR)
+        {
+            placeFloatingPillar(player.level(), player.blockPosition(), player.getRandom());
+            return;
+        }
+
         //50 block range
         HitResult hit = player.pick(50, 1, false);
         if (hit.getType() != HitResult.Type.BLOCK) return;
 
         for (Map.Entry<BlockPos, BlockState> entry : getPlacements(player.level(), player, (BlockHitResult) hit, false).entrySet())
             player.level().setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
+    }
+
+    private static void placeFloatingPillar(Level level, BlockPos center, RandomSource random)
+    {
+        if (!level.getBlockState(center).canBeReplaced()) return;
+
+        //pillar, 4 to 9 tall with trimmed ends
+        int height = random.nextInt(6) + 4;
+        List<BlockState> pillar = new ArrayList<>();
+        pillar.add(ECBlocks.TRIMMED_GLEEMSLATE.get().defaultBlockState());
+        for (int i = 0; i < height - 2; i++)
+            pillar.add(ECBlocks.GLEEMSLATE_PILLAR.get().defaultBlockState());
+        pillar.add(ECBlocks.TRIMMED_GLEEMSLATE.get().defaultBlockState());
+        placeFloater(level, center, pillar);
+
+        //1 to 3 walls, each on a different side
+        List<Direction> sides = Direction.Plane.HORIZONTAL.shuffledCopy(random);
+        int walls = random.nextInt(3) + 1;
+        for (int i = 0; i < walls; i++)
+        {
+            //2 to 3 blocks out, up to 1 to the side and 3 up or down
+            Direction side = sides.get(i);
+            BlockPos pos = center.relative(side, random.nextInt(2) + 2).relative(side.getClockWise(), random.nextInt(3) - 1).above(random.nextInt(7) - 3);
+
+            //2 to 4 tall
+            placeFloater(level, pos, Collections.nCopies(random.nextInt(3) + 2, ECBlocks.GLEEMSLATE_WALL.get().defaultBlockState()));
+        }
+    }
+
+    //floater with the blocks stacked on top of it
+    private static void placeFloater(Level level, BlockPos pos, List<BlockState> states)
+    {
+        if (!level.getBlockState(pos).canBeReplaced()) return;
+
+        level.setBlock(pos, ECBlocks.FLOATER.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(pos) instanceof FloaterBlockEntity fbe)
+        {
+            for (int i = 0; i < states.size(); i++)
+                fbe.blocks.add(new Utils.Duo<>(new BlockPos(0, i + 1, 0), states.get(i)));
+
+            fbe.sync();
+        }
     }
 
     public static Map<BlockPos, BlockState> getPlacements(Level level, Player player, BlockHitResult hit, boolean preview)
@@ -117,8 +171,8 @@ public class BuildingStickItem extends Item
         BlockState state = getPlaceBlock(player, settings).defaultBlockState();
         if (state.isAir()) return placements;
 
-        //grows out of the clicked face, first and second are the face's own axes
-        Direction normal = hit.getDirection();
+        //grows out of the clicked or selected face, first and second are the face's own axes
+        Direction normal = settings.face().getDirection(hit.getDirection());
         Direction first = Direction.UP;
         Direction second = Direction.SOUTH;
         if (normal.getAxis() == Direction.Axis.Y)

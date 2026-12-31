@@ -29,6 +29,7 @@ public record ECSBBuilderActionPayload(Action action, UUID level, String name, S
         DELETE,
         RESTORE,
         RENAME,
+        MOVE,
         SET_TYPE,
         SET_FIELD,
         SET_AUTHOR,
@@ -43,7 +44,8 @@ public record ECSBBuilderActionPayload(Action action, UUID level, String name, S
         MIRROR_ALL,
         RESET_PAIRS,
         PLAYTEST,
-        EXPORT
+        EXPORT,
+        SAVE_TO_MOD
     }
 
     public static final Type<ECSBBuilderActionPayload> TYPE = new Type<>(Echoes.rl("builder_action"));

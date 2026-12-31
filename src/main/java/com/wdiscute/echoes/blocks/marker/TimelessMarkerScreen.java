@@ -1,8 +1,8 @@
 package com.wdiscute.echoes.blocks.marker;
 
+import com.wdiscute.echoes.builder.client.BuilderFlatButton;
+import com.wdiscute.echoes.builder.client.BuilderScreen;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,16 +11,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessMarkerMenu>
+public class TimelessMarkerScreen extends BuilderScreen implements MenuAccess<TimelessMarkerMenu>
 {
     TimelessMarkerMenu menu;
 
-    List<Button> typeButtons = new ArrayList<>();
+    List<BuilderFlatButton> typeButtons = new ArrayList<>();
 
     public TimelessMarkerScreen(TimelessMarkerMenu menu, Inventory inv, Component title)
     {
-        super(title);
+        super(title, 280, 44 + (TimelessMarkerBlock.Type.values().length + 1) / 2 * 22);
         this.menu = menu;
+        subtitle = null;
+        hasFooter = false;
     }
 
     @Override
@@ -32,26 +34,23 @@ public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessM
     @Override
     protected void init()
     {
+        super.init();
         typeButtons.clear();
 
         TimelessMarkerBlock.Type[] types = TimelessMarkerBlock.Type.values();
-        int rows = (types.length + 1) / 2;
-        int y = height / 2 - rows * 11;
 
         //two columns of type buttons
         for (int i = 0; i < types.length; i++)
         {
             int id = i;
-            int x = i % 2 == 0 ? width / 2 - 125 : width / 2 + 5;
-            int buttonY = y + (i / 2) * 22;
+            int x = panelX + 12 + i % 2 * 130;
+            int y = listY + 8 + i / 2 * 22;
 
-            Button button = addRenderableWidget(Button.builder(types[i].getName(), o ->
+            typeButtons.add(addRenderableWidget(new BuilderFlatButton(types[i].getName(), false, x, y, 126, () ->
             {
                 click(id);
                 onClose();
-            })
-                    .bounds(x, buttonY, 120, 20).build());
-            typeButtons.add(button);
+            })));
         }
     }
 
@@ -61,7 +60,7 @@ public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessM
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    protected void renderPanel(GuiGraphics guiGraphics, int mouseX, int mouseY)
     {
         BlockState state = minecraft.level.getBlockState(menu.pos);
         if (!state.hasProperty(TimelessMarkerBlock.TYPE))
@@ -74,11 +73,6 @@ public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessM
         int current = state.getValue(TimelessMarkerBlock.TYPE).ordinal();
         for (int i = 0; i < typeButtons.size(); i++)
             typeButtons.get(i).active = i != current;
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-
-        int rows = (typeButtons.size() + 1) / 2;
-        guiGraphics.drawCenteredString(font, title, width / 2, height / 2 - rows * 11 - 16, 0xFFFFFF);
     }
 
     @Override
@@ -94,11 +88,5 @@ public class TimelessMarkerScreen extends Screen implements MenuAccess<TimelessM
     {
         minecraft.player.closeContainer();
         super.onClose();
-    }
-
-    @Override
-    public boolean isPauseScreen()
-    {
-        return false;
     }
 }

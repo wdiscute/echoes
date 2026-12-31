@@ -1,6 +1,6 @@
 {
   "fixed_time": 7000,
-  "effects": "minecraft:the_end",
+  "effects": "echoes:timeless",
   "ultrawarm": false,
   "natural": false,
   "piglin_safe": false,
@@ -10,7 +10,7 @@
   "coordinate_scale": 1,
   "has_skylight": false,
   "has_ceiling": true,
-  "ambient_light": 10,
+  "ambient_light": 0,
   "min_y": -64,
   "height": 384,
   "logical_height": 384,

@@ -3,6 +3,7 @@ package com.wdiscute.echoes.builder;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.timeless.TimelessLevelEntry;
+import com.wdiscute.echoes.wisps.WispLanternBlockEntity;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -14,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -28,6 +30,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -82,6 +85,8 @@ public class BuilderReport
         //other mods and command blocks
         if (!bannedBlocks.isEmpty())
             error("banned_block", bannedBlocks.getFirst(), sl.getBlockState(bannedBlocks.getFirst()).getBlock().getName(), bannedBlocks.size());
+
+        checkWisps(sl, level);
 
         //markers in walls or over nothing
         for (Map.Entry<TimelessMarkerBlock.Type, List<BlockPos>> entry : markers.entrySet())
@@ -145,6 +150,28 @@ public class BuilderReport
     {
         checkSingle(TimelessMarkerBlock.Type.SPAWN_POINT);
         level.type.checkLevel(this);
+    }
+
+    private void checkWisps(ServerLevel sl, BuilderLevel level)
+    {
+        List<WispLanternBlockEntity> lanterns = level.getWispLanterns(sl);
+        if (lanterns.isEmpty())
+            warn("no_wisps", null);
+
+        Map<ResourceLocation, BlockPos> wisps = new HashMap<>();
+        for (WispLanternBlockEntity be : lanterns)
+        {
+            if (be.wisp == null)
+            {
+                error("wisp_missing_id", be.getBlockPos());
+                continue;
+            }
+
+            //the same id in the same spot of both sides is one lantern
+            BlockPos other = wisps.putIfAbsent(be.wisp, be.getBlockPos());
+            if (other != null && !other.equals(BuilderLevel.getTwin(be.getBlockPos())))
+                error("wisp_repeated_id", be.getBlockPos(), be.wisp.toString());
+        }
     }
 
     public int getEnemies()

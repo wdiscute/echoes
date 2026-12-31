@@ -20,6 +20,7 @@ public class BuildingStickMenu extends AbstractContainerMenu
 {
     public static final int SIZE_UP = 10;
     public static final int SIZE_DOWN = 11;
+    public static final int NEXT_FACE = 12;
 
     public final Player player;
     public final SimpleContainer blocks = new SimpleContainer(1 + BuildingStickSettings.ROWS * 2);
@@ -44,13 +45,13 @@ public class BuildingStickMenu extends AbstractContainerMenu
         }
 
         //placed block
-        addSlot(new BlockSlot(0, 120, 52, false));
+        addSlot(new BlockSlot(0, 80, 74, false));
 
         //swap rows, two columns of 5
         for (int i = 0; i < BuildingStickSettings.ROWS; i++)
         {
-            addSlot(new BlockSlot(1 + i, 16 + i / 5 * 84, 38 + i % 5 * 18, true));
-            addSlot(new BlockSlot(1 + BuildingStickSettings.ROWS + i, 52 + i / 5 * 84, 38 + i % 5 * 18, true));
+            addSlot(new BlockSlot(1 + i, 20 + i / 5 * 84, 38 + i % 5 * 18, true));
+            addSlot(new BlockSlot(1 + BuildingStickSettings.ROWS + i, 56 + i / 5 * 84, 38 + i % 5 * 18, true));
         }
 
         //inventory
@@ -105,7 +106,7 @@ public class BuildingStickMenu extends AbstractContainerMenu
             to.add(Block.byItem(blocks.getItem(1 + BuildingStickSettings.ROWS + i).getItem()));
         }
 
-        setSettings(new BuildingStickSettings(settings.mode(), settings.size(), Block.byItem(blocks.getItem(0).getItem()), from, to));
+        setSettings(new BuildingStickSettings(settings.mode(), settings.size(), settings.face(), Block.byItem(blocks.getItem(0).getItem()), from, to));
     }
 
     @Override
@@ -113,16 +114,21 @@ public class BuildingStickMenu extends AbstractContainerMenu
     {
         BuildingStickSettings settings = getSettings();
         int size = settings.size();
+        BuildingStickSettings.Face face = settings.face();
 
         //size
         if (id == SIZE_UP)
             size = Math.min(size + 1, BuildingStickSettings.MAX_SIZE);
         else if (id == SIZE_DOWN)
             size = Math.max(size - 1, 1);
+
+        //face
+        else if (id == NEXT_FACE)
+            face = face.next();
         else
             return false;
 
-        setSettings(new BuildingStickSettings(settings.mode(), size, settings.block(), settings.from(), settings.to()));
+        setSettings(new BuildingStickSettings(settings.mode(), size, face, settings.block(), settings.from(), settings.to()));
         return true;
     }
 
@@ -157,9 +163,9 @@ public class BuildingStickMenu extends AbstractContainerMenu
         @Override
         public boolean isActive()
         {
-            //swap rows only in swap mode, placed block in the others
+            //swap rows only in swap mode, placed block in the ones that use it
             if (swap) return getSettings().mode() == BuildingStickSettings.Mode.SWAP;
-            return getSettings().mode() != BuildingStickSettings.Mode.SWAP;
+            return getSettings().mode().usesBlock();
         }
 
         @Override

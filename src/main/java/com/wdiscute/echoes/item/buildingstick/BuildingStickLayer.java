@@ -124,12 +124,15 @@ public class BuildingStickLayer implements LayeredDraw.Layer
             return;
         }
 
-        //mode and size
+        //mode and size, floating pillars have no size
         Component text = Component.translatable("gui.echoes.building_stick.overlay", settings.mode().getName(), settings.size());
+        if (settings.mode() == BuildingStickSettings.Mode.FLOATING_PILLAR)
+            text = settings.mode().getName();
+
         guiGraphics.drawCenteredString(mc.font, text, x, y + 10, 0xFFFFFFFF);
 
         //placed block
-        if (settings.mode() != BuildingStickSettings.Mode.SWAP)
+        if (settings.mode().usesBlock())
             guiGraphics.renderItem(new ItemStack(BuildingStickItem.getPlaceBlock(mc.player, settings)), x - 8, y + 21);
     }
 

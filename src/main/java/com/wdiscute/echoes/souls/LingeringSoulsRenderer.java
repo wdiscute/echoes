@@ -33,7 +33,7 @@ public class LingeringSoulsRenderer extends EntityRenderer<LingeringSoulsEntity>
 
             ps.pushPose();
             ps.translate(pos.x - entity.getX(), pos.y - entity.getY(), pos.z - entity.getZ());
-            model.renderSoul(ps, bufferSource, SoulModel.yawOf(direction), SoulModel.pitchOf(direction), 1, alpha);
+            model.renderSoul(ps, bufferSource, SoulModel.TEXTURE_LOCATION, SoulModel.yawOf(direction), SoulModel.pitchOf(direction), 1, alpha);
             ps.popPose();
         }
 

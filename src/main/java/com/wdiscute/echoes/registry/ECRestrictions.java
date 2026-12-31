@@ -12,6 +12,7 @@ import com.wdiscute.echoes.restrictions.HasItemRestriction;
 import com.wdiscute.echoes.restrictions.KilledEntityRestriction;
 import com.wdiscute.echoes.restrictions.TimelessItemsRestriction;
 import com.wdiscute.echoes.restrictions.TotalItemsRestriction;
+import com.wdiscute.echoes.restrictions.WispsRestriction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -52,6 +53,9 @@ public interface ECRestrictions
 
     DeferredHolder<Restriction, Restriction> CHANCE =
             registerRestriction("chance", ChanceRestriction::new);
+
+    DeferredHolder<Restriction, Restriction> WISPS =
+            registerRestriction("wisps", WispsRestriction::new);
 
 
 

@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.builder.client;
 
+import com.wdiscute.echoes.builder.BuilderFiles;
 import com.wdiscute.echoes.builder.BuilderReport;
 import com.wdiscute.echoes.network.ECCBBuilderLevelPayload;
 import com.wdiscute.echoes.network.ECSBBuilderActionPayload;
@@ -95,6 +96,10 @@ public class BuilderLevelScreen extends BuilderScreen
 
         //auto-sculk
         addLeftFooterButton(Component.translatable("echoes.level_builder.pairs"), false, () -> openScreen(new BuilderPairsScreen(payload))).setTooltip(tooltip("pairs"));
+
+        //save to mod, development only
+        if (BuilderFiles.canSaveToMod())
+            addLeftFooterButton(Component.translatable("echoes.level_builder.save_to_mod"), false, () -> sendAndClose(Action.SAVE_TO_MOD)).setTooltip(tooltip("save_to_mod"));
 
         //checks
         listY = panelY + 54;

@@ -12,8 +12,10 @@ import com.wdiscute.echoes.blocks.floater.FloaterBlock;
 import com.wdiscute.echoes.blocks.marker.TimelessMarkerBlock;
 import com.wdiscute.echoes.blocks.portal.PortalBlock;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilBlock;
+import com.wdiscute.echoes.blocks.lantern.EmptySoulLanternBlock;
 import com.wdiscute.echoes.blocks.lantern.PrismaLanternBlock;
 import com.wdiscute.echoes.blocks.lantern.SculkLanternBlock;
+import com.wdiscute.echoes.wisps.WispLanternBlock;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -35,6 +37,7 @@ public interface ECBlocks
     DeferredBlock<GleemslateAnvilBlock> GLEEMSLATE_ANVIL = register("gleemslate_anvil", GleemslateAnvilBlock::new);
     DeferredBlock<CasketBlock> CASKET = register("casket", CasketBlock::new);
     DeferredBlock<PrismaStorageBlock> PRISMA_STORAGE = register("prisma_storage", PrismaStorageBlock::new);
+    DeferredBlock<EmptySoulLanternBlock> EMPTY_SOUL_LANTERN = register("empty_soul_lantern", EmptySoulLanternBlock::new);
 
 
     //prisma
@@ -46,6 +49,7 @@ public interface ECBlocks
     //puzzles
     DeferredBlock<ResonanceCrystalBlock> RESONANCE_CRYSTAL = register("resonance_crystal", ResonanceCrystalBlock::new);
     DeferredBlock<PrismaBarrierBlock> PRISMA_BARRIER = register("prisma_barrier", PrismaBarrierBlock::new);
+    DeferredBlock<WispLanternBlock> WISP_LANTERN = register("wisp_lantern", WispLanternBlock::new);
 
     //gleemslate decorations
     DeferredBlock<RotatedPillarBlock> GLEEMSLATE_PILLAR = register("gleemslate_pillar", (p) -> new RotatedPillarBlock(p.sound(SoundType.AMETHYST).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));

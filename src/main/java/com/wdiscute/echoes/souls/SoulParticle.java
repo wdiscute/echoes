@@ -9,14 +9,22 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SoulParticle extends Particle
 {
+    //ticks of contrail behind the soul
+    private static final int TRAIL_LENGTH = 10;
+
     //game tick of the last arrival sound, one per tick at most
     private static long lastSoundTick;
 
@@ -28,6 +36,9 @@ public class SoulParticle extends Particle
 
     private Vec3 from;
     private Vec3 to;
+
+    //past positions, oldest first
+    private final List<Vec3> trail = new ArrayList<>();
 
     private float yaw;
     private float pitch;
@@ -69,9 +80,19 @@ public class SoulParticle extends Particle
         yawO = yaw;
         pitchO = pitch;
 
+        trail.add(new Vec3(this.x, this.y, this.z));
+        if (trail.size() > TRAIL_LENGTH)
+            trail.removeFirst();
+
         if (this.age++ >= this.lifetime)
         {
-            arrive();
+            if (this.age == this.lifetime + 1)
+                playArrivalSound();
+
+            //contrail catches up with the soul
+            if (this.age >= this.lifetime + TRAIL_LENGTH)
+                remove();
+
             return;
         }
 
@@ -95,10 +116,6 @@ public class SoulParticle extends Particle
             setRotation(moved);
 
         setPos(pos.x, pos.y, pos.z);
-
-        //trail
-        if (this.random.nextInt(4) == 0)
-            level.addParticle(ParticleTypes.SOUL, pos.x, pos.y, pos.z, 0, 0, 0);
     }
 
     private void setRotation(Vec3 direction)
@@ -107,7 +124,7 @@ public class SoulParticle extends Particle
         pitch = SoulModel.pitchOf(direction);
     }
 
-    private void arrive()
+    private void playArrivalSound()
     {
         if (options.arrivalSound().isPresent() && level.getGameTime() != lastSoundTick)
         {
@@ -115,26 +132,77 @@ public class SoulParticle extends Particle
             float soundPitch = 0.9f + this.random.nextFloat() * 0.4f;
             level.playLocalSound(to.x, to.y, to.z, options.arrivalSound().get().value(), SoundSource.PLAYERS, 0.3f, soundPitch, false);
         }
-
-        remove();
     }
 
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks)
     {
-        Vec3 cam = camera.getPosition();
-        PoseStack ps = new PoseStack();
-        ps.translate(
-                Mth.lerp(partialTicks, this.xo, this.x) - cam.x,
-                Mth.lerp(partialTicks, this.yo, this.y) - cam.y,
-                Mth.lerp(partialTicks, this.zo, this.z) - cam.z);
+        Vec3 pos = new Vec3(
+                Mth.lerp(partialTicks, this.xo, this.x),
+                Mth.lerp(partialTicks, this.yo, this.y),
+                Mth.lerp(partialTicks, this.zo, this.z)).subtract(camera.getPosition());
 
         //grows in over the first 4 ticks
         float scale = Mth.clamp((this.age + partialTicks) / 4, 0, 1);
 
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        model.renderSoul(ps, bufferSource, Mth.rotLerp(partialTicks, yawO, yaw), Mth.lerp(partialTicks, pitchO, pitch), scale, 1);
+
+        //soul, gone once it arrives
+        if (this.age <= this.lifetime)
+        {
+            PoseStack ps = new PoseStack();
+            ps.translate(pos.x, pos.y, pos.z);
+            model.renderSoul(ps, bufferSource, SoulModel.TEXTURE_LOCATION, Mth.rotLerp(partialTicks, yawO, yaw), Mth.lerp(partialTicks, pitchO, pitch), scale, 1);
+        }
+
+        renderTrail(bufferSource.getBuffer(RenderType.debugQuads()), camera.getPosition(), pos, scale, partialTicks);
         bufferSource.endBatch();
+    }
+
+    //flat ribbon facing the camera, thins and fades towards the oldest position
+    private void renderTrail(VertexConsumer buffer, Vec3 cam, Vec3 head, float scale, float partialTicks)
+    {
+        //shorter right after spawning
+        float length = Mth.clamp(this.age - 1 + partialTicks, 0.1f, TRAIL_LENGTH);
+
+        Vec3 last = head;
+        Vec3 lastSide = null;
+        float lastStrength = scale;
+
+        for (int i = trail.size() - 1; i >= 0; i--)
+        {
+            Vec3 point = trail.get(i).subtract(cam);
+            float strength = scale * Mth.clamp(1 - (trail.size() - 1 - i + partialTicks) / length, 0, 1);
+
+            if (last.distanceToSqr(point) > 1.0E-6)
+            {
+                Vec3 side = last.subtract(point).cross(point).normalize().scale(0.1);
+                if (lastSide == null)
+                    lastSide = side;
+
+                trailVertex(buffer, last.add(lastSide.scale(lastStrength)), lastStrength);
+                trailVertex(buffer, last.subtract(lastSide.scale(lastStrength)), lastStrength);
+                trailVertex(buffer, point.subtract(side.scale(strength)), strength);
+                trailVertex(buffer, point.add(side.scale(strength)), strength);
+
+                last = point;
+                lastSide = side;
+            }
+
+            lastStrength = strength;
+        }
+    }
+
+    private void trailVertex(VertexConsumer buffer, Vec3 pos, float strength)
+    {
+        buffer.addVertex((float) pos.x, (float) pos.y, (float) pos.z).setColor(FastColor.ARGB32.color((int) (strength * 150), 0xA2EFEB));
+    }
+
+    //contrail stays visible while the soul is off screen
+    @Override
+    public AABB getRenderBoundingBox(float partialTicks)
+    {
+        return AABB.INFINITE;
     }
 
     @Override

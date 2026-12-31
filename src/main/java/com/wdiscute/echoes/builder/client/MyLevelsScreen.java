@@ -11,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -66,6 +67,15 @@ public class MyLevelsScreen extends BuilderScreen
     //level being renamed
     @Nullable UUID renaming = null;
     BuilderTextBox nameBox;
+    //level being held and where it was in the list
+    @Nullable UUID holding = null;
+    int heldFrom;
+    //where the mouse grabbed the row and where it is now
+    double grabY;
+    double pressY;
+    double dragY;
+    //the mouse moved since the level was grabbed
+    boolean dragging = false;
 
     public MyLevelsScreen(ECCBMyLevelsPayload payload)
     {
@@ -245,6 +255,45 @@ public class MyLevelsScreen extends BuilderScreen
         makeRows();
     }
 
+    private int getHeldIndex()
+    {
+        for (int i = 0; i < levels.size(); i++)
+            if (levels.get(i).uuid().equals(holding)) return i;
+
+        return heldFrom;
+    }
+
+    //top of the row being dragged, stays inside my levels
+    private int getDraggedY(int y)
+    {
+        return Mth.clamp((int) (dragY - grabY), y + 24, y + 24 + (levels.size() - 1) * 32);
+    }
+
+    //moves the dragged level to the closest place in the list
+    private void updateDrag(int y)
+    {
+        int from = getHeldIndex();
+        int to = (getDraggedY(y) - y - 24 + 16) / 32;
+        if (from == to) return;
+
+        levels.add(to, levels.remove(from));
+        makeRows();
+    }
+
+    //saves the new place
+    private void finishDrag()
+    {
+        int index = getHeldIndex();
+        if (index == heldFrom) return;
+
+        //level that was in this place before
+        UUID target = levels.get(index > heldFrom ? index - 1 : index + 1).uuid();
+        if (minecraft.level == null)
+            BuilderClient.moveLevel(holding, target);
+        else
+            PacketDistributor.sendToServer(new ECSBBuilderActionPayload(Action.MOVE, holding, "", target.toString(), 0));
+    }
+
     @Override
     protected int getListHeight()
     {
@@ -254,6 +303,13 @@ public class MyLevelsScreen extends BuilderScreen
     @Override
     protected void renderList(GuiGraphics guiGraphics, int y, int mouseX, int mouseY)
     {
+        //nothing is hovered while dragging
+        if (dragging)
+        {
+            updateDrag(y);
+            mouseX = -1000;
+        }
+
         //no levels made yet
         if (levels.isEmpty())
             ScreenUtils.centeredText(guiGraphics, font, Component.translatable("echoes.level_builder.no_levels"), width / 2, y + 30, ConfigScreen.TEXT_DIM, false);
@@ -267,62 +323,79 @@ public class MyLevelsScreen extends BuilderScreen
         BuilderFlatButton.draw(guiGraphics, Component.translatable("echoes.level_builder.import"), width / 2 + 3, y + newLevelY, 90, false, overImportLevel(y, mouseX, mouseY), true);
 
         for (Row row : rows)
+            if (!isDragged(row))
+                renderRow(guiGraphics, row, y, y + row.y, mouseX, mouseY);
+
+        //dragged level on top of the others
+        for (Row row : rows)
         {
-            int rowY = y + row.y;
-
-            //band, green marker once beaten
-            boolean hovered = ConfigScreen.inside(mouseX, mouseY, panelX + 10, rowY, panelW - 22, 28);
-            boolean beaten = row.canRename() && row.level.beaten();
-            ConfigScreen.rect(guiGraphics, panelX + 10, rowY, panelW - 22, 28, hovered ? 0x16FFFFFF : 0x0CFFFFFF);
-            ScreenUtils.fill(guiGraphics, panelX + 10, rowY + 4, 2, 20, beaten ? BuilderLevelScreen.READY : ConfigScreen.TEXT_DIM);
-
-            //buttons
-            int x = panelX + panelW - 16;
-            for (Action action : row.actions())
+            if (isDragged(row))
             {
-                String icon = getActionIcon(action);
-                int w = getActionWidth(action);
-                x -= w;
-                boolean overButton = ConfigScreen.inside(mouseX, mouseY, x, rowY + 5, w, 18);
-                int iconColor = overButton ? ConfigScreen.TEXT : ConfigScreen.TEXT_DIM;
-                if (action == Action.DELETE)
-                    iconColor = ConfigScreen.ERROR;
-
-                if (icon != null)
-                    BuilderFlatButton.drawIcon(guiGraphics, icon, x, rowY + 5, overButton, iconColor);
-                else
-                    BuilderFlatButton.draw(guiGraphics, getActionName(action), x, rowY + 5, w, action == Action.ENTER || action == Action.IMPORT_TEMPLATE, overButton, true);
-                x -= 4;
-
-                //tooltips
-                if (overButton && icon != null)
-                    setTooltipForNextRenderPass(getActionName(action));
-                if (overButton && action == Action.IMPORT_TEMPLATE)
-                    setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.import_level.info"));
-                if (overButton && action == Action.PLAYTEST_TEMPLATE)
-                    setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.playtest.info"));
+                ConfigScreen.rect(guiGraphics, panelX + 10, getDraggedY(y), panelW - 22, 28, 0xFF0A0B0E);
+                renderRow(guiGraphics, row, y, getDraggedY(y), mouseX, mouseY);
             }
+        }
+    }
 
-            if (row.level != null && row.level.uuid().equals(renaming))
-            {
-                //name being typed
-                nameBox.setY(rowY + 10);
-                nameBox.render(guiGraphics, mouseX, mouseY, 0);
-            }
+    private boolean isDragged(Row row)
+    {
+        return dragging && row.level != null && row.level.uuid().equals(holding);
+    }
+
+    private void renderRow(GuiGraphics guiGraphics, Row row, int y, int rowY, int mouseX, int mouseY)
+    {
+        //band, green marker once beaten
+        boolean hovered = isDragged(row) || ConfigScreen.inside(mouseX, mouseY, panelX + 10, rowY, panelW - 22, 28);
+        boolean beaten = row.canRename() && row.level.beaten();
+        ConfigScreen.rect(guiGraphics, panelX + 10, rowY, panelW - 22, 28, hovered ? 0x16FFFFFF : 0x0CFFFFFF);
+        ScreenUtils.fill(guiGraphics, panelX + 10, rowY + 4, 2, 20, beaten ? BuilderLevelScreen.READY : ConfigScreen.TEXT_DIM);
+
+        //buttons
+        int x = panelX + panelW - 16;
+        for (Action action : row.actions())
+        {
+            String icon = getActionIcon(action);
+            int w = getActionWidth(action);
+            x -= w;
+            boolean overButton = ConfigScreen.inside(mouseX, mouseY, x, rowY + 5, w, 18);
+            int iconColor = overButton ? ConfigScreen.TEXT : ConfigScreen.TEXT_DIM;
+            if (action == Action.DELETE)
+                iconColor = ConfigScreen.ERROR;
+
+            if (icon != null)
+                BuilderFlatButton.drawIcon(guiGraphics, icon, x, rowY + 5, overButton, iconColor);
             else
-            {
-                //name, underlined when it can be clicked
-                Component name = row.name();
-                if (row.canRename() && overName(row, y, mouseX, mouseY))
-                {
-                    name = name.copy().withStyle(ChatFormatting.UNDERLINE);
-                    setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.rename"));
-                }
-                ScreenUtils.scrollingText(guiGraphics, font, name, panelX + 18, x - 2, rowY + 5, row.deleted() ? ConfigScreen.TEXT_DIM : ConfigScreen.TEXT, false);
+                BuilderFlatButton.draw(guiGraphics, getActionName(action), x, rowY + 5, w, action == Action.ENTER || action == Action.IMPORT_TEMPLATE, overButton, true);
+            x -= 4;
 
-                //type
-                ScreenUtils.scrollingText(guiGraphics, font, row.info(), panelX + 18, x - 2, rowY + 16, ConfigScreen.TEXT_DIM, false);
+            //tooltips
+            if (overButton && icon != null)
+                setTooltipForNextRenderPass(getActionName(action));
+            if (overButton && action == Action.IMPORT_TEMPLATE)
+                setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.import_level.info"));
+            if (overButton && action == Action.PLAYTEST_TEMPLATE)
+                setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.playtest.info"));
+        }
+
+        if (row.level != null && row.level.uuid().equals(renaming))
+        {
+            //name being typed
+            nameBox.setY(rowY + 10);
+            nameBox.render(guiGraphics, mouseX, mouseY, 0);
+        }
+        else
+        {
+            //name, underlined when it can be clicked
+            Component name = row.name();
+            if (row.canRename() && overName(row, y, mouseX, mouseY))
+            {
+                name = name.copy().withStyle(ChatFormatting.UNDERLINE);
+                setTooltipForNextRenderPass(Component.translatable("echoes.level_builder.rename"));
             }
+            ScreenUtils.scrollingText(guiGraphics, font, name, panelX + 18, x - 2, rowY + 5, row.deleted() ? ConfigScreen.TEXT_DIM : ConfigScreen.TEXT, false);
+
+            //type
+            ScreenUtils.scrollingText(guiGraphics, font, row.info(), panelX + 18, x - 2, rowY + 16, ConfigScreen.TEXT_DIM, false);
         }
     }
 
@@ -345,13 +418,6 @@ public class MyLevelsScreen extends BuilderScreen
 
         for (Row row : rows)
         {
-            //rename
-            if (row.canRename() && !row.level.uuid().equals(renaming) && overName(row, y, mouseX, mouseY))
-            {
-                startRename(row);
-                return true;
-            }
-
             //buttons
             int x = panelX + panelW - 16;
             for (Action action : row.actions())
@@ -366,6 +432,17 @@ public class MyLevelsScreen extends BuilderScreen
                 }
                 x -= 4;
             }
+
+            //grab
+            if (row.level != null && !row.level.uuid().equals(renaming) && ConfigScreen.inside(mouseX, mouseY, panelX + 10, y + row.y, panelW - 22, 28))
+            {
+                holding = row.level.uuid();
+                heldFrom = getHeldIndex();
+                grabY = mouseY - y - row.y;
+                pressY = mouseY;
+                dragY = mouseY;
+                dragging = false;
+            }
         }
 
         return false;
@@ -379,6 +456,62 @@ public class MyLevelsScreen extends BuilderScreen
             finishRename();
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY)
+    {
+        if (holding != null)
+        {
+            this.dragY = mouseY;
+            if (Math.abs(mouseY - pressY) > 3)
+                dragging = true;
+            return true;
+        }
+
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    {
+        if (button == 0 && holding != null)
+        {
+            if (dragging)
+                finishDrag();
+            else
+                clickName(mouseX, mouseY);
+
+            holding = null;
+            dragging = false;
+        }
+
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    //renames the held level if its name was clicked
+    private void clickName(double mouseX, double mouseY)
+    {
+        for (Row row : rows)
+        {
+            if (row.canRename() && row.level.uuid().equals(holding) && overName(row, listY - (int) scroll, mouseX, mouseY))
+            {
+                startRename(row);
+                ConfigScreen.playClick();
+            }
+        }
+    }
+
+    @Override
+    public void tick()
+    {
+        if (!dragging) return;
+
+        //scroll when dragging near the edges of the list
+        if (dragY < listY + 16)
+            scrollTarget -= 12;
+        if (dragY > listY + listH - 16 && newLevelY - scrollTarget > listH)
+            scrollTarget += 12;
     }
 
     @Override

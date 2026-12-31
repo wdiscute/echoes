@@ -139,6 +139,15 @@ public interface ECDataAttachments
                     .build()
     );
 
+    //ids of the wisps the player freed
+    Supplier<AttachmentType<List<ResourceLocation>>> WISPS = ATTACHMENT_TYPES.register(
+            "wisps", () -> AttachmentType.builder(() -> List.<ResourceLocation>of())
+                    .serialize(ResourceLocation.CODEC.listOf())
+                    .sync(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
+                    .build()
+    );
+
     //total echo damage the player dealt of each type
     Supplier<AttachmentType<Map<ResourceKey<EchoDamageType>, Float>>> DAMAGE_DEALT = ATTACHMENT_TYPES.register(
             "damage_dealt", () -> AttachmentType.builder(() -> Map.<ResourceKey<EchoDamageType>, Float>of())

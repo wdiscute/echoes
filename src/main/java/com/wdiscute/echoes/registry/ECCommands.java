@@ -19,6 +19,7 @@ import com.wdiscute.echoes.timeless.TimelessLevelEntry;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.TimedTimelessType;
 import com.wdiscute.echoes.timeless.TimelessManager;
+import com.wdiscute.echoes.wisps.WispAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -309,6 +310,41 @@ public interface ECCommands
                                 )
                         )
                 )
+
+                //timeless wisps
+                .then(Commands.literal("wisps")
+                        .then(Commands.literal("list")
+                                .executes(c -> listWisps(c.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(c -> listWisps(EntityArgument.getPlayer(c, "player")))
+                                )
+                        )
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("wisp", ResourceLocationArgument.id())
+                                        .executes(c -> addWisp(c.getSource().getPlayerOrException(), ResourceLocationArgument.getId(c, "wisp")))
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(c -> addWisp(EntityArgument.getPlayer(c, "player"), ResourceLocationArgument.getId(c, "wisp")))
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("wisp", ResourceLocationArgument.id())
+                                        .suggests((c, builder) -> SharedSuggestionProvider.suggestResource(
+                                                WispAPI.getWisps(c.getSource().getPlayerOrException()),
+                                                builder))
+                                        .executes(c -> removeWisp(c.getSource().getPlayerOrException(), ResourceLocationArgument.getId(c, "wisp")))
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(c -> removeWisp(EntityArgument.getPlayer(c, "player"), ResourceLocationArgument.getId(c, "wisp")))
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("reset")
+                                .executes(c -> resetWisps(c.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(c -> resetWisps(EntityArgument.getPlayer(c, "player")))
+                                )
+                        )
+                )
         );
     }
 
@@ -493,6 +529,39 @@ public interface ECCommands
         //clamp souls to the new max
         player.setData(ECDataAttachments.SOULS, Math.min(SoulsAPI.getSouls(player), max));
         player.sendSystemMessage(Component.literal("Souls set to " + SoulsAPI.getSouls(player) + "/" + max));
+        return 1;
+    }
+
+    private static int listWisps(ServerPlayer player)
+    {
+        player.sendSystemMessage(Component.literal("Freed " + WispAPI.getCount(player) + " wisps:"));
+        for (ResourceLocation wisp : WispAPI.getWisps(player))
+            player.sendSystemMessage(Component.literal(" - " + wisp));
+        return WispAPI.getCount(player);
+    }
+
+    private static int addWisp(ServerPlayer player, ResourceLocation wisp) throws CommandSyntaxException
+    {
+        if (!WispAPI.add(player, wisp))
+            throw new SimpleCommandExceptionType(Component.literal("Wisp already freed")).create();
+
+        player.sendSystemMessage(Component.literal("Added " + wisp + ", " + WispAPI.getCount(player) + " freed"));
+        return 1;
+    }
+
+    private static int removeWisp(ServerPlayer player, ResourceLocation wisp) throws CommandSyntaxException
+    {
+        if (!WispAPI.remove(player, wisp))
+            throw new SimpleCommandExceptionType(Component.literal("Wisp not freed yet")).create();
+
+        player.sendSystemMessage(Component.literal("Removed " + wisp + ", " + WispAPI.getCount(player) + " freed"));
+        return 1;
+    }
+
+    private static int resetWisps(ServerPlayer player)
+    {
+        WispAPI.reset(player);
+        player.sendSystemMessage(Component.literal("Wisps reset"));
         return 1;
     }
 

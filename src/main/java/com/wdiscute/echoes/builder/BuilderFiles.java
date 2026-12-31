@@ -28,12 +28,16 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -117,6 +121,35 @@ public class BuilderFiles
         }
 
         return bytes.toByteArray();
+    }
+
+    //structures in the source of the mod
+    private static Path getModFolder()
+    {
+        return FMLPaths.GAMEDIR.get().resolve("../src/main/resources/data/echoes/structure");
+    }
+
+    //only in the development environment
+    public static boolean canSaveToMod()
+    {
+        if (FMLLoader.isProduction()) return false;
+        return Files.isDirectory(getModFolder());
+    }
+
+    //saves the level over the built-in one with the same name
+    public static void saveToMod(ServerLevel sl, BuilderLevel level, BoundingBox bounds) throws IOException
+    {
+        for (String layer : List.of("prisma", "sculk"))
+        {
+            //also updates the structure in the running game
+            ResourceLocation id = level.getId().withSuffix("/" + layer);
+            StructureTemplate template = sl.getStructureManager().getOrCreate(id);
+            fillTemplate(sl, template, bounds, layer.equals("sculk"));
+
+            Path path = getModFolder().resolve(id.getPath() + ".nbt");
+            Files.createDirectories(path.getParent());
+            NbtIo.writeCompressed(template.save(new CompoundTag()), path);
+        }
     }
 
     private static void writeJson(ZipOutputStream zip, String path, JsonElement json) throws IOException

@@ -101,6 +101,24 @@ public class BuilderManager extends SavedData
         return level;
     }
 
+    //moves a level to the place of another one
+    public void move(UUID uuid, String target)
+    {
+        BuilderLevel level = getLevel(uuid);
+        if (level == null) return;
+
+        for (int i = 0; i < levels.size(); i++)
+        {
+            if (levels.get(i).uuid.toString().equals(target))
+            {
+                levels.remove(level);
+                levels.add(i, level);
+                setDirty();
+                return;
+            }
+        }
+    }
+
     //called for every block that changes in the builder dimension
     public static void onBlockChanged(ServerLevel sl, BlockPos bp, BlockState oldState, BlockState newState)
     {

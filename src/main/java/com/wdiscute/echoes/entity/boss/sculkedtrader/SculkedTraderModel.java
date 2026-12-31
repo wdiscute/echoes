@@ -1,7 +1,10 @@
 package com.wdiscute.echoes.entity.boss.sculkedtrader;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.utils.ScreenUtils;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,6 +13,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 public class SculkedTraderModel extends HierarchicalModel<SculkedTraderEntity>
 {
@@ -24,6 +28,7 @@ public class SculkedTraderModel extends HierarchicalModel<SculkedTraderEntity>
     private final ModelPart Sword;
     private final ModelPart arm_right;
     private final ModelPart body;
+    private final Vector3f animationCache = new Vector3f();
 
     public SculkedTraderModel(ModelPart root)
     {
@@ -50,7 +55,7 @@ public class SculkedTraderModel extends HierarchicalModel<SculkedTraderEntity>
         PartDefinition arm_left = root.addOrReplaceChild("arm_left", CubeListBuilder.create().texOffs(0, 26).addBox(-1.0F, -1.0F, -1.5F, 3.0F, 7.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(38, 33).addBox(-1.5F, -1.5F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(5.0F, -3.0F, 0.0F));
 
-        PartDefinition Sword = arm_left.addOrReplaceChild("Sword", CubeListBuilder.create().texOffs(100, 0).addBox(-1.0F, -2.0F, -11.0F, 2.0F, 2.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, 5.0F, -0.5F));
+        PartDefinition Sword = arm_left.addOrReplaceChild("Sword", CubeListBuilder.create(), PartPose.offset(0.5F, 5.0F, -0.5F));
 
         PartDefinition arm_right = root.addOrReplaceChild("arm_right", CubeListBuilder.create().texOffs(0, 26).addBox(-2.0F, -1.0F, -1.5F, 3.0F, 7.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(38, 44).addBox(-2.5F, -1.5F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-5.0F, -3.0F, 0.0F));
@@ -67,6 +72,13 @@ public class SculkedTraderModel extends HierarchicalModel<SculkedTraderEntity>
         return root;
     }
 
+    public void translateToSpear(PoseStack ps)
+    {
+        root.translateAndRotate(ps);
+        arm_left.translateAndRotate(ps);
+        Sword.translateAndRotate(ps);
+    }
+
     @Override
     public void setupAnim(SculkedTraderEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
     {
@@ -76,9 +88,11 @@ public class SculkedTraderModel extends HierarchicalModel<SculkedTraderEntity>
         this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot = headPitch * Mth.DEG_TO_RAD;
 
-        this.animate(e.spinAS, SculkedTraderAnimations.SPIN_ATTACK, ageInTicks);
-        this.animate(e.frontSmackAS, SculkedTraderAnimations.FRONT_SMACK, ageInTicks);
-        this.animate(e.frontSlashAS, SculkedTraderAnimations.FRONT_SLASH, ageInTicks);
-        this.animate(e.frontStabAS, SculkedTraderAnimations.FRONT_STAND, ageInTicks);
+        if (e.handler.animated == null) return;
+
+        AnimationDefinition animation = SculkedTraderAnimations.BY_ATTACK.get(e.handler.animated);
+        e.handler.animation.updateTime(ageInTicks, 1);
+        long time = (long) (e.handler.animation.getAccumulatedTime() * e.handler.attackSpeed);
+        KeyframeAnimations.animate(this, animation, time, 1, animationCache);
     }
 }

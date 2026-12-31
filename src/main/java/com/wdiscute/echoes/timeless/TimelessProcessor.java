@@ -12,11 +12,13 @@ import com.wdiscute.echoes.entity.misc.heart.SculkHeartEntity;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalEntity;
 import com.wdiscute.echoes.registry.*;
 import com.wdiscute.echoes.upgrades.BlacksmithEntry;
+import com.wdiscute.echoes.wisps.WispLanternBlockEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
@@ -165,6 +167,17 @@ public class TimelessProcessor
                 dummy.setYBodyRot(yRot);
             }
 
+        });
+
+        //store wisp lanterns of both sides
+        add(ECBlocks.WISP_LANTERN, (instance, sl, state, bp, isSculk, player) ->
+        {
+            if (!(sl.getBlockEntity(bp) instanceof WispLanternBlockEntity be)) return;
+            if (be.wisp == null) return;
+
+            Utils.Duo<BlockPos, ResourceLocation> wisp = new Utils.Duo<>(bp, be.wisp);
+            if (!instance.wisps.contains(wisp))
+                instance.wisps.add(wisp);
         });
 
         //sculk structure processor

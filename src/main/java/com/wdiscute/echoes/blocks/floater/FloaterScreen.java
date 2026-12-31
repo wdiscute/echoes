@@ -1,28 +1,32 @@
 package com.wdiscute.echoes.blocks.floater;
 
+import com.wdiscute.echoes.builder.client.BuilderFlatButton;
+import com.wdiscute.echoes.builder.client.BuilderScreen;
+import com.wdiscute.utils.ConfigScreen;
+import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
+public class FloaterScreen extends BuilderScreen implements MenuAccess<FloaterMenu>
 {
     FloaterMenu menu;
 
-    Button forwardButton;
-    Button leftButton;
-    Button rightButton;
-    Button backButton;
-    Button upButton;
-    Button downButton;
+    BuilderFlatButton forwardButton;
+    BuilderFlatButton leftButton;
+    BuilderFlatButton rightButton;
+    BuilderFlatButton backButton;
+    BuilderFlatButton upButton;
+    BuilderFlatButton downButton;
 
     public FloaterScreen(FloaterMenu menu, Inventory inv, Component title)
     {
-        super(title);
+        super(title, 310, 154);
         this.menu = menu;
+        subtitle = Component.translatable("gui.echoes.floater.shrink");
+        darkBackground = false;
     }
 
     @Override
@@ -34,38 +38,40 @@ public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
     @Override
     protected void init()
     {
-        int x = width / 2;
-        int y = height / 2 - 50;
+        super.init();
+
+        int x = width / 2 - 50;
+        int y = listY + 22;
 
         //arrows
-        forwardButton = addButton(x - 10, y, FloaterMenu.FORWARD);
-        leftButton = addButton(x - 32, y + 22, FloaterMenu.LEFT);
-        rightButton = addButton(x + 12, y + 22, FloaterMenu.RIGHT);
-        backButton = addButton(x - 10, y + 44, FloaterMenu.BACK);
+        forwardButton = addButton(x + 22, y, 18, FloaterMenu.FORWARD);
+        leftButton = addButton(x, y + 22, 18, FloaterMenu.LEFT);
+        rightButton = addButton(x + 44, y + 22, 18, FloaterMenu.RIGHT);
+        backButton = addButton(x + 22, y + 44, 18, FloaterMenu.BACK);
 
         //up/down
-        upButton = addButton(x + 42, y, FloaterMenu.UP);
-        downButton = addButton(x + 42, y + 44, FloaterMenu.DOWN);
+        upButton = addButton(x + 76, y, 24, FloaterMenu.UP);
+        downButton = addButton(x + 76, y + 44, 24, FloaterMenu.DOWN);
 
         //consume
-        addRenderableWidget(Button.builder(Component.literal("Consume blocks"), o ->
+        addFooterButton(Component.translatable("gui.echoes.floater.consume"), true, () ->
         {
             click(FloaterMenu.CONSUME);
             onClose();
-        }).bounds(width / 2 - 125, y + 100, 120, 20).build());
+        });
 
         //release
-        addRenderableWidget(Button.builder(Component.literal("Place blocks back"), o ->
+        addFooterButton(Component.translatable("gui.echoes.floater.release"), false, () ->
         {
             click(FloaterMenu.RELEASE);
             onClose();
-        }).bounds(width / 2 + 5, y + 100, 120, 20).build());
+        });
     }
 
-    private Button addButton(int x, int y, int id)
+    private BuilderFlatButton addButton(int x, int y, int w, int id)
     {
         //shift click shrinks that side instead
-        return addRenderableWidget(Button.builder(Component.empty(), o -> click(hasShiftDown() ? id + FloaterMenu.SHRINK : id)).bounds(x, y, 20, 20).build());
+        return addRenderableWidget(new BuilderFlatButton(Component.empty(), false, x, y, w, () -> click(hasShiftDown() ? id + FloaterMenu.SHRINK : id)));
     }
 
     private void click(int id)
@@ -74,7 +80,7 @@ public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    protected void renderPanel(GuiGraphics guiGraphics, int mouseX, int mouseY)
     {
         //arrows point the other way while shift is held
         boolean shift = hasShiftDown();
@@ -85,16 +91,11 @@ public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
         upButton.setMessage(Component.literal(shift ? "Dn" : "Up"));
         downButton.setMessage(Component.literal(shift ? "Up" : "Dn"));
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-
         if (!(minecraft.level.getBlockEntity(menu.pos) instanceof FloaterBlockEntity fbe))
         {
             onClose();
             return;
         }
-
-        int x = width / 2;
-        int y = height / 2 - 50;
 
         //size relative to where the player is looking
         int sizeX = fbe.maxX - fbe.minX + 1;
@@ -105,11 +106,10 @@ public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
         int areaDepth = facingX ? sizeX : sizeZ;
 
         //size
-        guiGraphics.drawCenteredString(font, areaWidth + " x " + sizeY + " x " + areaDepth, x, y - 16, 0xFFFFFF);
-        guiGraphics.drawCenteredString(font, "shift click to shrink", x, y + 72, 0xAAAAAA);
+        ScreenUtils.centeredText(guiGraphics, font, Component.literal(areaWidth + " x " + sizeY + " x " + areaDepth), width / 2, listY + 8, ConfigScreen.TEXT, false);
 
         //stored blocks
-        guiGraphics.drawCenteredString(font, "Stored: " + fbe.blocks.size(), width / 2, y + 126, 0xAAAAAA);
+        ScreenUtils.text(guiGraphics, font, Component.translatable("gui.echoes.floater.stored", fbe.blocks.size()), panelX + 12, panelY + panelH - 19, ConfigScreen.TEXT_DIM, false);
     }
 
     @Override
@@ -125,11 +125,5 @@ public class FloaterScreen extends Screen implements MenuAccess<FloaterMenu>
     {
         minecraft.player.closeContainer();
         super.onClose();
-    }
-
-    @Override
-    public boolean isPauseScreen()
-    {
-        return false;
     }
 }

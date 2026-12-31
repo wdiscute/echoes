@@ -5,6 +5,7 @@ import com.wdiscute.echoes.ECTags;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.blocks.lantern.EmptySoulLanternBlockEntity;
 import com.wdiscute.echoes.builder.BuilderManager;
 import com.wdiscute.echoes.builder.BuilderMirror;
 import com.wdiscute.echoes.builder.BuilderSession;
@@ -35,6 +36,9 @@ import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.utils.TeleportTransition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,6 +47,7 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -56,6 +61,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -258,6 +264,30 @@ public class ECEvents
     {
         if (event.getPlayer() instanceof ServerPlayer sp && event.getOriginalStack().has(ECDataComponents.TIMELESS))
             ECTriggers.PICKED_UP_TIMELESS_LOOT.get().trigger(sp);
+    }
+
+    @SubscribeEvent
+    public static void emptySoulLantern(PlayerInteractEvent.RightClickBlock event)
+    {
+        if (!event.getLevel().dimension().equals(Echoes.TIMELESS)) return;
+        if (!event.getLevel().getBlockState(event.getPos()).is(Blocks.SOUL_LANTERN)) return;
+        if (event.getEntity().isSpectator()) return;
+
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+
+        //keeps hanging and waterlogged
+        sl.setBlockAndUpdate(event.getPos(), ECBlocks.EMPTY_SOUL_LANTERN.get().withPropertiesOf(sl.getBlockState(event.getPos())));
+        sl.playSound(null, event.getPos(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5F, 1.0F);
+
+        //3 souls plus perks
+        if (sl.getBlockEntity(event.getPos()) instanceof EmptySoulLanternBlockEntity be)
+        {
+            be.pendingSouls = SoulsAPI.calculateSouls(event.getEntity(), ItemStack.EMPTY, 3);
+            be.setChanged();
+        }
     }
 
     @SubscribeEvent
@@ -516,6 +546,24 @@ public class ECEvents
                 ECCBBarrierShatterPayload.TYPE,
                 ECCBBarrierShatterPayload.STREAM_CODEC,
                 ECCBBarrierShatterPayload::handle
+        );
+
+        registrar.playToClient(
+                ECCBWispFreedPayload.TYPE,
+                ECCBWispFreedPayload.STREAM_CODEC,
+                ECCBWispFreedPayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBWispFreePayload.TYPE,
+                ECSBWispFreePayload.STREAM_CODEC,
+                ECSBWispFreePayload::handle
+        );
+
+        registrar.playToServer(
+                ECSBWispIdPayload.TYPE,
+                ECSBWispIdPayload.STREAM_CODEC,
+                ECSBWispIdPayload::handle
         );
     }
 

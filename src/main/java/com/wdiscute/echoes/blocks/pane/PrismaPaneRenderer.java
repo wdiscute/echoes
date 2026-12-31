@@ -8,12 +8,17 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.blocks.PrismaPaneBlock;
 import com.wdiscute.echoes.compat.IrisCompat;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
@@ -137,9 +142,15 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         return direction * fract(Util.getMillis() / speedMs);
     }
 
-    private static void submitFace(double offset, RenderType renderType, PoseStack poseStack, MultiBufferSource bufferSource,
+    //drifting layers only render within 40 blocks
+    public static boolean shouldRenderLayers(BlockPos pos)
+    {
+        return pos.closerToCenterThan(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), 40);
+    }
+
+    private static void submitFace(Direction face, double offset, RenderType renderType, PoseStack poseStack, MultiBufferSource bufferSource,
                                    Vec3 blockCenter, int color1, int color2,
-                                   float uBase, float vBase, PrismaPaneBlock.Facing facing, int light, boolean back)
+                                   float uBase, float vBase, PrismaPaneBlock.Facing facing, int light)
     {
         double worldX = blockCenter.x - 0.5;
         double worldY = blockCenter.y - 0.5;
@@ -148,27 +159,64 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         VertexConsumer buffer = bufferSource.getBuffer(renderType);
         PoseStack.Pose pose = poseStack.last();
 
-        if (back)
+        float front = (float) (11 / 16F + offset);
+        float back = (float) (5 / 16F - offset);
+        float min = (float) -offset;
+        float max = (float) (1.0F + offset);
+
+        switch (face)
         {
-            //back face
-            float z = (float) (0.1F - offset);
-            addVertex(pose, buffer, 0.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 0.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 1.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 1.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-        }
-        else
-        {
-            //front face
-            float z = (float) (0.5F + offset);
-            addVertex(pose, buffer, 0.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 1.0F, 0.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 1.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
-            addVertex(pose, buffer, 0.0F, 1.0F, z, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            case SOUTH ->
+            {
+                addVertex(pose, buffer, face, 0.0F, 0.0F, front, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, 0.0F, front, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, 1.0F, front, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 0.0F, 1.0F, front, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
+
+            case NORTH ->
+            {
+                addVertex(pose, buffer, face, 0.0F, 0.0F, back, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 0.0F, 1.0F, back, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, 1.0F, back, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, 0.0F, back, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
+
+            case EAST ->
+            {
+                addVertex(pose, buffer, face, max, 0.0F, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, max, 0.0F, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, max, 1.0F, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, max, 1.0F, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
+
+            case WEST ->
+            {
+                addVertex(pose, buffer, face, min, 0.0F, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, min, 0.0F, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, min, 1.0F, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, min, 1.0F, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
+
+            case UP ->
+            {
+                addVertex(pose, buffer, face, 0.0F, max, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, max, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, max, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 0.0F, max, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
+
+            case DOWN ->
+            {
+                addVertex(pose, buffer, face, 0.0F, min, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, min, 5 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 1.0F, min, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+                addVertex(pose, buffer, face, 0.0F, min, 11 / 16F, worldX, worldY, worldZ, color1, color2, uBase, vBase, facing, light);
+            }
         }
     }
 
-    private static void addVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z,
+    private static void addVertex(PoseStack.Pose pose, VertexConsumer buffer, Direction face, float x, float y, float z,
                                   double worldX, double worldY, double worldZ,
                                   int color1, int color2, float uBase, float vBase, PrismaPaneBlock.Facing facing, int light)
     {
@@ -188,10 +236,19 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
             case SOUTH, WEST -> 1.0F - x;
             default -> x;
         };
+        float textureY = y;
+
+        //left and right sides
+        if (face.getAxis() == Direction.Axis.X)
+            textureX = z;
+
+        //top and bottom
+        if (face.getAxis() == Direction.Axis.Y)
+            textureY = z;
 
 
         float u = uBase + textureX * CROP_SCALE;
-        float v = vBase + y * CROP_SCALE;
+        float v = vBase + textureY * CROP_SCALE;
 
 
         buffer.addVertex(pose, x, y, z)
@@ -200,6 +257,37 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
                 .setUv1(0, 10)
                 .setUv2(light, 0)
                 .setNormal(pose, 0.0F, 1.0F, 0.0F);
+    }
+
+    private static boolean shouldRenderFace(Direction face, PrismaPaneBlockEntity be, PrismaPaneBlock.Facing facing, Vector3f camera, boolean shaders)
+    {
+        //only the front or the back
+        if (face == Direction.SOUTH) return camera.z >= 0.5F;
+        if (face == Direction.NORTH) return camera.z < 0.5F;
+
+        //all sides cast shadows with shaders
+        if (!shaders)
+        {
+            if (face == Direction.EAST && camera.x <= 1) return false;
+            if (face == Direction.WEST && camera.x >= 0) return false;
+            if (face == Direction.UP && camera.y <= 1) return false;
+            if (face == Direction.DOWN && camera.y >= 0) return false;
+        }
+
+        //side of the block the face is on
+        Rotation rotation = switch (facing)
+        {
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            case EAST -> Rotation.CLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+        Direction side = rotation.rotate(face);
+
+        //covered by the next block
+        BlockState bs = be.getBlockState();
+        BlockPos pos = be.getBlockPos();
+        return Block.shouldRenderFace(bs, be.getLevel(), pos, side, pos.relative(side));
     }
 
     @Override
@@ -226,7 +314,7 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
             case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(-90F));
         }
 
-        poseStack.translate(-0.5F, 0.0F, -0.3F);
+        poseStack.translate(-0.5F, 0.0F, -0.5F);
 
         int color1 = 0xFFbeb0eb;
         int color2 = 0xFF5d8fd4;
@@ -277,22 +365,30 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         Vec3 center = blockPos.getCenter();
 
         Vector3f camera = new Matrix4f(poseStack.last().pose()).invert().transformPosition(new Vector3f());
-        boolean back = camera.z < 0.3F;
 
-        submitFace(0, BASE, poseStack, buffers,
-                center, color1, color2, uBaseBase, vBaseBase, facing, light, back);
+        boolean layers = shouldRenderLayers(blockPos);
 
-        submitFace(0.002d, LAYER_1, poseStack, buffers,
-                center, color21, color22, uBaseLayer1, vBaseLayer1, facing, light, back);
+        for (Direction face : Direction.values())
+        {
+            if (!shouldRenderFace(face, be, facing, camera, shaders)) continue;
 
-        submitFace(0.004d, LAYER_2, poseStack, buffers,
-                center, color21, color22, uBaseLayer2, vBaseLayer2, facing, light, back);
+            submitFace(face, 0, BASE, poseStack, buffers,
+                    center, color1, color2, uBaseBase, vBaseBase, facing, light);
 
-        submitFace(0.004d, LAYER_3, poseStack, buffers,
-                center, color21, color22, uBaseLayer3, vBaseLayer3, facing, light, back);
+            if (!layers) continue;
 
-        submitFace(0.004d, LAYER_4, poseStack, buffers,
-                center, color21, color22, uBaseLayer4, vBaseLayer4, facing, light, back);
+            submitFace(face, 0.002d, LAYER_1, poseStack, buffers,
+                    center, color21, color22, uBaseLayer1, vBaseLayer1, facing, light);
+
+            submitFace(face, 0.004d, LAYER_2, poseStack, buffers,
+                    center, color21, color22, uBaseLayer2, vBaseLayer2, facing, light);
+
+            submitFace(face, 0.004d, LAYER_3, poseStack, buffers,
+                    center, color21, color22, uBaseLayer3, vBaseLayer3, facing, light);
+
+            submitFace(face, 0.004d, LAYER_4, poseStack, buffers,
+                    center, color21, color22, uBaseLayer4, vBaseLayer4, facing, light);
+        }
 
         poseStack.popPose();
     }

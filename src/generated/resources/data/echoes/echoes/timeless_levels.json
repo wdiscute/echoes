@@ -4,7 +4,7 @@
       "type": {
         "type": "echoes:tutorial"
       },
-      "id": "echoes:timeless/starter",
+      "id": "echoes:timeless/somewhere_in_between",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -18,7 +18,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/first",
+      "id": "echoes:timeless/the_outskirts",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -31,7 +31,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/second",
+      "id": "echoes:timeless/stairways",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -44,7 +44,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/third",
+      "id": "echoes:timeless/the_waning_crescent",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -57,7 +57,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/forth",
+      "id": "echoes:timeless/hanging_reflections",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -70,7 +70,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/fifth",
+      "id": "echoes:timeless/lost_steps",
       "restrictions": [
         {
           "type": "echoes:depth",
@@ -83,7 +83,7 @@
       "type": {
         "type": "echoes:default"
       },
-      "id": "echoes:timeless/sixth",
+      "id": "echoes:timeless/split_paths",
       "restrictions": [
         {
           "type": "echoes:depth",

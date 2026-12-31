@@ -17,20 +17,25 @@ import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.HubTimelessType;
 import com.wdiscute.echoes.timeless.type.TimedTimelessType;
 import com.wdiscute.echoes.timeless.type.TimelessType;
+import com.wdiscute.echoes.wisps.WispAPI;
 import com.wdiscute.utils.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -223,6 +228,8 @@ public class TimelessInstance
     //level being playtested from the builder, null in normal runs
     public @Nullable UUID builderLevel;
     public final SculkAuraProcessor aura = new SculkAuraProcessor();
+    //wisp lanterns of both sides
+    public final List<Utils.Duo<BlockPos, ResourceLocation>> wisps;
 
     //non saved
     //anomaly marker positions found while placing the structure
@@ -272,7 +279,43 @@ public class TimelessInstance
         //process sculk auras
         aura.tick(sl, this);
 
+        tickWisps(sl);
+
         type.tick(sl, this);
+    }
+
+    //wisps nearby hum and tick, only for players that didn't free them
+    private void tickWisps(ServerLevel sl)
+    {
+        if (wisps.isEmpty()) return;
+
+        //hum every 3 seconds with 4 ticks over it
+        long time = sl.getGameTime() % 60;
+        if (time % 10 != 0) return;
+        if (time > 30) return;
+
+        for (ServerPlayer player : getPlayers(sl))
+        {
+            if (player.isSpectator()) continue;
+
+            for (Utils.Duo<BlockPos, ResourceLocation> wisp : wisps)
+            {
+                Vec3 pos = wisp.first().getCenter();
+                if (player.getEyePosition().distanceTo(pos) > 12) continue;
+                if (WispAPI.has(player, wisp.second())) continue;
+
+                if (time == 0)
+                    sendSound(player, ECSounds.WISP_HUM.get(), pos, 1);
+
+                //tic tac
+                sendSound(player, ECSounds.WISP_TICK.get(), pos, time % 20 == 0 ? 1.8F : 1.4F);
+            }
+        }
+    }
+
+    private static void sendSound(ServerPlayer player, SoundEvent sound, Vec3 pos, float pitch)
+    {
+        player.connection.send(new ClientboundSoundPacket(Holder.direct(sound), SoundSource.BLOCKS, pos.x, pos.y, pos.z, 1, pitch, player.getRandom().nextLong()));
     }
 
     //adds ticks to the timer if the type has one
@@ -521,9 +564,11 @@ public class TimelessInstance
                             Optional<TimelessType> type,
                             CompoundTag typeData,
                             int grace,
-                            Optional<UUID> builderLevel
+                            Optional<UUID> builderLevel,
+                            List<Utils.Duo<BlockPos, ResourceLocation>> wisps
     )
     {
+        this.wisps = new ArrayList<>(wisps);
         this.builderLevel = builderLevel.orElse(null);
         this.grace = grace;
         this.uuid = uuid;
@@ -550,7 +595,8 @@ public class TimelessInstance
                 Optional.of(new DefaultTimelessType()),
                 new CompoundTag(),
                 200,
-                Optional.empty()
+                Optional.empty(),
+                List.of()
         );
     }
 
@@ -566,6 +612,7 @@ public class TimelessInstance
                     TimelessType.CODEC.optionalFieldOf("type").forGetter(o -> Optional.of(o.type)),
                     CompoundTag.CODEC.optionalFieldOf("type_data", new CompoundTag()).forGetter(o -> o.type.save()),
                     Codec.INT.optionalFieldOf("grace", 200).forGetter(o -> o.grace),
-                    UUIDUtil.CODEC.optionalFieldOf("builder_level").forGetter(o -> Optional.ofNullable(o.builderLevel))
+                    UUIDUtil.CODEC.optionalFieldOf("builder_level").forGetter(o -> Optional.ofNullable(o.builderLevel)),
+                    Utils.Duo.codec(BlockPos.CODEC, "pos", ResourceLocation.CODEC, "wisp").listOf().optionalFieldOf("wisps", List.of()).forGetter(o -> o.wisps)
             ).apply(instance, TimelessInstance::new));
 }

@@ -11,6 +11,7 @@ import com.wdiscute.echoes.timeless.type.BossShortcutTimelessType;
 import com.wdiscute.echoes.timeless.type.DefaultTimelessType;
 import com.wdiscute.echoes.timeless.type.KillEnemiesTimelessType;
 import com.wdiscute.echoes.timeless.type.TimelessType;
+import com.wdiscute.echoes.wisps.WispLanternBlockEntity;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -20,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.ArrayList;
@@ -159,6 +161,24 @@ public class BuilderLevel
                     consumer.accept(bp.immutable());
             }
         }
+    }
+
+    //wisp lanterns placed on both sides
+    public List<WispLanternBlockEntity> getWispLanterns(ServerLevel sl)
+    {
+        List<WispLanternBlockEntity> lanterns = new ArrayList<>();
+        for (long pos : chunks.toLongArray())
+        {
+            ChunkPos chunkPos = new ChunkPos(pos);
+            List<BlockEntity> blockEntities = new ArrayList<>(sl.getChunk(chunkPos.x, chunkPos.z).getBlockEntities().values());
+            blockEntities.addAll(sl.getChunk(chunkPos.x + SectionPos.blockToSectionCoord(SIDE_OFFSET), chunkPos.z).getBlockEntities().values());
+
+            for (BlockEntity be : blockEntities)
+                if (be instanceof WispLanternBlockEntity lantern)
+                    lanterns.add(lantern);
+        }
+
+        return lanterns;
     }
 
     //name as it's used in ids and files

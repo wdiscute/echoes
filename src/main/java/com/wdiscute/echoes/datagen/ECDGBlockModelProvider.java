@@ -4,7 +4,9 @@ import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.registry.ECBlocks;
 import com.wdiscute.echoes.registry.ECItems;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.block.LanternBlock;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -46,6 +48,23 @@ public class ECDGBlockModelProvider extends BlockStateProvider
 
         simpleBlock(ECBlocks.PRISMA_BARRIER.get(), models().getBuilder("prisma_barrier")
                 .texture("particle", modLoc("block/prisma_barrier")));
+
+        //prisma lantern placeholder
+        getVariantBuilder(ECBlocks.WISP_LANTERN.get()).forAllStatesExcept(state -> ConfiguredModel.builder()
+                .modelFile(models().getExistingFile(modLoc(state.getValue(LanternBlock.HANGING) ? "block/prisma_lantern_hanging" : "block/prisma_lantern")))
+                .build(), LanternBlock.WATERLOGGED);
+
+        //prisma lantern frame with the vanilla soul lantern texture
+        ModelFile emptySoulLantern = models().withExistingParent("empty_soul_lantern", modLoc("block/prisma_lantern"))
+                .texture("lantern", mcLoc("block/soul_lantern"))
+                .texture("particle", mcLoc("block/soul_lantern"));
+        ModelFile emptySoulLanternHanging = models().withExistingParent("empty_soul_lantern_hanging", modLoc("block/prisma_lantern_hanging"))
+                .texture("lantern", mcLoc("block/soul_lantern"))
+                .texture("particle", mcLoc("block/soul_lantern"));
+
+        getVariantBuilder(ECBlocks.EMPTY_SOUL_LANTERN.get()).forAllStatesExcept(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(LanternBlock.HANGING) ? emptySoulLanternHanging : emptySoulLantern)
+                .build(), LanternBlock.WATERLOGGED);
 
         axisBlock(
                 ECBlocks.GLEEMSLATE_PILLAR.get(),

@@ -78,7 +78,8 @@ public class AOEEntity extends Entity implements SyncedSavedDataEntity
 
         ValueHelper.store("aoe_type", ResourceLocation.CODEC, aoe.getId(), compound);
         ValueHelper.store("aoe", aoe.getCodec(), aoe, compound);
-        ValueHelper.store("aoe_tick", Codec.INT, aoe.tickCount, compound);
+        ValueHelper.store("aoe_tick", Codec.FLOAT, aoe.tickCount, compound);
+        ValueHelper.store("aoe_speed", Codec.FLOAT, aoe.speed, compound);
     }
 
     @Override
@@ -92,6 +93,9 @@ public class AOEEntity extends Entity implements SyncedSavedDataEntity
 
         //catch up for players that start tracking mid telegraph
         if (aoe != null)
-            aoe.tickCount = ValueHelper.read("aoe_tick", Codec.INT, compound).orElse(0);
+        {
+            aoe.tickCount = ValueHelper.read("aoe_tick", Codec.FLOAT, compound).orElse(0f);
+            aoe.speed = ValueHelper.read("aoe_speed", Codec.FLOAT, compound).orElse(1f);
+        }
     }
 }

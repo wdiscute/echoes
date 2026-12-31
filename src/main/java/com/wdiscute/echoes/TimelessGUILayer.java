@@ -1,5 +1,7 @@
 package com.wdiscute.echoes;
 
+import com.wdiscute.echoes.entity.boss.BossBar;
+import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEmote;
 import com.wdiscute.echoes.network.ECSBSpecterAttemptEmotePayload;
 import com.wdiscute.echoes.registry.ECKeyMappings;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -185,6 +188,17 @@ public class TimelessGUILayer implements LayeredDraw.Layer
                 SOUL_HEART_HALF.render(guiGraphics, x + 206 - 8 * (fullHearts % 10), y - 2 - (fullHearts / 10 * 10));
         }
 
+        //boss bars, below the timer
+        int bossY = 40;
+        for (Entity entity : Minecraft.getInstance().level.entitiesForRendering())
+        {
+            if (entity instanceof SculkedTraderEntity boss && isFighting(player, boss))
+            {
+                BossBar.render(guiGraphics, font, boss, middleX - 105, bossY, deltaTracker.getGameTimeDeltaPartialTick(true));
+                bossY += 50;
+            }
+        }
+
         //
         //   ,--.   ,--.
         // ,-'  '-. `--' ,--,--,--.  ,---.  ,--.--.
@@ -272,6 +286,13 @@ public class TimelessGUILayer implements LayeredDraw.Layer
             ScreenUtils.centeredText(guiGraphics, font, Component.translatable("echoes.emote.hint", ECKeyMappings.EMOTE.getTranslatedKeyMessage()),
                     middleX, height - 60, 0xffffffff, true);
         }
+    }
+
+    //aggroed players see the bar, spectators see it once anyone is aggroed
+    private static boolean isFighting(LocalPlayer player, SculkedTraderEntity boss)
+    {
+        if (player.isSpectator()) return !boss.handler.aggroed.isEmpty();
+        return boss.handler.aggroed.contains(player.getUUID());
     }
 
     //emote of the quadrant the mouse is in, null when right on an axis

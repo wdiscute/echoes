@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -25,7 +26,9 @@ public class PrismaBarrierBlock extends PrismaPaneBlock
 
     public PrismaBarrierBlock(Properties properties)
     {
-        super(properties);
+        super(properties
+                .sound(SoundType.AMETHYST)
+        );
         registerDefaultState(stateDefinition.any().setValue(FACING, Facing.NORTH).setValue(CHANNEL, 0));
     }
 

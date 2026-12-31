@@ -332,6 +332,33 @@ public class BuilderClient
         }
     }
 
+    //moves a level to the place of another one while the world isn't open
+    public static void moveLevel(UUID uuid, UUID target)
+    {
+        try
+        {
+            CompoundTag tag = NbtIo.readCompressed(getLevelsFile(), NbtAccounter.unlimitedHeap());
+            ListTag levels = tag.getCompound("data").getList("levels", Tag.TAG_COMPOUND);
+
+            int from = 0;
+            int to = 0;
+            for (int i = 0; i < levels.size(); i++)
+            {
+                if (levels.getCompound(i).getUUID("uuid").equals(uuid))
+                    from = i;
+                if (levels.getCompound(i).getUUID("uuid").equals(target))
+                    to = i;
+            }
+
+            levels.add(to, levels.remove(from));
+            NbtIo.writeCompressed(tag, getLevelsFile());
+        }
+        catch (IOException e)
+        {
+            Echoes.LOGGER.error("Could not move a builder level", e);
+        }
+    }
+
     //sends it to the server, loads the level builder world first in the main menu
     public static void send(CustomPacketPayload payload)
     {

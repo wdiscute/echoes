@@ -4,6 +4,7 @@ import com.wdiscute.echoes.ECConfig;
 import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.RealityCrumbleLayer;
 import com.wdiscute.echoes.TimelessGUILayer;
+import com.wdiscute.echoes.TimelessSky;
 import com.wdiscute.echoes.blocks.crystal.ResonanceCrystalRenderer;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilRenderer;
 import com.wdiscute.echoes.blocks.anvil.GleemslateAnvilScreen;
@@ -72,16 +73,19 @@ import com.wdiscute.echoes.particles.SculkStarParticle;
 import com.wdiscute.echoes.perk.Perk;
 import com.wdiscute.echoes.perk.PerkInstance;
 import com.wdiscute.echoes.perk.Keyword;
+import com.wdiscute.echoes.wisps.WispLanternRenderer;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import com.wdiscute.echoes.entity.misc.portal.TimelessPortalRenderer;
 import net.minecraft.network.chat.Component;
@@ -105,6 +109,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -122,6 +127,18 @@ public class ECClientEvents
         event.registerAboveAll(Echoes.rl("building_stick"), new BuildingStickLayer());
         event.registerAboveAll(Echoes.rl("level_builder"), new BuilderOverlayLayer());
         event.registerAboveAll(Echoes.rl("reality_crumble"), new RealityCrumbleLayer());
+    }
+
+    @SubscribeEvent
+    public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event)
+    {
+        event.register(Echoes.rl("timeless"), new TimelessSky());
+    }
+
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) throws IOException
+    {
+        event.registerShader(new ShaderInstance(event.getResourceProvider(), Echoes.rl("timeless_sky"), DefaultVertexFormat.POSITION), o -> TimelessSky.shader = o);
     }
 
     @SubscribeEvent
@@ -445,6 +462,7 @@ public class ECClientEvents
         event.registerBlockEntityRenderer(ECBlockEntities.GLEEMSLATE_ANVIL.get(), GleemslateAnvilRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.PRISMA_STORAGE.get(), PrismaStorageRenderer::new);
         event.registerBlockEntityRenderer(ECBlockEntities.RESONANCE_CRYSTAL.get(), ResonanceCrystalRenderer::new);
+        event.registerBlockEntityRenderer(ECBlockEntities.WISP_LANTERN.get(), WispLanternRenderer::new);
     }
 
     @SubscribeEvent

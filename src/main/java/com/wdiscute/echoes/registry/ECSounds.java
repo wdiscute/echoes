@@ -16,6 +16,10 @@ public interface ECSounds
     //portal
     Supplier<SoundEvent> PORTAL_FEED = registerSoundEvent("portal_feed");
 
+    //wisp lantern
+    Supplier<SoundEvent> WISP_HUM = registerSoundEvent("wisp_hum");
+    Supplier<SoundEvent> WISP_TICK = registerSoundEvent("wisp_tick");
+
     private static Supplier<SoundEvent> registerSoundEvent(String name)
     {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Echoes.rl(name)));

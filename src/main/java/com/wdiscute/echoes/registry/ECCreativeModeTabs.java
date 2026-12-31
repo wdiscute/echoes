@@ -46,6 +46,8 @@ public interface ECCreativeModeTabs
                         .add(ECItems.BUILDING_STICK)
                         .add(ECBlocks.RESONANCE_CRYSTAL)
                         .add(ECBlocks.PRISMA_BARRIER)
+                        .add(ECBlocks.WISP_LANTERN)
+                        .add(ECBlocks.EMPTY_SOUL_LANTERN)
         );
 
         FancyTabSections.addSection(echoes,
