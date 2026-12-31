@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LanternBlock;
-import net.neoforged.fml.ModList;
 
 public class PrismaLanternRenderer implements BlockEntityRenderer<PrismaLanternBlockEntity>
 {
@@ -92,7 +91,7 @@ public class PrismaLanternRenderer implements BlockEntityRenderer<PrismaLanternB
         //lower light and unbatched with iris shaders
         int light = packedLight;
         MultiBufferSource buffers = PrismaPaneRenderer.PANE_BUFFERS;
-        if (ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse())
+        if (IrisCompat.isShaderPackInUse())
         {
             light = 0xF000D8;
             buffers = bufferSource;

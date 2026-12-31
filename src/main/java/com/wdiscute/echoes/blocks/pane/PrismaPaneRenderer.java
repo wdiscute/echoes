@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -357,7 +356,7 @@ public class PrismaPaneRenderer implements BlockEntityRenderer<PrismaPaneBlockEn
         float vBaseLayer4 = vBaseBase + drift(LAYER4_V_SPEED, LAYER4_V_DIR);
 
         //if iris, use lower light so it doesn't look as bright, otherwise use block light
-        boolean shaders = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+        boolean shaders = IrisCompat.isShaderPackInUse();
         int light = shaders ? 0xF000D8 : packedLight;
 
         MultiBufferSource buffers = shaders ? bufferSource : PANE_BUFFERS;

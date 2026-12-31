@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -152,7 +151,7 @@ public class PrismaBlockRenderer implements BlockEntityRenderer<PrismaBlockEntit
         int color22 = 0xFFd9c0ed;
 
         //lower light and unbatched with iris shaders
-        boolean shaders = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+        boolean shaders = IrisCompat.isShaderPackInUse();
         int light = packedLight;
         MultiBufferSource buffers = PrismaPaneRenderer.PANE_BUFFERS;
         if (shaders)

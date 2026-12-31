@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import net.neoforged.fml.ModList;
 
 public class ResonanceCrystalRenderer implements BlockEntityRenderer<ResonanceCrystalBlockEntity>
 {
@@ -144,7 +143,7 @@ public class ResonanceCrystalRenderer implements BlockEntityRenderer<ResonanceCr
         //lower light and unbatched with iris shaders
         int light = packedLight;
         MultiBufferSource buffers = PrismaPaneRenderer.PANE_BUFFERS;
-        if (ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse())
+        if (IrisCompat.isShaderPackInUse())
         {
             light = 0xF000D8;
             buffers = bufferSource;

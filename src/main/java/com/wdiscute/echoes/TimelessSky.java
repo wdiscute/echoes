@@ -15,7 +15,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -118,6 +117,6 @@ public class TimelessSky extends DimensionSpecialEffects.EndEffects
 
     public static boolean isShaderPackInUse()
     {
-        return ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+        return IrisCompat.isShaderPackInUse();
     }
 }
