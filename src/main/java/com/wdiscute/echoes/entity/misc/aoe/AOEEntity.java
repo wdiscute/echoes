@@ -2,6 +2,7 @@ package com.wdiscute.echoes.entity.misc.aoe;
 
 import com.mojang.serialization.Codec;
 import com.wdiscute.echoes.Echoes;
+import com.wdiscute.echoes.aoe.AOEStyle;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.registry.ECAOEs;
 import com.wdiscute.utils.SyncedSavedDataEntity;
@@ -80,6 +81,7 @@ public class AOEEntity extends Entity implements SyncedSavedDataEntity
         ValueHelper.store("aoe", aoe.getCodec(), aoe, compound);
         ValueHelper.store("aoe_tick", Codec.FLOAT, aoe.tickCount, compound);
         ValueHelper.store("aoe_speed", Codec.FLOAT, aoe.speed, compound);
+        ValueHelper.store("aoe_style", AOEStyle.CODEC, aoe.style, compound);
     }
 
     @Override
@@ -96,6 +98,7 @@ public class AOEEntity extends Entity implements SyncedSavedDataEntity
         {
             aoe.tickCount = ValueHelper.read("aoe_tick", Codec.FLOAT, compound).orElse(0f);
             aoe.speed = ValueHelper.read("aoe_speed", Codec.FLOAT, compound).orElse(1f);
+            aoe.style = ValueHelper.read("aoe_style", AOEStyle.CODEC, compound).orElse(AOEStyle.EDGE_FADE);
         }
     }
 }

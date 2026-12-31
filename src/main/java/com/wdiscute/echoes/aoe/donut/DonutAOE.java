@@ -3,11 +3,11 @@ package com.wdiscute.echoes.aoe.donut;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +68,36 @@ public class DonutAOE extends AbstractAOE<DonutAOE>
         return getRandomPointInRing(aoe, inner, inner + size, random);
     }
 
+    @Override
+    public Vec3 getPoint(float u, float s)
+    {
+        return getPointOnRing(innerRing, u).lerp(getPointOnRing(outerRing, u), s / size);
+    }
+
+    @Override
+    public float getSpan()
+    {
+        return size;
+    }
+
+    @Override
+    public float getArcLength(float s)
+    {
+        return (inner + s) * Mth.TWO_PI;
+    }
+
+    @Override
+    public int getSegments()
+    {
+        return segments;
+    }
+
+    @Override
+    public boolean hasInnerEdge()
+    {
+        return true;
+    }
+
     public static final ResourceLocation ID = Echoes.rl("donut");
 
     @Override
@@ -80,13 +110,5 @@ public class DonutAOE extends AbstractAOE<DonutAOE>
     public Codec<DonutAOE> getCodec()
     {
         return CODEC;
-    }
-
-    public static final AOERenderer<DonutAOE> RENDERER = new DonutAOERenderer();
-
-    @Override
-    public AOERenderer<DonutAOE> getRenderer()
-    {
-        return RENDERER;
     }
 }

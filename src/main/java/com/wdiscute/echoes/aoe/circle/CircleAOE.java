@@ -3,11 +3,11 @@ package com.wdiscute.echoes.aoe.circle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -71,6 +71,30 @@ public class CircleAOE extends AbstractAOE<CircleAOE>
         return getRandomPointInRing(aoe, 0, size, random);
     }
 
+    @Override
+    public Vec3 getPoint(float u, float s)
+    {
+        return getPointOnRing(ring, u).scale(s / size);
+    }
+
+    @Override
+    public float getSpan()
+    {
+        return size;
+    }
+
+    @Override
+    public float getArcLength(float s)
+    {
+        return s * Mth.TWO_PI;
+    }
+
+    @Override
+    public int getSegments()
+    {
+        return segments;
+    }
+
     public static final ResourceLocation ID = Echoes.rl("circle");
 
     @Override
@@ -83,13 +107,5 @@ public class CircleAOE extends AbstractAOE<CircleAOE>
     public Codec<CircleAOE> getCodec()
     {
         return CODEC;
-    }
-
-    public static final AOERenderer<CircleAOE> RENDERER = new CircleAOERenderer();
-
-    @Override
-    public AOERenderer<CircleAOE> getRenderer()
-    {
-        return RENDERER;
     }
 }

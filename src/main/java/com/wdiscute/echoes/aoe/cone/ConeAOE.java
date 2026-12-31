@@ -3,10 +3,10 @@ package com.wdiscute.echoes.aoe.cone;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -76,6 +76,56 @@ public class ConeAOE extends AbstractAOE<ConeAOE>
         return aoe.position().add(Vec3.directionFromRotation(0, pointYaw).scale(radius));
     }
 
+    @Override
+    public Vec3 getPoint(float u, float s)
+    {
+        float position = Mth.clamp(u, 0, 1) * segments;
+        int index = Math.min(Mth.floor(position), segments - 1);
+        return arc.get(index).lerp(arc.get(index + 1), position - index).scale(s / size);
+    }
+
+    @Override
+    public float getSpan()
+    {
+        return size;
+    }
+
+    @Override
+    public float getArcLength(float s)
+    {
+        return s * angle * Mth.DEG_TO_RAD;
+    }
+
+    @Override
+    public int getSegments()
+    {
+        return segments;
+    }
+
+    @Override
+    public boolean isClosed()
+    {
+        return angle >= 360;
+    }
+
+    @Override
+    public float getSideDistance(float u, float s)
+    {
+        if (isClosed()) return Float.MAX_VALUE;
+
+        //past 90 degrees the tip is the closest point
+        float degrees = angle * Math.min(u, 1 - u);
+        if (degrees >= 90) return s;
+        return s * Mth.sin(degrees * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    public float getTipInset()
+    {
+        if (angle >= 180) return 0;
+        return 1 / (float) Math.tan(Math.toRadians(angle / 2));
+    }
+
     public static final ResourceLocation ID = Echoes.rl("cone");
 
     @Override
@@ -88,13 +138,5 @@ public class ConeAOE extends AbstractAOE<ConeAOE>
     public Codec<ConeAOE> getCodec()
     {
         return CODEC;
-    }
-
-    public static final AOERenderer<ConeAOE> RENDERER = new ConeAOERenderer();
-
-    @Override
-    public AOERenderer<ConeAOE> getRenderer()
-    {
-        return RENDERER;
     }
 }

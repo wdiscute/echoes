@@ -3,7 +3,6 @@ package com.wdiscute.echoes.aoe.line;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.echoes.Echoes;
-import com.wdiscute.echoes.aoe.AOERenderer;
 import com.wdiscute.echoes.aoe.AbstractAOE;
 import com.wdiscute.echoes.entity.misc.aoe.AOEEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -73,6 +72,48 @@ public class LineAOE extends AbstractAOE<LineAOE>
                 .add(side.scale((random.nextDouble() - 0.5) * width));
     }
 
+    @Override
+    public Vec3 getPoint(float u, float s)
+    {
+        return facing.scale(s).add(side.scale((u - 0.5f) * width));
+    }
+
+    @Override
+    public float getSpan()
+    {
+        return length;
+    }
+
+    @Override
+    public float getArcLength(float s)
+    {
+        return width;
+    }
+
+    @Override
+    public int getSegments()
+    {
+        return 1;
+    }
+
+    @Override
+    public boolean isClosed()
+    {
+        return false;
+    }
+
+    @Override
+    public float getSideDistance(float u, float s)
+    {
+        return width * Math.min(u, 1 - u);
+    }
+
+    @Override
+    public boolean hasInnerEdge()
+    {
+        return true;
+    }
+
     public static final ResourceLocation ID = Echoes.rl("line");
 
     @Override
@@ -85,13 +126,5 @@ public class LineAOE extends AbstractAOE<LineAOE>
     public Codec<LineAOE> getCodec()
     {
         return CODEC;
-    }
-
-    public static final AOERenderer<LineAOE> RENDERER = new LineAOERenderer();
-
-    @Override
-    public AOERenderer<LineAOE> getRenderer()
-    {
-        return RENDERER;
     }
 }

@@ -32,6 +32,7 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
     public boolean removed = false;
     public float tickCount;
     public float speed = 1;
+    public AOEStyle style = AOEStyle.EDGE_FADE;
 
     //server only
     public BiConsumer<AOEEntity, T> onRemoved = Utils::nothing;
@@ -53,7 +54,40 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
 
     public abstract ResourceLocation getId();
 
-    public abstract AOERenderer<T> getRenderer();
+    //point on the ground relative to the center, u goes around the shape (0 to 1) and s along the fill in blocks
+    public abstract Vec3 getPoint(float u, float s);
+
+    //how many blocks the fill travels
+    public abstract float getSpan();
+
+    //length in blocks around the shape at s
+    public abstract float getArcLength(float s);
+
+    public abstract int getSegments();
+
+    //goes all the way around, without straight sides
+    public boolean isClosed()
+    {
+        return true;
+    }
+
+    //blocks to the closest straight side
+    public float getSideDistance(float u, float s)
+    {
+        return Float.MAX_VALUE;
+    }
+
+    //has a border where the fill starts
+    public boolean hasInnerEdge()
+    {
+        return false;
+    }
+
+    //how far along the sides the outline starts, per block of width
+    public float getTipInset()
+    {
+        return 0;
+    }
 
     //ticks the filled shape stays after triggering, before fading
     public int getLinger()
@@ -169,6 +203,19 @@ public abstract class AbstractAOE<T extends AbstractAOE<T>>
         }
 
         return entitiesInside;
+    }
+
+    //point on a ring from makeCircle, u goes from 0 to 1
+    public static Vec3 getPointOnRing(List<Utils.Duo<Float, Float>> ring, float u)
+    {
+        float position = u * ring.size();
+        int index = Mth.floor(position);
+        Utils.Duo<Float, Float> a = ring.get(Math.floorMod(index, ring.size()));
+        Utils.Duo<Float, Float> b = ring.get(Math.floorMod(index + 1, ring.size()));
+        return new Vec3(
+                Mth.lerp(position - index, a.first(), b.first()),
+                0,
+                Mth.lerp(position - index, a.second(), b.second()));
     }
 
     public static List<Utils.Duo<Float, Float>> makeCircle(float radius, int segments)

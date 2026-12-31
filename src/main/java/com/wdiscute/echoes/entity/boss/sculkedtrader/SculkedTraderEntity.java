@@ -61,13 +61,21 @@ public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, Syn
                     o.spawnBurst(ParticleTypes.SCULK_CHARGE_POP, 0, 1, 80, 3, 0.05);
             }, Utils::nothing, o -> true);
 
-    //two handed smack in front
+    //two handed smack in front, then a ring around it
     public static final AttackHandler.Attack<SculkedTraderEntity> FRONT_SMACK = new AttackHandler.Attack<>((byte) 168, 100, 3,
             o ->
             {
                 if (o.handler.at(0))
-                    o.spawnHit(new CircleAOE(o.getId(), 48, AOE_COLOR, 8, 4, 3), 6, ParticleTypes.SCULK_SOUL, 30, SoundEvents.STONE_BREAK);
+                    o.spawnHit(new CircleAOE(o.getId(), 48, AOE_COLOR, 24, 4, 3), 6, ParticleTypes.SCULK_SOUL, 30, SoundEvents.STONE_BREAK);
                 if (o.handler.at(49))
+                    o.spawnBurst(SCULK_DEBRIS, 3, 1, 80, 1.5, 0.1);
+                //safe where the smack landed
+                if (o.handler.at(51))
+                {
+                    Vec3 pos = o.position().add(Vec3.directionFromRotation(0, o.getYHeadRot()).scale(3));
+                    o.spawnHitAt(new DonutAOE(-1, 8, AOE_COLOR, 40, 4, 8, 0), pos, 6, ParticleTypes.SCULK_SOUL, 100, SoundEvents.SCULK_BLOCK_BREAK);
+                }
+                if (o.handler.at(60))
                     o.spawnBurst(SCULK_DEBRIS, 3, 1, 80, 1.5, 0.1);
             }, Utils::nothing, o -> true);
 
@@ -102,7 +110,7 @@ public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, Syn
                 o.tickLeap();
                 //-1 is not linked to any entity
                 if (o.handler.at(43))
-                    o.spawnHitAt(new DonutAOE(-1, 20, AOE_COLOR, 32, 4, 3, 0), o.leapTarget, 5, ParticleTypes.SCULK_SOUL, 40, SoundEvents.SCULK_BLOCK_BREAK);
+                    o.spawnHitAt(new DonutAOE(-1, 20, AOE_COLOR, 40, 4, 12, 0), o.leapTarget, 5, ParticleTypes.SCULK_SOUL, 160, SoundEvents.SCULK_BLOCK_BREAK);
             }, Utils::nothing, o -> true);
 
     //ground slam with three rings going outwards
