@@ -103,7 +103,8 @@ dependencies {
     compileOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
     runtimeOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
 
-    //jade (mob hp while testing)
+    //jade (moves below the boss bar)
+    compileOnly "maven.modrinth:jade:15.10.6+neoforge"
     runtimeOnly "maven.modrinth:jade:15.10.6+neoforge"
 
     //curios (check modifiers in curio slots)

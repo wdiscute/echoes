@@ -1,5 +1,6 @@
 package com.wdiscute.echoes.entity.boss.sculkedtrader;
 
+import com.wdiscute.echoes.Echoes;
 import com.wdiscute.echoes.SculkAura;
 import com.wdiscute.echoes.aoe.donut.DonutAOE;
 import com.wdiscute.echoes.damage.EchoAttacker;
@@ -13,6 +14,7 @@ import com.wdiscute.echoes.aoe.circle.CircleAOE;
 import com.wdiscute.echoes.aoe.cone.ConeAOE;
 import com.wdiscute.echoes.aoe.line.LineAOE;
 import com.wdiscute.echoes.entity.boss.AttackHandler;
+import com.wdiscute.echoes.entity.boss.BossBarInfo;
 import com.mojang.serialization.Codec;
 import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.Utils;
@@ -23,11 +25,15 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -45,8 +51,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, SyncedSavedDataEntity, SculkAura
+public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, SyncedSavedDataEntity, SculkAura, BossBarInfo
 {
     public static final ParticleOptions SCULK_DEBRIS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SCULK.defaultBlockState());
     public static final int AOE_COLOR = 0xffcc4444;
@@ -309,8 +316,11 @@ public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, Syn
                         SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE);
 
                 Vec3 delta = position().subtract(player.position());
-                player.setDeltaMovement(delta.x * 0.15, 0.35, delta.z * 0.15);
-                player.hurtMarked = true;
+                player.setDeltaMovement(delta.x * 0.15, 0.5, delta.z * 0.15);
+
+                //send the push right away
+                if (player instanceof ServerPlayer sp)
+                    sp.connection.send(new ClientboundSetEntityMotionPacket(sp));
             };
             handler.spawn(this, circle);
         }
@@ -602,5 +612,62 @@ public class SculkedTraderEntity extends Mob implements Enemy, EchoAttacker, Syn
     public float getSculkAura()
     {
         return 12;
+    }
+
+    @Override
+    public Component getBossName()
+    {
+        return getDisplayName();
+    }
+
+    @Override
+    public float getBossHealth()
+    {
+        return getHealth();
+    }
+
+    @Override
+    public float getBossMaxHealth()
+    {
+        return getMaxHealth();
+    }
+
+    @Override
+    public float getBossSmoothHealth(float partial)
+    {
+        return Mth.lerp(partial, smoothHealthO, smoothHealth);
+    }
+
+    @Override
+    public List<UUID> getBossFighters()
+    {
+        return handler.aggroed;
+    }
+
+    //face and the head layer over it
+    @Override
+    public Portrait getBossPortrait()
+    {
+        return new Portrait(Echoes.rl("textures/entity/sculked_trader.png"), 128, 128, List.of(
+                new PortraitPart(-3.5f, -3.5f, 7, 7, 7, 7),
+                new PortraitPart(-4, -4.5f, 8, 44, 8, 5)));
+    }
+
+    @Override
+    public List<Float> getBossPhases()
+    {
+        return List.of(0.3f);
+    }
+
+    @Override
+    public boolean isBossImmune()
+    {
+        return invulnerable;
+    }
+
+    @Override
+    public boolean isBossEnraged()
+    {
+        return enraged;
     }
 }

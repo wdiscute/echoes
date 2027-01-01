@@ -35,6 +35,8 @@ public class AttackHandler<T extends Mob>
     public List<UUID> aggroed = new ArrayList<>();
     public List<AOEEntity> aoes = new ArrayList<>();
     private Attack<T> pending;
+    //last rolled attack, attacks started with start() dont count
+    private Attack<T> last;
     private float lockedYaw;
 
     //speed is picked up when an attack starts, attackSpeed is the one of the current attack
@@ -134,8 +136,13 @@ public class AttackHandler<T extends Mob>
             //roll once, keep it while walking/turning
             if (pending == null)
             {
-                List<Attack<T>> list = attacks.stream().filter(o -> o.canUse.apply(mob)).toList();
+                List<Attack<T>> list = new ArrayList<>(attacks.stream().filter(o -> o.canUse.apply(mob)).toList());
                 if (list.isEmpty()) return;
+
+                //never the same attack twice in a row
+                if (list.size() > 1)
+                    list.remove(last);
+
                 pending = list.get(mob.getRandom().nextInt(list.size()));
             }
 
@@ -179,6 +186,7 @@ public class AttackHandler<T extends Mob>
 
             //start attack
             target = player;
+            last = pending;
             start(mob, pending);
         }
         else

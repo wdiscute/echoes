@@ -1,7 +1,7 @@
 package com.wdiscute.echoes;
 
 import com.wdiscute.echoes.entity.boss.BossBar;
-import com.wdiscute.echoes.entity.boss.sculkedtrader.SculkedTraderEntity;
+import com.wdiscute.echoes.entity.boss.BossBarInfo;
 import com.wdiscute.echoes.entity.misc.specter.SpecterEmote;
 import com.wdiscute.echoes.network.ECSBSpecterAttemptEmotePayload;
 import com.wdiscute.echoes.registry.ECKeyMappings;
@@ -43,6 +43,9 @@ public class TimelessGUILayer implements LayeredDraw.Layer
     public static final int DEFAULT_LOOT_TIME = 70;
 
     public boolean isEmoteMenuOpen = false;
+
+    //0 with no boss bar
+    public static int bossBarBottom = 0;
 
     public static void addLoot(MaybeStack stack, boolean showNotif)
     {
@@ -90,6 +93,8 @@ public class TimelessGUILayer implements LayeredDraw.Layer
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker)
     {
+        bossBarBottom = 0;
+
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         if (Minecraft.getInstance().options.hideGui) return;
@@ -188,14 +193,15 @@ public class TimelessGUILayer implements LayeredDraw.Layer
                 SOUL_HEART_HALF.render(guiGraphics, x + 206 - 8 * (fullHearts % 10), y - 2 - (fullHearts / 10 * 10));
         }
 
-        //boss bars, below the timer
-        int bossY = 40;
+        //boss bars
+        int bossY = 19;
         for (Entity entity : Minecraft.getInstance().level.entitiesForRendering())
         {
-            if (entity instanceof SculkedTraderEntity boss && isFighting(player, boss))
+            if (entity instanceof BossBarInfo boss && isFighting(player, boss))
             {
                 BossBar.render(guiGraphics, font, boss, middleX - 105, bossY, deltaTracker.getGameTimeDeltaPartialTick(true));
-                bossY += 50;
+                bossBarBottom = bossY + 26;
+                bossY += 60;
             }
         }
 
@@ -219,7 +225,12 @@ public class TimelessGUILayer implements LayeredDraw.Layer
             long remainingSeconds = seconds % 60;
 
             String time = String.format("%02d:%02d", minutes, remainingSeconds);
-            ScreenUtils.centeredText(guiGraphics, font, Component.literal(time), width / 2, 10, 0xffffffff, true);
+
+            //below the last boss's portrait, or above the action bar
+            if (bossBarBottom > 0)
+                ScreenUtils.centeredText(guiGraphics, font, Component.literal(time), middleX - 120, bossBarBottom, 0xffffffff, true);
+            else
+                ScreenUtils.centeredText(guiGraphics, font, Component.literal(time), middleX, height - 84, 0xffffffff, true);
         }
 
         if (timelessData.currentStage() > 0)
@@ -289,10 +300,10 @@ public class TimelessGUILayer implements LayeredDraw.Layer
     }
 
     //aggroed players see the bar, spectators see it once anyone is aggroed
-    private static boolean isFighting(LocalPlayer player, SculkedTraderEntity boss)
+    private static boolean isFighting(LocalPlayer player, BossBarInfo boss)
     {
-        if (player.isSpectator()) return !boss.handler.aggroed.isEmpty();
-        return boss.handler.aggroed.contains(player.getUUID());
+        if (player.isSpectator()) return !boss.getBossFighters().isEmpty();
+        return boss.getBossFighters().contains(player.getUUID());
     }
 
     //emote of the quadrant the mouse is in, null when right on an axis
